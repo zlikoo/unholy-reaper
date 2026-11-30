@@ -10,6 +10,7 @@ Funktionen:
 - Schwarzes Brett mit Kategorien, Terminen, Anpinnen und Sichtbarkeit nach Rang
 - Fahrzeuge mit Suche, Filtern, Karten- und Tabellenansicht, Ein-/Auslagern mit einem Klick
 - Kasse mit Kontostand, 30-Tage-Diagramm, Verlauf und Freigabe großer Auszahlungen
+- Clubbeiträge (wöchentlich): wer bis wann bezahlt hat, Rückstände, Buchung direkt in die Kasse
 - Waffenlager mit Aus- und Rückgabe (auch Teilmengen), „Wer hat was“ und Bestandsübersicht
 - Schließfächer mit Nummer und PIN (verschlüsselt), 14-Tage-Miete mit Fälligkeitsanzeige, sichtbar nur für freigegebene Ränge
 - Mitgliederverwaltung mit Rang, Sponsor, Beitrittsdatum, Notizen, Aktiv/Inaktiv
@@ -122,6 +123,7 @@ Lesen dürfen alle ab Prospect. Hangarounds sind keine Mitglieder und sehen nur 
 | Alle Schließfächer sehen (unabhängig von der Freigabe) | – | – | – | – | – | – | – | ✓ | ✓ |
 | Kasse buchen und Buchungen löschen | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
 | Große Auszahlungen freigeben, Freigabegrenze ändern | – | – | – | – | ✓ | – | – | ✓ | ✓ |
+| Beitragsliste sehen, Beiträge buchen, Wochenbeitrag ändern | – | – | – | – | ✓ | – | – | ✓ | ✓ |
 | Mitglieder aufnehmen, Ränge vergeben, Passwörter zurücksetzen | – | – | – | – | – | – | ✓¹ | ✓ | ✓ |
 | Aushänge veröffentlichen (eigene bearbeiten) | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Alle Aushänge bearbeiten, anpinnen | – | – | – | ✓ | – | ✓ | ✓ | ✓ | ✓ |
@@ -138,6 +140,16 @@ Alle Rechte stehen an einer Stelle: `src/features/auth/permissions.ts`. Jede Sei
 ## Kasse und Freigaben
 
 Der Kontostand ergibt sich aus allen gebuchten Ein- und Auszahlungen. Auszahlungen über der Freigabegrenze (Standard 10.000 $, einstellbar auf der Kassenseite) landen als „wartet auf Freigabe“ und zählen erst nach der Freigabe. Freigeben dürfen Secretary/Treasurer und President, aber nicht bei der eigenen Auszahlung (Vier-Augen-Prinzip). Auszahlungen, die nicht durch den Kontostand gedeckt sind, werden abgelehnt.
+
+## Clubbeiträge
+
+Der Clubbeitrag ist wöchentlich fällig (Standard 500 $, einstellbar unter „Beiträge“). Beitragspflichtig sind alle aktiven Mitglieder ab Prospect, Hangarounds nicht.
+
+- **Beiträge** (`/beitraege`) zeigt President, Secretary/Treasurer und Admins alle Mitglieder mit Status: „Bezahlt bis …“, „Morgen fällig“, „X Wochen offen · Betrag“ oder „Noch nie bezahlt“. Rückstände stehen oben.
+- **„+1 Woche“** bucht eine Woche mit heutigem Datum. Das Formular daneben bucht mehrere Wochen, einen anderen Betrag oder ein anderes Zahlungsdatum.
+- Eine Zahlung deckt zuerst offene Wochen ab und verlängert dann den Zeitraum. Mit „Offene Wochen erlassen“ beginnt der neue Zeitraum am Zahlungstag (z. B. nach einer Pause).
+- Jede Zahlung wird automatisch als Einzahlung (Kategorie „Mitgliedsbeitrag“) in der Kasse gebucht. Gelöscht wird sie unter „Beiträge“ (nur die letzte Zahlung eines Mitglieds), dabei verschwindet auch die Kassenbuchung.
+- Wer gezahlt hat, sehen nur President, Secretary/Treasurer und Admins. Alle anderen sehen in der Kasse nur Betrag und Beschreibung, im Log fehlen die Beitragseinträge. Jedes Mitglied sieht den eigenen Stand im Dashboard und im Profil.
 
 ## Schließfächer und Waffenlager
 
@@ -246,6 +258,7 @@ src/
     auth/              Login, Sitzungen, Passwörter, Rechte
     activity/          Aktivitätslog
     board/             Schwarzes Brett
+    dues/              Clubbeiträge (wöchentlich)
     lockers/           Schließfächer und Sichtbarkeitsregeln
     members/           Mitglieder
     rules/             Clubregeln

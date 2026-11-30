@@ -130,6 +130,9 @@ export async function deleteTransactionAction(transactionId: string): Promise<Ac
   const result = await db.$transaction(async (tx) => {
     const transaction = await tx.transaction.findUnique({ where: { id: transactionId } });
     if (!transaction) return { error: "Buchung nicht gefunden." };
+    if (await tx.duesPayment.findUnique({ where: { transactionId: transaction.id }, select: { id: true } })) {
+      return { error: "Diese Buchung gehört zu einem Clubbeitrag. Bitte unter „Beiträge“ löschen." };
+    }
     if (transaction.type === "DEPOSIT" && transaction.status === "APPROVED") {
       const balance = await getBalance(tx);
       if (balance - transaction.amount < 0) {

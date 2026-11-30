@@ -47,6 +47,7 @@ enum TransactionCategory {
   SALE
   WEAPONS
   VEHICLES
+  DUES
   OTHER
 }
 
@@ -84,6 +85,33 @@ enum RuleSection {
   PROSPECT
 }
 
+enum AttendanceStatus {
+  PRESENT
+  EXCUSED
+  ABSENT
+}
+
+enum MajorityType {
+  SIMPLE
+  TWO_THIRDS
+}
+
+enum WarningType {
+  WARNING
+  STRIKE
+}
+
+enum WarningStatus {
+  OPEN
+  RESOLVED
+}
+
+enum RsvpStatus {
+  YES
+  MAYBE
+  NO
+}
+
 enum WeaponMovementType {
   STOCK_IN
   ISSUE
@@ -115,15 +143,22 @@ model User {
   updatedAt    DateTime @updatedAt
 
   sessions                 Session[]
-  vehicles                 Vehicle[]        @relation("VehicleOwner")
-  transactions             Transaction[]    @relation("TransactionMember")
-  createdTransactions      Transaction[]    @relation("TransactionCreatedBy")
-  reviewedTransactions     Transaction[]    @relation("TransactionReviewedBy")
-  weaponsHeld              Weapon[]         @relation("WeaponHolder")
-  weaponMovementsAsMember  WeaponMovement[] @relation("MovementMember")
-  weaponMovementsPerformed WeaponMovement[] @relation("MovementPerformedBy")
+  vehicles                 Vehicle[]           @relation("VehicleOwner")
+  transactions             Transaction[]       @relation("TransactionMember")
+  createdTransactions      Transaction[]       @relation("TransactionCreatedBy")
+  reviewedTransactions     Transaction[]       @relation("TransactionReviewedBy")
+  weaponsHeld              Weapon[]            @relation("WeaponHolder")
+  weaponMovementsAsMember  WeaponMovement[]    @relation("MovementMember")
+  weaponMovementsPerformed WeaponMovement[]    @relation("MovementPerformedBy")
   activityLogs             ActivityLog[]
   posts                    Post[]
+  duesPayments             DuesPayment[]       @relation("DuesMember")
+  duesRecorded             DuesPayment[]       @relation("DuesRecordedBy")
+  meetingsCreated          Meeting[]           @relation("MeetingCreatedBy")
+  meetingAttendance        MeetingAttendance[]
+  warnings                 Warning[]           @relation("WarningMember")
+  warningsCreated          Warning[]           @relation("WarningCreatedBy")
+  rsvps                    PostRsvp[]
 }
 
 /// Login-Sitzung. Die ID ist der SHA-256-Hash des Tokens aus dem Cookie.
@@ -157,22 +192,23 @@ model Vehicle {
 }
 
 model Transaction {
-  id          String              @id @default(cuid())
-  type        TransactionType
+  id           String              @id @default(cuid())
+  type         TransactionType
   /// Betrag in ganzen Dollar, immer positiv
-  amount      Int
-  category    TransactionCategory
-  description String
-  memberId    String?
-  member      User?               @relation("TransactionMember", fields: [memberId], references: [id], onDelete: SetNull)
-  date        DateTime
-  status      TransactionStatus   @default(APPROVED)
-  createdById String?
-  createdBy   User?               @relation("TransactionCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  amount       Int
+  category     TransactionCategory
+  description  String
+  memberId     String?
+  member       User?               @relation("TransactionMember", fields: [memberId], references: [id], onDelete: SetNull)
+  date         DateTime
+  status       TransactionStatus   @default(APPROVED)
+  createdById  String?
+  createdBy    User?               @relation("TransactionCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   reviewedById String?
-  reviewedBy  User?               @relation("TransactionReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
-  reviewedAt  DateTime?
-  createdAt   DateTime            @default(now())
+  reviewedBy   User?               @relation("TransactionReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt   DateTime?
+  createdAt    DateTime            @default(now())
+  duesPayment  DuesPayment?
 
   @@index([date])
   @@index([status])
@@ -297,6 +333,7 @@ model Post {
   author    User?        @relation(fields: [authorId], references: [id], onDelete: SetNull)
   createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt
+  rsvps     PostRsvp[]
 
   @@index([pinned, createdAt])
 }
@@ -319,4 +356,108 @@ model Setting {
   key       String   @id
   value     String
   updatedAt DateTime @updatedAt
+}
+
+/// Zusage eines Mitglieds zu einem Aushang mit Termin.
+model PostRsvp {
+  postId    String
+  post      Post       @relation(fields: [postId], references: [id], onDelete: Cascade)
+  memberId  String
+  member    User       @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  status    RsvpStatus
+  updatedAt DateTime   @updatedAt
+
+  @@id([postId, memberId])
+}
+
+/// Bezahlter Clubbeitrag: deckt `weeks` Wochen ab (von coversFrom bis coversUntil).
+model DuesPayment {
+  id            String       @id @default(cuid())
+  memberId      String
+  member        User         @relation("DuesMember", fields: [memberId], references: [id], onDelete: Cascade)
+  weeks         Int
+  amount        Int
+  paidAt        DateTime
+  coversFrom    DateTime
+  coversUntil   DateTime
+  /// Zugehörige Einzahlung in der Kasse
+  transactionId String?      @unique
+  transaction   Transaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+  recordedById  String?
+  recordedBy    User?        @relation("DuesRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
+  note          String?
+  createdAt     DateTime     @default(now())
+
+  @@index([memberId, coversUntil])
+}
+
+/// Church (Clubversammlung) mit Anwesenheit, Protokoll und Beschlüssen.
+model Meeting {
+  id          String              @id @default(cuid())
+  title       String              @default("Church")
+  date        DateTime
+  location    String?
+  /// Protokoll
+  minutes     String?
+  createdById String?
+  createdBy   User?               @relation("MeetingCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  attendance  MeetingAttendance[]
+  resolutions MeetingResolution[]
+
+  @@index([date])
+}
+
+model MeetingAttendance {
+  meetingId String
+  meeting   Meeting          @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  memberId  String
+  member    User             @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  status    AttendanceStatus
+
+  @@id([meetingId, memberId])
+}
+
+/// Beschluss einer Church mit Abstimmungsergebnis.
+model MeetingResolution {
+  id           String       @id @default(cuid())
+  meetingId    String
+  meeting      Meeting      @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  title        String
+  description  String?
+  majority     MajorityType @default(SIMPLE)
+  votesYes     Int          @default(0)
+  votesNo      Int          @default(0)
+  votesAbstain Int          @default(0)
+  sortOrder    Int          @default(0)
+  createdAt    DateTime     @default(now())
+
+  @@index([meetingId])
+}
+
+/// Verwarnung oder Strike wegen eines Regelverstoßes.
+model Warning {
+  id          String        @id @default(cuid())
+  memberId    String
+  member      User          @relation("WarningMember", fields: [memberId], references: [id], onDelete: Cascade)
+  type        WarningType   @default(WARNING)
+  status      WarningStatus @default(OPEN)
+  date        DateTime
+  /// Betroffene Clubregel
+  rule        String?
+  /// Was ist passiert
+  incident    String
+  /// Stellungnahme des Mitglieds
+  statement   String?
+  /// Sanktionsvorschlag bzw. Entscheidung
+  sanction    String?
+  createdById String?
+  createdBy   User?         @relation("WarningCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  resolvedAt  DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([memberId])
+  @@index([status])
 }

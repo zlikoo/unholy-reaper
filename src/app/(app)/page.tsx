@@ -7,9 +7,13 @@ import { Alert, Plate } from "@/components/ui/misc";
 import { PageHeader } from "@/components/ui/page-header";
 import { Stat } from "@/components/ui/stat";
 import { ActivityList } from "@/features/activity/components/activity-list";
+import { visibleLogEntities } from "@/features/activity/visibility";
 import { can, visibleAudiences } from "@/features/auth/permissions";
 import { requireUser, type SessionUser } from "@/features/auth/session";
 import { PostCard } from "@/features/board/components/post-card";
+import { DuesBadge } from "@/features/dues/components/dues-badge";
+import { getCoveredUntil, getDuesOverview, isDuesMember } from "@/features/dues/queries";
+import { getDuesAmount } from "@/features/dues/settings";
 import { lockerWhere, weaponWhere } from "@/features/lockers/access";
 import { RentBadge } from "@/features/lockers/components/rent-badge";
 import { compareRent, rentStatus } from "@/features/lockers/rent";
@@ -49,12 +53,25 @@ export default async function DashboardPage() {
         take: 4,
       }),
       canSeeLog
-        ? db.activityLog.findMany({ include: { user: author }, orderBy: { createdAt: "desc" }, take: 8 })
+        ? db.activityLog.findMany({
+            where: { entityType: { in: visibleLogEntities(user) } },
+            include: { user: author },
+            orderBy: { createdAt: "desc" },
+            take: 8,
+          })
         : Promise.resolve([]),
       db.weapon.findMany({ where: { holderId: user.id, status: "ISSUED" }, orderBy: { issuedAt: "desc" } }),
       db.vehicle.findMany({ where: { ownerId: user.id }, orderBy: { model: "asc" } }),
       db.locker.findMany({ where: lockerWhere(user), select: { id: true, name: true, number: true, paidAt: true } }),
     ]);
+
+  const owesDues = isDuesMember({ role: user.role, active: true });
+  const [myCoveredUntil, weeklyAmount, duesRows] = await Promise.all([
+    owesDues ? getCoveredUntil(user.id) : null,
+    getDuesAmount(),
+    can(user, "dues.manage") ? getDuesOverview(now) : Promise.resolve([]),
+  ]);
+  const duesBehind = duesRows.filter((r) => r.status.state === "overdue" || r.status.state === "never").length;
 
   const dueLockers = lockers
     .filter((l) => ["overdue", "soon"].includes(rentStatus(l.paidAt).state))
@@ -76,6 +93,17 @@ export default async function DashboardPage() {
             {pendingCount === 1 ? "Eine Auszahlung wartet" : `${pendingCount} Auszahlungen warten`} auf Freigabe.{" "}
             <Link href="/kasse" className="font-semibold underline underline-offset-4">
               Zur Kasse
+            </Link>
+          </Alert>
+        </div>
+      )}
+
+      {duesBehind > 0 && (
+        <div className="mb-5">
+          <Alert tone="info">
+            {duesBehind === 1 ? "Ein Mitglied ist" : `${duesBehind} Mitglieder sind`} mit dem Clubbeitrag im Rückstand.{" "}
+            <Link href="/beitraege" className="font-semibold underline underline-offset-4">
+              Zu den Beiträgen
             </Link>
           </Alert>
         </div>
@@ -182,6 +210,23 @@ export default async function DashboardPage() {
                   </li>
                 ))}
               </ul>
+            </Card>
+          )}
+
+          {owesDues && (
+            <Card>
+              <CardHeader
+                title="Mein Clubbeitrag"
+                actions={
+                  <Link href="/profil" className="inline-flex items-center gap-1 text-xs text-ash hover:text-bone">
+                    Verlauf <ArrowRight className="size-3.5" />
+                  </Link>
+                }
+              />
+              <CardBody className="space-y-2">
+                <DuesBadge coversUntil={myCoveredUntil} weeklyAmount={weeklyAmount} className="text-sm" />
+                <p className="text-xs text-ash">{formatMoney(weeklyAmount)} pro Woche, zu zahlen beim Secretary/Treasurer.</p>
+              </CardBody>
             </Card>
           )}
 

@@ -46,6 +46,16 @@ export const PERMISSIONS = {
   "treasury.approve": [PRESIDENT, TREASURER],
   /** Freigabegrenze ändern */
   "treasury.settings": [PRESIDENT, TREASURER],
+  /** Clubbeiträge einsehen und erfassen */
+  "dues.manage": [PRESIDENT, TREASURER],
+  /** Church-Protokolle lesen */
+  "church.view": FULL_MEMBERS,
+  /** Church anlegen, Anwesenheit, Protokoll und Beschlüsse pflegen (Secretary dokumentiert) */
+  "church.manage": [PRESIDENT, VICE_PRESIDENT, TREASURER],
+  /** Verwarnungen und Strikes aller Mitglieder einsehen */
+  "warnings.view": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER, ROAD_CAPTAIN],
+  /** Verwarnungen anlegen und bearbeiten (Sergeant at Arms untersucht Regelverstöße) */
+  "warnings.manage": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS],
   /** Ränge vergeben und ändern */
   "members.manage": [PRESIDENT, VICE_PRESIDENT],
   /** Konten verwalten: anlegen, Passwort zurücksetzen, (de)aktivieren */

@@ -1,8 +1,11 @@
 // Deutsche Bezeichnungen für alle Enum-Werte. Darf auch in Client-Komponenten genutzt werden.
 import {
+  AttendanceStatus,
+  MajorityType,
   PostAudience,
   PostCategory,
   Role,
+  RsvpStatus,
   RuleSection,
   TransactionCategory,
   TransactionStatus,
@@ -88,6 +91,7 @@ export const TRANSACTION_CATEGORIES: TransactionCategory[] = [
   TransactionCategory.SALE,
   TransactionCategory.WEAPONS,
   TransactionCategory.VEHICLES,
+  TransactionCategory.DUES,
   TransactionCategory.OTHER,
 ];
 
@@ -96,6 +100,7 @@ export const TRANSACTION_CATEGORY_LABELS: Record<TransactionCategory, string> = 
   SALE: "Verkauf",
   WEAPONS: "Waffen",
   VEHICLES: "Fahrzeuge",
+  DUES: "Mitgliedsbeitrag",
   OTHER: "Sonstiges",
 };
 
@@ -185,18 +190,51 @@ export const RULE_SECTION_LABELS: Record<RuleSection, string> = {
   PROSPECT: "Regeln für Prospects",
 };
 
-export const LOG_ENTITIES = ["TRANSACTION", "VEHICLE", "WEAPON", "LOCKER", "MEMBER", "POST", "RULES", "SETTINGS"] as const;
+export const LOG_ENTITIES = ["TRANSACTION", "DUES", "VEHICLE", "WEAPON", "LOCKER", "MEMBER", "CHURCH", "WARNING", "POST", "RULES", "SETTINGS"] as const;
 export type LogEntity = (typeof LOG_ENTITIES)[number];
 
 export const LOG_ENTITY_LABELS: Record<LogEntity, string> = {
   TRANSACTION: "Kasse",
+  DUES: "Beiträge",
   VEHICLE: "Fahrzeuge",
   WEAPON: "Waffenlager",
   LOCKER: "Schließfächer",
   MEMBER: "Mitglieder",
+  CHURCH: "Church",
+  WARNING: "Verwarnungen",
   POST: "Schwarzes Brett",
   RULES: "Clubregeln",
   SETTINGS: "Einstellungen",
+};
+
+export const ATTENDANCE_STATUSES: AttendanceStatus[] = [AttendanceStatus.PRESENT, AttendanceStatus.EXCUSED, AttendanceStatus.ABSENT];
+
+export const ATTENDANCE_LABELS: Record<AttendanceStatus, string> = {
+  PRESENT: "Anwesend",
+  EXCUSED: "Entschuldigt",
+  ABSENT: "Gefehlt",
+};
+
+export const ATTENDANCE_TONES: Record<AttendanceStatus, BadgeTone> = {
+  PRESENT: "green",
+  EXCUSED: "amber",
+  ABSENT: "red",
+};
+
+export const MAJORITY_LABELS: Record<MajorityType, string> = {
+  SIMPLE: "Einfache Mehrheit",
+  TWO_THIRDS: "Zweidrittelmehrheit",
+};
+
+export const WARNING_TYPE_LABELS: Record<"WARNING" | "STRIKE", string> = {
+  WARNING: "Verwarnung",
+  STRIKE: "Strike",
+};
+
+export const RSVP_LABELS: Record<RsvpStatus, string> = {
+  YES: "Bin dabei",
+  MAYBE: "Vielleicht",
+  NO: "Kann nicht",
 };
 
 /** Anzeigename eines Mitglieds: Name "Road Name" */

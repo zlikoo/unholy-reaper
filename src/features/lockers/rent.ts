@@ -1,4 +1,4 @@
-import { TIMEZONE } from "@/lib/format";
+import { calendarDaysBetween } from "@/lib/dates";
 
 /** Schließfächer müssen alle 14 Tage bezahlt werden, sonst sind sie nicht zugänglich. */
 export const RENT_PERIOD_DAYS = 14;
@@ -15,16 +15,10 @@ export type RentStatus = {
   daysLeft: number | null;
 };
 
-/** Kalendertag in der App-Zeitzone als UTC-Zahl, damit Tage sauber gezählt werden. */
-function dayNumber(date: Date) {
-  const [y, m, d] = new Intl.DateTimeFormat("en-CA", { timeZone: TIMEZONE }).format(date).split("-").map(Number);
-  return Date.UTC(y, m - 1, d) / 86_400_000;
-}
-
 export function rentStatus(paidAt: Date | null, now = new Date()): RentStatus {
   if (!paidAt) return { state: "unknown", dueAt: null, daysLeft: null };
   const dueAt = new Date(paidAt.getTime() + RENT_PERIOD_DAYS * 86_400_000);
-  const daysLeft = dayNumber(dueAt) - dayNumber(now);
+  const daysLeft = calendarDaysBetween(now, dueAt);
   const state: RentState = daysLeft < 0 ? "overdue" : daysLeft <= RENT_WARN_DAYS ? "soon" : "ok";
   return { state, dueAt, daysLeft };
 }

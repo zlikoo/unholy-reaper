@@ -2,7 +2,13 @@ import { z } from "zod";
 import { TRANSACTION_CATEGORIES } from "@/lib/labels";
 import { dateTimeField, enumField, optionalId, positiveInt, requiredText } from "@/lib/validation";
 
-const categories = TRANSACTION_CATEGORIES as [(typeof TRANSACTION_CATEGORIES)[number], ...(typeof TRANSACTION_CATEGORIES)[number][]];
+/** Clubbeiträge werden unter "Beiträge" erfasst, damit der bezahlte Zeitraum stimmt. */
+export const MANUAL_TRANSACTION_CATEGORIES = TRANSACTION_CATEGORIES.filter((c) => c !== "DUES");
+
+const categories = MANUAL_TRANSACTION_CATEGORIES as [
+  (typeof TRANSACTION_CATEGORIES)[number],
+  ...(typeof TRANSACTION_CATEGORIES)[number][],
+];
 
 export const transactionSchema = z.object({
   type: enumField(["DEPOSIT", "WITHDRAWAL"] as const, "Einzahlung oder Auszahlung"),

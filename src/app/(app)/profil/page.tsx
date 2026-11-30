@@ -7,14 +7,22 @@ import { PageHeader } from "@/components/ui/page-header";
 import { changeOwnPasswordAction } from "@/features/auth/actions";
 import { PASSWORD_MIN_LENGTH } from "@/features/auth/password";
 import { requireUser } from "@/features/auth/session";
+import { DuesBadge } from "@/features/dues/components/dues-badge";
+import { isDuesMember } from "@/features/dues/queries";
+import { getDuesAmount } from "@/features/dues/settings";
 import { db } from "@/lib/db";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatMoney } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Profil" };
 
 export default async function ProfilePage() {
   const user = await requireUser();
-  const member = await db.user.findUniqueOrThrow({ where: { id: user.id } });
+  const member = await db.user.findUniqueOrThrow({
+    where: { id: user.id },
+    include: { duesPayments: { orderBy: [{ coversUntil: "desc" }, { createdAt: "desc" }], take: 5 } },
+  });
+  const owesDues = isDuesMember(member);
+  const weeklyAmount = owesDues ? await getDuesAmount() : 0;
 
   return (
     <>
@@ -34,6 +42,36 @@ export default async function ProfilePage() {
             </dl>
           </CardBody>
         </Card>
+
+        {owesDues && (
+          <Card>
+            <CardHeader
+              title="Clubbeitrag"
+              description={`${formatMoney(weeklyAmount)} pro Woche, zu zahlen beim Secretary/Treasurer oder President.`}
+            />
+            <CardBody className="space-y-4">
+              <DuesBadge coversUntil={member.duesPayments[0]?.coversUntil ?? null} weeklyAmount={weeklyAmount} className="text-sm" />
+              {member.duesPayments.length > 0 && (
+                <ul className="divide-y divide-line/60 rounded-md border border-line">
+                  {member.duesPayments.map((p) => (
+                    <li key={p.id} className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
+                      <span>
+                        <span className="text-bone">
+                          {p.weeks} {p.weeks === 1 ? "Woche" : "Wochen"}
+                        </span>
+                        <span className="text-ash">
+                          {" "}
+                          · bezahlt am {formatDate(p.paidAt)}, bis {formatDate(p.coversUntil)}
+                        </span>
+                      </span>
+                      <span className="whitespace-nowrap text-emerald-300">{formatMoney(p.amount)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardBody>
+          </Card>
+        )}
 
         <Card>
           <CardHeader title="Passwort ändern" description="Andere Geräte werden danach abgemeldet." />

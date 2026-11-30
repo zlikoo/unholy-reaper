@@ -101,3 +101,19 @@ export function startOfDayDaysAgo(daysAgo: number, now = new Date()) {
   const base = new Date(Date.UTC(p.year, p.month - 1, p.day - daysAgo));
   return zonedTimeToDate(base.getUTCFullYear(), base.getUTCMonth() + 1, base.getUTCDate());
 }
+
+/** Kalendertage zwischen zwei Zeitpunkten in der App-Zeitzone (to − from). */
+export function calendarDaysBetween(from: Date, to: Date) {
+  const day = (d: Date) => {
+    const [y, m, dd] = new Intl.DateTimeFormat("en-CA", { timeZone: TIMEZONE }).format(d).split("-").map(Number);
+    return Date.UTC(y, m - 1, dd) / 86_400_000;
+  };
+  return day(to) - day(from);
+}
+
+/** Gleicher Kalendertag `days` Tage später, 12:00 Uhr Ortszeit (stabil über Sommer-/Winterzeit). */
+export function addCalendarDays(date: Date, days: number) {
+  const p = getZonedParts(date);
+  const base = new Date(Date.UTC(p.year, p.month - 1, p.day + days));
+  return zonedTimeToDate(base.getUTCFullYear(), base.getUTCMonth() + 1, base.getUTCDate(), 12, 0);
+}

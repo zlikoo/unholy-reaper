@@ -22,6 +22,9 @@ import { requireUser } from "@/features/auth/session";
 import { resetMemberPasswordAction, updateMemberAction } from "@/features/members/actions";
 import { MemberForm } from "@/features/members/components/member-form";
 import { getMemberOptions } from "@/features/members/queries";
+import { DuesBadge } from "@/features/dues/components/dues-badge";
+import { getCoveredUntil, isDuesMember } from "@/features/dues/queries";
+import { getDuesAmount } from "@/features/dues/settings";
 import { db } from "@/lib/db";
 import { formatDate, formatMoney } from "@/lib/format";
 import {
@@ -41,6 +44,8 @@ export default async function MemberPage({ params }: PageProps<"/mitglieder/[id]
   const user = await requireUser();
   if (!can(user, "club.view")) return <AccessDenied />;
   const { id } = await params;
+  // Wer wann Beitrag gezahlt hat, sehen nur President und Treasurer.
+  const seesDues = can(user, "dues.manage");
 
   const member = await db.user.findUnique({
     where: { id },
@@ -49,7 +54,9 @@ export default async function MemberPage({ params }: PageProps<"/mitglieder/[id]
       sponsored: { select: { id: true, name: true, roadName: true, role: true }, where: { active: true } },
       vehicles: { orderBy: { model: "asc" } },
       weaponsHeld: { where: { status: { in: ["ISSUED", "LOST"] } }, orderBy: { issuedAt: "desc" } },
-      transactions: { where: { status: "APPROVED" }, orderBy: { date: "desc" }, take: 5 },
+      transactions: {
+        where: { status: "APPROVED", ...(seesDues ? {} : { category: { not: "DUES" } }) },
+        orderBy: { date: "desc" }, take: 5 },
     },
   });
   if (!member) notFound();
@@ -58,6 +65,8 @@ export default async function MemberPage({ params }: PageProps<"/mitglieder/[id]
   const isSelf = member.id === user.id;
   const editable = canManage && canEditMember(user, member);
   const issuedWeapons = member.weaponsHeld.filter((w) => w.status === "ISSUED");
+  const showDues = seesDues && isDuesMember(member);
+  const [coveredUntil, weeklyAmount] = showDues ? await Promise.all([getCoveredUntil(member.id), getDuesAmount()]) : [null, 0];
 
   return (
     <>
@@ -103,6 +112,13 @@ export default async function MemberPage({ params }: PageProps<"/mitglieder/[id]
                         <span className="text-xs text-ash">({ROLE_LABELS[s.role]})</span>
                       </span>
                     ))}
+                  </DetailItem>
+                )}
+                {showDues && (
+                  <DetailItem label="Clubbeitrag" className="col-span-2">
+                    <Link href={`/beitraege/${member.id}`} className="inline-flex">
+                      <DuesBadge coversUntil={coveredUntil} weeklyAmount={weeklyAmount} />
+                    </Link>
                   </DetailItem>
                 )}
                 <DetailItem label="Notizen" className="col-span-2">

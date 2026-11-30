@@ -9,7 +9,7 @@ import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { createPrismaClient } from "../src/lib/prisma-client";
 import { encryptSecret } from "../src/lib/crypto";
-import { zonedTimeToDate } from "../src/lib/dates";
+import { addCalendarDays, zonedTimeToDate } from "../src/lib/dates";
 import type { Role } from "../src/generated/prisma/enums";
 import { DEFAULT_RULES } from "../src/features/rules/default-rules";
 
@@ -34,6 +34,12 @@ const daysAhead = (days: number, hour = 19) => {
 
 async function wipe() {
   await db.activityLog.deleteMany();
+  await db.duesPayment.deleteMany();
+  await db.meetingAttendance.deleteMany();
+  await db.meetingResolution.deleteMany();
+  await db.meeting.deleteMany();
+  await db.warning.deleteMany();
+  await db.postRsvp.deleteMany();
   await db.weaponMovement.deleteMany();
   await db.weapon.deleteMany();
   await db.lockerAccess.deleteMany();
@@ -120,6 +126,7 @@ async function main() {
 
   // ---------------------------------------------------------------- Einstellungen
   await db.setting.create({ data: { key: "treasury.approvalThreshold", value: "10000" } });
+  await db.setting.create({ data: { key: "dues.weeklyAmount", value: "500" } });
 
   // ---------------------------------------------------------------- Fahrzeuge
   await db.vehicle.createMany({
@@ -164,9 +171,6 @@ async function main() {
   await db.transaction.createMany({
     data: [
       tx(45, "DEPOSIT", 40000, "OTHER", "Startkapital aus der alten Kasse", null, "ledger"),
-      tx(29, "DEPOSIT", 2500, "DONATION", "Monatsbeitrag", "grim", "ledger"),
-      tx(29, "DEPOSIT", 2500, "DONATION", "Monatsbeitrag", "hatchet", "ledger"),
-      tx(28, "DEPOSIT", 2500, "DONATION", "Monatsbeitrag", "bones", "ledger"),
       tx(27, "WITHDRAWAL", 3200, "VEHICLES", "Reparatur Avarus (Getriebe)", "bones", "ledger"),
       tx(25, "DEPOSIT", 8500, "SALE", "Verkauf Ersatzteile an Werkstatt Harmony", "spoke", "ledger"),
       tx(23, "WITHDRAWAL", 6000, "WEAPONS", "Ankauf Munition (20 Schachteln)", "bones", "hatchet"),
@@ -175,8 +179,6 @@ async function main() {
       tx(17, "DEPOSIT", 12000, "SALE", "Verkauf Western Bagger an Händler", null, "grim"),
       tx(15, "WITHDRAWAL", 14000, "WEAPONS", "Ankauf 2x Pump Shotgun", "bones", "hatchet", "APPROVED", "ledger"),
       tx(13, "WITHDRAWAL", 850, "OTHER", "Getränke für die Clubbar", null, "ledger"),
-      tx(11, "DEPOSIT", 2500, "DONATION", "Monatsbeitrag", "spoke", "ledger"),
-      tx(11, "DEPOSIT", 2500, "DONATION", "Monatsbeitrag", "rust", "ledger"),
       tx(9, "WITHDRAWAL", 18000, "VEHICLES", "Neuer Transporter", null, "hatchet", "REJECTED", "grim"),
       tx(8, "DEPOSIT", 5400, "SALE", "Verkauf Schrottteile", "rust", "ledger"),
       tx(6, "WITHDRAWAL", 1200, "VEHICLES", "Tankfüllungen Ausfahrt Paleto", null, "ledger"),
@@ -186,6 +188,38 @@ async function main() {
       tx(0.5, "WITHDRAWAL", 15000, "VEHICLES", "Anzahlung neues Club-Bike (Western Bagger)", null, "hatchet", "PENDING"),
     ],
   });
+
+  // ---------------------------------------------------------------- Clubbeiträge (wöchentlich 500 $)
+  // [vor wie vielen Tagen bezahlt, Wochen]. Rust hat noch nie gezahlt, Bones und Wheels sind im Rückstand.
+  const duesData: Record<string, Array<[number, number]>> = {
+    grim: [[21, 2], [7, 2]],
+    hatchet: [[25, 4]],
+    bones: [[20, 1]],
+    ledger: [[13, 2]],
+    wheels: [[10, 1]],
+    byte: [[14, 3]],
+    spoke: [[11, 2]],
+    rookie: [[6, 1]],
+  };
+  for (const [key, payments] of Object.entries(duesData)) {
+    let coveredUntil: Date | null = null;
+    for (const [days, weeks] of payments) {
+      const paidAt = daysAgo(days);
+      const coversFrom: Date = coveredUntil ?? addCalendarDays(paidAt, 0);
+      const coversUntil = addCalendarDays(coversFrom, weeks * 7);
+      coveredUntil = coversUntil;
+      const amount = weeks * 500;
+      const transaction = await db.transaction.create({
+        data: {
+          ...tx(days, "DEPOSIT", amount, "OTHER", `Clubbeitrag ${weeks} ${weeks === 1 ? "Woche" : "Wochen"} (bis ${coversUntil.toLocaleDateString("de-DE", { timeZone: process.env.APP_TIMEZONE || "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric" })})`, key, "ledger"),
+          category: "DUES",
+        },
+      });
+      await db.duesPayment.create({
+        data: { memberId: u(key), weeks, amount, paidAt, coversFrom, coversUntil, transactionId: transaction.id, recordedById: u("ledger") },
+      });
+    }
+  }
 
   // ---------------------------------------------------------------- Schließfächer
   // Hangarounds bekommen nie Zugriff auf Schließfächer.

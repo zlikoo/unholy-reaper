@@ -4,8 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import {
+  Church,
   Crosshair,
   Gavel,
+  HandCoins,
   KeyRound,
   LayoutDashboard,
   LogOut,
@@ -13,6 +15,7 @@ import {
   Motorbike,
   NotebookPen,
   ScrollText,
+  ShieldAlert,
   UserRound,
   Users,
   Wallet,
@@ -30,6 +33,9 @@ const ICONS = {
   weapons: Crosshair,
   lockers: KeyRound,
   members: Users,
+  dues: HandCoins,
+  church: Church,
+  warnings: ShieldAlert,
   rules: Gavel,
   log: ScrollText,
 } as const;

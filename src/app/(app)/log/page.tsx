@@ -7,11 +7,12 @@ import { AccessDenied, EmptyState } from "@/components/ui/misc";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/table";
 import { ActivityList } from "@/features/activity/components/activity-list";
+import { visibleLogEntities } from "@/features/activity/visibility";
 import { can } from "@/features/auth/permissions";
 import { requireUser } from "@/features/auth/session";
 import { db } from "@/lib/db";
 import { textContains } from "@/lib/search";
-import { LOG_ENTITIES, LOG_ENTITY_LABELS, memberDisplayName } from "@/lib/labels";
+import { LOG_ENTITY_LABELS, memberDisplayName } from "@/lib/labels";
 import { getPage, getParam, pickEnum } from "@/lib/search-params";
 
 export const metadata: Metadata = { title: "Aktivitätslog" };
@@ -26,13 +27,14 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
 
   const params = await searchParams;
   const q = getParam(params, "q");
-  const area = pickEnum(getParam(params, "bereich"), LOG_ENTITIES);
+  const entities = visibleLogEntities(user);
+  const area = pickEnum(getParam(params, "bereich"), entities);
   const page = getPage(params);
   const members = await db.user.findMany({ select: { id: true, name: true, roadName: true }, orderBy: { name: "asc" } });
   const memberId = pickEnum(getParam(params, "mitglied"), members.map((m) => m.id));
 
   const where: Prisma.ActivityLogWhereInput = {
-    ...(area ? { entityType: area } : {}),
+    entityType: area ?? { in: entities },
     ...(memberId ? { userId: memberId } : {}),
     ...(q ? { summary: textContains(q) } : {}),
   };
@@ -55,7 +57,7 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
       />
       <FilterForm action="/log" className="mb-4">
         <SearchInput defaultValue={q} placeholder="Im Log suchen" />
-        <FilterSelect name="bereich" label="Bereich" defaultValue={area} options={LOG_ENTITIES.map((e) => ({ value: e, label: LOG_ENTITY_LABELS[e] }))} />
+        <FilterSelect name="bereich" label="Bereich" defaultValue={area} options={entities.map((e) => ({ value: e, label: LOG_ENTITY_LABELS[e] }))} />
         <FilterSelect name="mitglied" label="Mitglied" defaultValue={memberId} options={members.map((m) => ({ value: m.id, label: memberDisplayName(m) }))} />
       </FilterForm>
       {entries.length === 0 ? (

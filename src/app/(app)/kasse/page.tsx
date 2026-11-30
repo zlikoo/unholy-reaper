@@ -52,6 +52,8 @@ export default async function TreasuryPage({ searchParams }: PageProps<"/kasse">
   const statusKey = pickEnum(getParam(params, "status"), ["gebucht", "offen", "abgelehnt"] as const);
   const category = pickEnum(getParam(params, "kategorie"), TRANSACTION_CATEGORIES);
   const page = getPage(params);
+  // Wer Clubbeitrag gezahlt hat, sehen nur President und Treasurer (Buchung und Betrag sehen alle).
+  const seesDues = can(user, "dues.manage");
 
   const where: Prisma.TransactionWhereInput = {
     ...(typeKey ? { type: TYPE_FILTER[typeKey] } : {}),
@@ -61,7 +63,10 @@ export default async function TreasuryPage({ searchParams }: PageProps<"/kasse">
       ? {
           OR: [
             { description: textContains(q) },
-            { member: { is: { OR: [{ name: textContains(q) }, { roadName: textContains(q) }] } } },
+            {
+              member: { is: { OR: [{ name: textContains(q) }, { roadName: textContains(q) }] } },
+              ...(seesDues ? {} : { category: { not: "DUES" as const } }),
+            },
           ],
         }
       : {}),
@@ -79,7 +84,7 @@ export default async function TreasuryPage({ searchParams }: PageProps<"/kasse">
     db.transaction.count({ where }),
     db.transaction.findMany({
       where,
-      include: { createdBy: person, member: person, reviewedBy: person },
+      include: { createdBy: person, member: person, reviewedBy: person, duesPayment: { select: { id: true } } },
       orderBy: [{ date: "desc" }, { createdAt: "desc" }],
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
@@ -92,6 +97,9 @@ export default async function TreasuryPage({ searchParams }: PageProps<"/kasse">
   const canEdit = can(user, "treasury.edit");
   const canApprove = can(user, "treasury.approve");
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const memberOf = (t: (typeof transactions)[number]) => (t.category === "DUES" && !seesDues ? null : t.member);
+  // Beitragsbuchungen werden unter "Beiträge" gelöscht, damit der bezahlte Zeitraum stimmt.
+  const deletable = (t: (typeof transactions)[number]) => canEdit && !t.duesPayment;
 
   return (
     <>
@@ -258,9 +266,9 @@ export default async function TreasuryPage({ searchParams }: PageProps<"/kasse">
                     <span>{formatDateTime(t.date)}</span>
                     <Badge>{TRANSACTION_CATEGORY_LABELS[t.category]}</Badge>
                     {t.status !== "APPROVED" && <Badge tone={TRANSACTION_STATUS_TONES[t.status]}>{TRANSACTION_STATUS_LABELS[t.status]}</Badge>}
-                    {t.member && <span>· {memberDisplayName(t.member)}</span>}
+                    {memberOf(t) && <span>· {memberDisplayName(memberOf(t)!)}</span>}
                   </div>
-                  {canEdit && (
+                  {deletable(t) && (
                     <ActionButton
                       action={deleteTransactionAction.bind(null, t.id)}
                       confirmMessage={`Buchung „${t.description}“ über ${formatMoney(t.amount)} löschen?`}
@@ -303,7 +311,7 @@ export default async function TreasuryPage({ searchParams }: PageProps<"/kasse">
                       <TD>
                         <Badge>{TRANSACTION_CATEGORY_LABELS[t.category]}</Badge>
                       </TD>
-                      <TD className="text-ash">{t.member ? memberDisplayName(t.member) : "–"}</TD>
+                      <TD className="text-ash">{memberOf(t) ? memberDisplayName(memberOf(t)!) : "–"}</TD>
                       <TD className="text-xs text-ash">
                         {t.createdBy ? (t.createdBy.roadName ?? t.createdBy.name) : "–"}
                         {t.reviewedBy && (
@@ -317,15 +325,17 @@ export default async function TreasuryPage({ searchParams }: PageProps<"/kasse">
                       </TD>
                       {canEdit && (
                         <TD>
-                          <ActionButton
-                            action={deleteTransactionAction.bind(null, t.id)}
-                            confirmMessage={`Buchung „${t.description}“ über ${formatMoney(t.amount)} löschen?`}
-                            variant="ghost"
-                            title="Löschen"
-                          >
-                            <Trash2 className="size-3.5" />
-                            <span className="sr-only">Löschen</span>
-                          </ActionButton>
+                          {deletable(t) && (
+                            <ActionButton
+                              action={deleteTransactionAction.bind(null, t.id)}
+                              confirmMessage={`Buchung „${t.description}“ über ${formatMoney(t.amount)} löschen?`}
+                              variant="ghost"
+                              title="Löschen"
+                            >
+                              <Trash2 className="size-3.5" />
+                              <span className="sr-only">Löschen</span>
+                            </ActionButton>
+                          )}
                         </TD>
                       )}
                     </TR>

@@ -2,7 +2,8 @@ import { ActionForm, Field, Input, Select, SubmitButton } from "@/components/ui/
 import type { ActionState } from "@/lib/action-state";
 import { toDateTimeInputValue } from "@/lib/dates";
 import { formatMoney } from "@/lib/format";
-import { TRANSACTION_CATEGORIES, TRANSACTION_CATEGORY_LABELS } from "@/lib/labels";
+import { TRANSACTION_CATEGORY_LABELS } from "@/lib/labels";
+import { MANUAL_TRANSACTION_CATEGORIES } from "../schemas";
 import type { MemberOption } from "@/features/members/queries";
 
 export function TransactionForm({
@@ -26,9 +27,9 @@ export function TransactionForm({
         <Field name="amount" label="Betrag in $" hint={`Auszahlungen über ${formatMoney(threshold)} brauchen eine Freigabe.`}>
           <Input name="amount" inputMode="numeric" placeholder="z. B. 2500" autoComplete="off" required />
         </Field>
-        <Field name="category" label="Kategorie">
+        <Field name="category" label="Kategorie" hint="Clubbeiträge erfassen President und Treasurer unter „Beiträge“.">
           <Select name="category" defaultValue="DONATION">
-            {TRANSACTION_CATEGORIES.map((category) => (
+            {MANUAL_TRANSACTION_CATEGORIES.map((category) => (
               <option key={category} value={category}>
                 {TRANSACTION_CATEGORY_LABELS[category]}
               </option>
