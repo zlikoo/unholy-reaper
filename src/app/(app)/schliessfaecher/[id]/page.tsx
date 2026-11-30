@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CalendarCheck, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { CopyButton } from "@/components/ui/copy-button";
 import { ActionButton } from "@/components/ui/form";
 import { AccessDenied, BackLink, DetailItem } from "@/components/ui/misc";
 import { PageHeader } from "@/components/ui/page-header";
@@ -71,7 +72,16 @@ export default async function LockerPage({ params }: PageProps<"/schliessfaecher
               </div>
               <LockerSecrets lockerId={locker.id} hasCode={Boolean(locker.codeEncrypted)} />
               <dl className="grid grid-cols-2 gap-4">
-                <DetailItem label="Schließfachnummer">{locker.number ?? "–"}</DetailItem>
+                <DetailItem label="Schließfachnummer">
+                  {locker.number ? (
+                    <span className="inline-flex flex-wrap items-center gap-2">
+                      <span className="font-mono">{locker.number}</span>
+                      <CopyButton value={locker.number} label={`Schließfachnummer ${locker.number} kopieren`} />
+                    </span>
+                  ) : (
+                    "–"
+                  )}
+                </DetailItem>
                 <DetailItem label="Verwendung">{locker.purpose ?? "–"}</DetailItem>
                 <DetailItem label="Bezahlt am">
                   {locker.paidAt ? (

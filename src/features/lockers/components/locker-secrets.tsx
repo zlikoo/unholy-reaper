@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { Copy, Eye, EyeOff, KeyRound } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
+import { copyText } from "@/lib/clipboard";
 import { revealLockerSecretsAction, type RevealResult } from "../actions";
 
 /** Zeigt die PIN erst nach Klick. Jeder Abruf wird im Log vermerkt. */
@@ -23,7 +24,7 @@ export function LockerSecrets({ lockerId, hasCode }: { lockerId: string; hasCode
             <button
               type="button"
               onClick={async () => {
-                await navigator.clipboard?.writeText(result.code ?? "");
+                await copyText(result.code ?? "");
                 setCopied(true);
                 setTimeout(() => setCopied(false), 1500);
               }}

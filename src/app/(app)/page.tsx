@@ -6,8 +6,6 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Alert, Plate } from "@/components/ui/misc";
 import { PageHeader } from "@/components/ui/page-header";
 import { Stat } from "@/components/ui/stat";
-import { ActivityList } from "@/features/activity/components/activity-list";
-import { visibleLogEntities } from "@/features/activity/visibility";
 import { can, visibleAudiences } from "@/features/auth/permissions";
 import { requireUser, type SessionUser } from "@/features/auth/session";
 import { PostCard } from "@/features/board/components/post-card";
@@ -33,9 +31,7 @@ export default async function DashboardPage() {
 
   const now = new Date();
   const audiences = visibleAudiences(user);
-  const canSeeLog = can(user, "log.view");
-
-  const [balance, vehicleGroups, weaponGroups, memberGroups, pendingCount, posts, events, activities, myWeapons, myVehicles, lockers] =
+  const [balance, vehicleGroups, weaponGroups, memberGroups, pendingCount, posts, events, myWeapons, myVehicles, lockers] =
     await Promise.all([
       getBalance(),
       db.vehicle.groupBy({ by: ["status"], _count: true }),
@@ -46,7 +42,7 @@ export default async function DashboardPage() {
         where: { audience: { in: audiences } },
         include: { author, rsvps: { select: { memberId: true, status: true, member: { select: { name: true, roadName: true } } } } },
         orderBy: [{ pinned: "desc" }, { createdAt: "desc" }],
-        take: 3,
+        take: 4,
       }),
       db.post.findMany({
         where: { audience: { in: audiences }, eventAt: { gte: now } },
@@ -54,14 +50,6 @@ export default async function DashboardPage() {
         orderBy: { eventAt: "asc" },
         take: 4,
       }),
-      canSeeLog
-        ? db.activityLog.findMany({
-            where: { entityType: { in: visibleLogEntities(user) } },
-            include: { user: author },
-            orderBy: { createdAt: "desc" },
-            take: 8,
-          })
-        : Promise.resolve([]),
       db.weapon.findMany({ where: { holderId: user.id, status: "ISSUED" }, orderBy: { issuedAt: "desc" } }),
       db.vehicle.findMany({ where: { ownerId: user.id }, orderBy: { model: "asc" } }),
       db.locker.findMany({ where: lockerWhere(user), select: { id: true, name: true, number: true, paidAt: true } }),
@@ -168,24 +156,6 @@ export default async function DashboardPage() {
 
       <div className="grid gap-6 xl:grid-cols-3">
         <div className="space-y-6 xl:col-span-2">
-          {canSeeLog ? (
-            <Card>
-              <CardHeader
-                title="Letzte Aktivitäten"
-                actions={
-                  <Link href="/log" className="inline-flex items-center gap-1 text-xs text-ash hover:text-bone">
-                    Ganzes Log <ArrowRight className="size-3.5" />
-                  </Link>
-                }
-              />
-              {activities.length === 0 ? (
-                <CardBody className="text-sm text-ash">Noch keine Aktivitäten.</CardBody>
-              ) : (
-                <ActivityList entries={activities} showDetails={false} />
-              )}
-            </Card>
-          ) : null}
-
           <Card>
             <CardHeader
               title="Schwarzes Brett"

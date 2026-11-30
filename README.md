@@ -6,7 +6,7 @@ Funktionen:
 
 - Login mit Benutzername und Passwort (bcrypt-Hash), Sitzungen in der Datenbank, Sperre nach 5 Fehlversuchen
 - Rechte nach Rang: President, Vice President, Sergeant at Arms, Secretary/Treasurer, Road Captain, Enforcer, Fullpatch, Prospect, Hangaround, dazu das Häkchen „Admin (IT)“ für alle Rechte
-- Dashboard mit Kontostand, Fahrzeugen, Waffenbestand, Mitgliedern, Terminen und letzten Aktivitäten
+- Dashboard mit Kontostand, Fahrzeugen, Waffenbestand, Mitgliedern, Terminen, fälligen Schließfächern und eigenem Beitragsstand
 - Schwarzes Brett mit Kategorien, Terminen, Anpinnen und Sichtbarkeit nach Rang, Zusagen zu Terminen („Bin dabei“, „Vielleicht“, „Kann nicht“)
 - Fahrzeuge mit Suche, Filtern, Karten- und Tabellenansicht, Ein-/Auslagern mit einem Klick
 - Kasse mit Kontostand, 30-Tage-Diagramm, Verlauf und Freigabe großer Auszahlungen

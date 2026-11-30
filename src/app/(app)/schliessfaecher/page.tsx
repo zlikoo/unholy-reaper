@@ -4,6 +4,7 @@ import { CalendarCheck, KeyRound, MapPin, Plus, Tag } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { CopyButton } from "@/components/ui/copy-button";
 import { ActionButton } from "@/components/ui/form";
 import { AccessDenied, Alert, EmptyState } from "@/components/ui/misc";
 import { PageHeader } from "@/components/ui/page-header";
@@ -75,17 +76,22 @@ export default async function LockersPage() {
             return (
               <Card key={locker.id} className={cn("flex flex-col", state === "overdue" && "border-blood/60")}>
                 <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
-                  <Link href={`/schliessfaecher/${locker.id}`} className="min-w-0">
-                    <p className="font-display text-xs uppercase tracking-[0.2em] text-brass">
-                      {locker.number ? `Fach ${locker.number}` : "Schließfach"}
-                    </p>
-                    <h2 className="truncate font-display text-lg uppercase tracking-wide text-bone hover:text-red-300">{locker.name}</h2>
-                    {locker.location && (
-                      <p className="mt-0.5 flex items-center gap-1.5 text-xs text-ash">
-                        <MapPin className="size-3.5 shrink-0" aria-hidden /> {locker.location}
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-display text-xs uppercase tracking-[0.2em] text-brass">
+                        {locker.number ? `Fach ${locker.number}` : "Schließfach"}
                       </p>
-                    )}
-                  </Link>
+                      {locker.number && <CopyButton value={locker.number} label={`Schließfachnummer ${locker.number} kopieren`} />}
+                    </div>
+                    <Link href={`/schliessfaecher/${locker.id}`} className="block min-w-0">
+                      <h2 className="truncate font-display text-lg uppercase tracking-wide text-bone hover:text-red-300">{locker.name}</h2>
+                      {locker.location && (
+                        <p className="mt-0.5 flex items-center gap-1.5 text-xs text-ash">
+                          <MapPin className="size-3.5 shrink-0" aria-hidden /> {locker.location}
+                        </p>
+                      )}
+                    </Link>
+                  </div>
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-md border border-brass/40 bg-brass/10">
                     <KeyRound className="size-5 text-brass" aria-hidden />
                   </span>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, ClipboardCopy, RotateCcw } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { copyText } from "@/lib/clipboard";
 import { formatDate, formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { itemDetails } from "../format";
@@ -42,16 +43,7 @@ export function PriceCalculator({ categories }: { categories: Category[] }) {
     }
     lines.push("", `Gesamt: ${formatMoney(total)}`);
     const text = lines.join("\n");
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      const area = document.createElement("textarea");
-      area.value = text;
-      document.body.append(area);
-      area.select();
-      document.execCommand("copy");
-      area.remove();
-    }
+    await copyText(text);
     setCopied(true);
   }
 
