@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 export function EmptyState({ title, children, icon }: { title: string; children?: ReactNode; icon?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-line px-6 py-12 text-center">
+    <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-line bg-panel/90 px-6 py-12 text-center">
       {icon && <div className="text-ash/60">{icon}</div>}
       <p className="font-medium text-bone">{title}</p>
       {children && <div className="max-w-md text-sm text-ash">{children}</div>}

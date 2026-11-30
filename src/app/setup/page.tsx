@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Logo } from "@/components/layout/logo";
+import { SceneBackground } from "@/components/layout/scene-background";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { Card, CardBody } from "@/components/ui/card";
 import { ActionForm, Field, Input, Select, SubmitButton } from "@/components/ui/form";
@@ -20,6 +21,7 @@ export default async function SetupPage() {
 
   return (
     <main className="flex min-h-screen flex-col">
+      <SceneBackground variant="full" />
       <div className="flex flex-1 items-center justify-center px-4 py-10">
         <div className="w-full max-w-md">
           <div className="mb-6 text-center">

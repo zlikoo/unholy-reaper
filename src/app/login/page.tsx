@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Logo } from "@/components/layout/logo";
+import { SceneBackground } from "@/components/layout/scene-background";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { Card, CardBody } from "@/components/ui/card";
 import { LoginForm } from "@/features/auth/components/login-form";
@@ -16,6 +17,7 @@ export default async function LoginPage() {
 
   return (
     <main className="flex min-h-screen flex-col">
+      <SceneBackground variant="full" />
       <div className="flex flex-1 items-center justify-center px-4 py-10">
         <div className="w-full max-w-sm">
           <div className="mb-6 text-center">

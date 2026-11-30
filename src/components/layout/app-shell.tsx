@@ -26,6 +26,7 @@ import {
 import { logoutAction } from "@/features/auth/actions";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
+import { SceneBackground } from "./scene-background";
 import { SiteFooter } from "./site-footer";
 
 const ICONS = {
@@ -121,6 +122,7 @@ export function AppShell({ nav, user, children }: { nav: NavItem[]; user: ShellU
 
   return (
     <div className="min-h-screen">
+      <SceneBackground />
       {/* Desktop-Sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-line bg-coal/95 lg:block">
         <SidebarContent nav={nav} user={user} />
