@@ -39,7 +39,7 @@ export function VehicleForm({
           </datalist>
         </Field>
         <Field name="plate" label="Kennzeichen">
-          <Input name="plate" defaultValue={vehicle?.plate} className="uppercase" maxLength={20} required />
+          <Input name="plate" defaultValue={vehicle?.plate} className="" maxLength={20} required />
         </Field>
         <Field name="type" label="Typ">
           <Select name="type" defaultValue={vehicle?.type ?? "MOTORCYCLE"}>

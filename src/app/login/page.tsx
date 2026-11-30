@@ -22,7 +22,7 @@ export default async function LoginPage() {
             <h1 className="sr-only">Unholy Reaper MC · Login</h1>
             <Logo className="mx-auto w-64 drop-shadow-[0_0_30px_rgb(181_18_27/0.3)] sm:w-72" />
           </div>
-          <Card className="border-t-2 border-t-blood">
+          <Card>
             <CardBody className="p-5 sm:p-6">
               <LoginForm />
             </CardBody>

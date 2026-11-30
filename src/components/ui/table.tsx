@@ -16,7 +16,7 @@ export function TH({ className, ...props }: ComponentProps<"th">) {
   return (
     <th
       className={cn(
-        "border-b border-line bg-panel-2/50 px-4 py-2.5 font-display text-[11px] font-medium uppercase tracking-wider text-ash",
+        "border-b border-line bg-panel-2/50 px-4 py-2.5 text-xs font-medium font-medium text-ash",
         className,
       )}
       {...props}

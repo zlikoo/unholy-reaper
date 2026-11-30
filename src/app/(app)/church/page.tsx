@@ -133,7 +133,7 @@ function MeetingRow({
     <li>
       <Link href={`/church/${meeting.id}`} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 hover:bg-panel-2/40">
         <span className="min-w-0">
-          <span className="block font-display text-base uppercase tracking-wide text-bone">{meeting.title}</span>
+          <span className="block font-display text-base text-bone">{meeting.title}</span>
           <span className="flex flex-wrap items-center gap-x-2 text-xs text-ash">
             {formatDateTime(meeting.date)}
             {meeting.location && (

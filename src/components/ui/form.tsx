@@ -90,7 +90,7 @@ export function Field({
   const errors = state.fieldErrors?.[name];
   return (
     <div className={cn("space-y-1.5", className)}>
-      <label htmlFor={name} className="block font-display text-xs uppercase tracking-wider text-ash">
+      <label htmlFor={name} className="block text-sm font-medium text-ash">
         {label}
       </label>
       {children}

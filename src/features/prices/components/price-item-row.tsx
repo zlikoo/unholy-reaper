@@ -15,7 +15,7 @@ const ACTIONS_WIDTH = "w-[6.75rem]";
 export function PriceRowHeader() {
   return (
     <div className="hidden items-end gap-2 lg:flex">
-      <div className={cn(PRICE_ROW_GRID, "min-w-0 flex-1 px-1 font-display text-[11px] uppercase tracking-wider text-ash")}>
+      <div className={cn(PRICE_ROW_GRID, "min-w-0 flex-1 px-1 text-xs font-medium text-ash")}>
         <span>Name</span>
         <span>Preis $</span>
         <span>Munition</span>

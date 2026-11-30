@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CalendarClock, Church, Crosshair, Gavel, Motorbike, Users, Wallet } from "lucide-react";
+import { CalendarClock, Church, Crosshair, Gavel, Motorbike, Users, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
@@ -159,22 +159,25 @@ export default async function DashboardPage() {
 
       <div className="grid gap-6 xl:grid-cols-3">
         <div className="space-y-6 xl:col-span-2">
-          <Card>
-            <CardHeader
-              title="Schwarzes Brett"
-              actions={
-                <Link href="/schwarzes-brett" className="inline-flex items-center gap-1 text-xs text-ash hover:text-bone">
-                  Alle Aushänge <ArrowRight className="size-3.5" />
-                </Link>
-              }
-            />
-            <CardBody className="grid gap-3 md:grid-cols-2">
-              {posts.length === 0 && <p className="text-sm text-ash">Keine Aushänge.</p>}
-              {posts.map((post) => (
-                <PostCard key={post.id} post={post} compact userId={user.id} now={now} />
-              ))}
-            </CardBody>
-          </Card>
+          <section aria-labelledby="board-heading">
+            <div className="mb-3 flex items-baseline justify-between gap-3">
+              <h2 id="board-heading" className="font-display text-xl font-medium text-bone">
+                Schwarzes Brett
+              </h2>
+              <Link href="/schwarzes-brett" className="text-sm text-ash underline-offset-4 hover:text-bone hover:underline">
+                Alle Aushänge
+              </Link>
+            </div>
+            {posts.length === 0 ? (
+              <p className="text-sm text-ash">Keine Aushänge.</p>
+            ) : (
+              <div className="grid gap-4 md:grid-cols-2">
+                {posts.map((post) => (
+                  <PostCard key={post.id} post={post} compact userId={user.id} now={now} />
+                ))}
+              </div>
+            )}
+          </section>
         </div>
 
         <div className="space-y-6">
@@ -185,8 +188,8 @@ export default async function DashboardPage() {
               <CardHeader
                 title="Schließfächer fällig"
                 actions={
-                  <Link href="/schliessfaecher" className="inline-flex items-center gap-1 text-xs text-ash hover:text-bone">
-                    Alle Fächer <ArrowRight className="size-3.5" />
+                  <Link href="/schliessfaecher" className="text-sm text-ash underline-offset-4 hover:text-bone hover:underline">
+                    Alle Fächer
                   </Link>
                 }
               />
@@ -210,8 +213,8 @@ export default async function DashboardPage() {
               <CardHeader
                 title="Mein Clubbeitrag"
                 actions={
-                  <Link href="/profil" className="inline-flex items-center gap-1 text-xs text-ash hover:text-bone">
-                    Verlauf <ArrowRight className="size-3.5" />
+                  <Link href="/profil" className="text-sm text-ash underline-offset-4 hover:text-bone hover:underline">
+                    Verlauf
                   </Link>
                 }
               />

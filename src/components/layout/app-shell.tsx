@@ -58,7 +58,7 @@ function SidebarContent({ nav, user, onNavigate }: { nav: NavItem[]; user: Shell
   return (
     <div className="flex h-full flex-col">
       <Link href="/" onClick={onNavigate} className="block px-6 pb-4 pt-5" aria-label="Zum Dashboard">
-        <Logo className="mx-auto w-full max-w-44 drop-shadow-[0_0_14px_rgb(181_18_27/0.3)]" />
+        <Logo className="mx-auto w-full max-w-44" />
       </Link>
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 scrollbar-thin" aria-label="Hauptnavigation">
@@ -72,10 +72,10 @@ function SidebarContent({ nav, user, onNavigate }: { nav: NavItem[]; user: Shell
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "group flex items-center gap-3 rounded-md border-l-2 px-3 py-2.5 font-display text-sm uppercase tracking-wider transition-colors",
+                "group flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
                 active
-                  ? "border-blood-bright bg-blood/15 text-bone"
-                  : "border-transparent text-ash hover:bg-panel-2 hover:text-bone",
+                  ? "bg-panel-2 text-bone"
+                  : "text-ash hover:bg-panel-2/60 hover:text-bone",
               )}
             >
               <Icon className={cn("size-[18px]", active ? "text-blood-bright" : "text-ash group-hover:text-bone")} aria-hidden />
@@ -99,13 +99,13 @@ function SidebarContent({ nav, user, onNavigate }: { nav: NavItem[]; user: Shell
           </span>
           <span className="min-w-0">
             <span className="block truncate text-sm text-bone">{user.roadName ?? user.name}</span>
-            <span className="block truncate font-display text-[11px] uppercase tracking-wider text-brass">{user.roleLabel}</span>
+            <span className="block truncate text-xs font-medium text-brass">{user.roleLabel}</span>
           </span>
         </Link>
         <form action={logoutAction}>
           <button
             type="submit"
-            className="mt-1 flex w-full items-center gap-3 rounded-md px-3 py-2 font-display text-sm uppercase tracking-wider text-ash transition-colors hover:bg-panel-2 hover:text-bone"
+            className="mt-1 flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-ash transition-colors hover:bg-panel-2 hover:text-bone"
           >
             <LogOut className="size-[18px]" aria-hidden />
             Abmelden
@@ -123,7 +123,6 @@ export function AppShell({ nav, user, children }: { nav: NavItem[]; user: ShellU
     <div className="min-h-screen">
       {/* Desktop-Sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-line bg-coal/95 lg:block">
-        <div className="absolute inset-x-0 top-0 h-0.5 bg-blood" />
         <SidebarContent nav={nav} user={user} />
       </aside>
 
@@ -149,7 +148,6 @@ export function AppShell({ nav, user, children }: { nav: NavItem[]; user: ShellU
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
           <div className="absolute inset-0 bg-black/70" onClick={() => setOpen(false)} />
           <aside className="absolute inset-y-0 left-0 w-72 max-w-[85vw] border-r border-line bg-coal shadow-2xl">
-            <div className="absolute inset-x-0 top-0 h-0.5 bg-blood" />
             <button
               type="button"
               onClick={() => setOpen(false)}

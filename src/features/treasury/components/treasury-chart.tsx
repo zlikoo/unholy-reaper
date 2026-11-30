@@ -240,7 +240,7 @@ export function TreasuryChart({ data }: { data: DayPoint[] }) {
             className="pointer-events-none absolute top-0 z-10 w-[180px] rounded-md border border-line bg-ink/95 px-3 py-2 text-xs shadow-xl"
             style={{ left: tooltipLeft }}
           >
-            <p className="mb-1 font-display uppercase tracking-wider text-ash">{hovered.fullLabel}</p>
+            <p className="mb-1 font-display text-ash">{hovered.fullLabel}</p>
             <p className="flex items-center justify-between gap-2 text-bone">
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-0.5 w-3 rounded" style={{ background: COLORS.balance }} /> Kontostand

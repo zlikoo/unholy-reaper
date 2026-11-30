@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export function Card({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("rounded-lg border border-line bg-panel/90 shadow-lg shadow-black/30", className)} {...props} />;
+  return <div className={cn("rounded-lg border border-line bg-panel", className)} {...props} />;
 }
 
 export function CardHeader({
@@ -19,7 +19,7 @@ export function CardHeader({
   return (
     <div className={cn("flex flex-wrap items-start justify-between gap-3 border-b border-line px-4 py-3 sm:px-5", className)}>
       <div className="min-w-0">
-        <h2 className="font-display text-base font-semibold uppercase tracking-wider text-bone">{title}</h2>
+        <h2 className="font-display text-lg font-medium leading-tight text-bone">{title}</h2>
         {description && <p className="mt-0.5 text-sm text-ash">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

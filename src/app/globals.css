@@ -6,11 +6,11 @@
   --font-display: "Oswald Variable", "Arial Narrow", ui-sans-serif, sans-serif;
   --font-brand: "Rye", "Oswald Variable", Georgia, serif;
 
-  --color-ink: #0a0a0b;
-  --color-coal: #111214;
-  --color-panel: #18191c;
-  --color-panel-2: #212327;
-  --color-line: #2e3035;
+  --color-ink: #000000;
+  --color-coal: #0d0d0e;
+  --color-panel: #141415;
+  --color-panel-2: #1e1e20;
+  --color-line: #2c2c2f;
   --color-bone: #ebe4d6;
   --color-ash: #9d988f;
   --color-blood: #b5121b;
@@ -26,11 +26,6 @@
 
   body {
     @apply bg-ink font-sans text-bone antialiased;
-    background-image:
-      radial-gradient(ellipse 80% 50% at 50% -10%, rgb(181 18 27 / 0.12), transparent 70%),
-      radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.025) 1px, transparent 0);
-    background-size: auto, 22px 22px;
-    background-attachment: fixed;
   }
 
   ::selection {

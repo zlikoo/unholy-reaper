@@ -16,11 +16,12 @@ import { lockerWhere } from "@/features/lockers/access";
 import { markLockerPaidAction } from "@/features/lockers/actions";
 import { LockerSecrets } from "@/features/lockers/components/locker-secrets";
 import { RentBadge } from "@/features/lockers/components/rent-badge";
+import { describeAccess } from "@/features/lockers/access-label";
 import { compareRent, RENT_FILTERS, RENT_PERIOD_DAYS, rentStatus } from "@/features/lockers/rent";
 import { db } from "@/lib/db";
 import { textContains } from "@/lib/search";
 import { getParam, pickEnum } from "@/lib/search-params";
-import { ROLE_LABELS, ROLE_TONES, ROLES } from "@/lib/labels";
+import { ROLE_LABELS, ROLES } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Schließfächer" };
@@ -165,46 +166,44 @@ export default async function LockersPage({ searchParams }: PageProps<"/schliess
             const state = rentStatus(locker.paidAt).state;
             return (
               <Card key={locker.id} className={cn("flex flex-col", state === "overdue" && "border-blood/60")}>
-                <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-display text-xs uppercase tracking-[0.2em] text-brass">
-                        {locker.number ? `Fach ${locker.number}` : "Schließfach"}
-                      </p>
-                      {locker.number && <CopyButton value={locker.number} label={`Schließfachnummer ${locker.number} kopieren`} />}
-                    </div>
-                    <Link href={`/schliessfaecher/${locker.id}`} className="block min-w-0">
-                      <h2 className="truncate font-display text-lg uppercase tracking-wide text-bone hover:text-red-300">{locker.name}</h2>
-                      {locker.location && (
-                        <p className="mt-0.5 flex items-center gap-1.5 text-xs text-ash">
-                          <MapPin className="size-3.5 shrink-0" aria-hidden /> {locker.location}
-                        </p>
+                <div className="space-y-1.5 border-b border-line px-5 py-4">
+                  <Link href={`/schliessfaecher/${locker.id}`} className="block min-w-0">
+                    <h2 className="truncate font-display text-xl leading-tight text-bone hover:text-red-300">{locker.name}</h2>
+                  </Link>
+                  {locker.number && (
+                    <p className="flex items-center gap-1 text-sm tabular-nums text-bone/80">
+                      Fach {locker.number}
+                      <CopyButton value={locker.number} label={`Schließfachnummer ${locker.number} kopieren`} />
+                    </p>
+                  )}
+                  {(locker.owner || locker.location) && (
+                    <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ash">
+                      {locker.owner && (
+                        <span className="inline-flex items-center gap-1.5" title="Besitzer">
+                          <UserRound className="size-3.5 shrink-0" aria-label="Besitzer" /> {locker.owner}
+                        </span>
                       )}
-                    </Link>
-                  </div>
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-md border border-brass/40 bg-brass/10">
-                    <KeyRound className="size-5 text-brass" aria-hidden />
-                  </span>
+                      {locker.location && (
+                        <span className="inline-flex items-center gap-1.5" title="Standort">
+                          <MapPin className="size-3.5 shrink-0" aria-label="Standort" /> {locker.location}
+                        </span>
+                      )}
+                    </p>
+                  )}
                 </div>
                 <div className="flex flex-1 flex-col gap-4 px-5 py-4">
-                  <div className="space-y-2">
-                    {locker.owner && (
-                      <p className="flex items-center gap-2 text-sm text-bone">
-                        <UserRound className="size-3.5 shrink-0 text-ash" aria-label="Besitzer" /> {locker.owner}
-                      </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <RentBadge paidAt={locker.paidAt} />
+                    {canPay && (
+                      <ActionButton
+                        action={markLockerPaidAction.bind(null, locker.id)}
+                        confirmMessage={`Miete für Fach ${locker.number ?? locker.name} heute bezahlt?`}
+                        title={`Bezahlt am heute eintragen (gilt ${RENT_PERIOD_DAYS} Tage)`}
+                        variant="ghost"
+                      >
+                        <CalendarCheck className="size-3.5" /> Heute bezahlt
+                      </ActionButton>
                     )}
-                    <div className="flex flex-wrap items-center gap-2">
-                      <RentBadge paidAt={locker.paidAt} />
-                      {canPay && (
-                        <ActionButton
-                          action={markLockerPaidAction.bind(null, locker.id)}
-                          confirmMessage={`Miete für Fach ${locker.number ?? locker.name} heute bezahlt?`}
-                          title={`Bezahlt am heute eintragen (gilt ${RENT_PERIOD_DAYS} Tage)`}
-                        >
-                          <CalendarCheck className="size-3.5" /> Heute bezahlt
-                        </ActionButton>
-                      )}
-                    </div>
                   </div>
                   <LockerSecrets lockerId={locker.id} hasCode={Boolean(locker.codeEncrypted)} />
                   {locker.weapons.length > 0 && (
@@ -217,13 +216,9 @@ export default async function LockersPage({ searchParams }: PageProps<"/schliess
                       </p>
                     </div>
                   )}
-                  <div className="mt-auto flex flex-wrap gap-1.5">
-                    {roles.map((r) => (
-                      <Badge key={r} tone={ROLE_TONES[r]}>
-                        {ROLE_LABELS[r]}
-                      </Badge>
-                    ))}
-                  </div>
+                  <p className="mt-auto text-xs text-ash" title={roles.map((r) => ROLE_LABELS[r]).join(", ")}>
+                    Sichtbar für {describeAccess(roles)}
+                  </p>
                 </div>
               </Card>
             );

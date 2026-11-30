@@ -111,7 +111,7 @@ export default async function MeetingPage({ params }: PageProps<"/church/[id]">)
             )}
             {canManage && (
               <CardBody className="border-t border-line">
-                <p className="mb-3 font-display text-sm uppercase tracking-wider text-ash">Beschluss eintragen</p>
+                <p className="mb-3 font-display text-sm text-ash">Beschluss eintragen</p>
                 <ResolutionForm action={addResolutionAction.bind(null, meeting.id)} present={present} />
               </CardBody>
             )}

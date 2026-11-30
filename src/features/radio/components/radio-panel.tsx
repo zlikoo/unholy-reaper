@@ -40,7 +40,7 @@ export function RadioPanel({
   return (
     <form onSubmit={submit}>
       <div className="flex items-center gap-2 border-b border-line px-4 py-3 sm:px-5">
-        <h2 className="font-display text-base font-semibold uppercase tracking-wider text-bone">Funk</h2>
+        <h2 className="font-display text-base font-semibold text-bone">Funk</h2>
         {canEdit && (
           <button
             type="button"
@@ -62,7 +62,7 @@ export function RadioPanel({
           const value = channels[c.key];
           return (
             <li key={c.key} className="flex h-12 items-center justify-between gap-3 px-4 sm:px-5">
-              <label htmlFor={`radio-input-${c.key}`} className="font-display text-xs uppercase tracking-wider text-ash">
+              <label htmlFor={`radio-input-${c.key}`} className="text-xs font-medium text-ash">
                 {c.label}
               </label>
               {editing ? (

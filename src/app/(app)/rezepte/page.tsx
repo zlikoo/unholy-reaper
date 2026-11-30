@@ -33,7 +33,7 @@ export default async function RecipesPage() {
       {recipes.length === 0 ? (
         <EmptyState title="Noch keine Rezepte" icon={<FlaskConical className="size-8" />} />
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid items-start gap-4 lg:grid-cols-2">
           {recipes.map((recipe) => (
             <RecipeCard key={recipe.id} recipe={recipe} canEdit={canEdit} />
           ))}

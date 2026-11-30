@@ -23,7 +23,7 @@ export function RecipeCard({ recipe, canEdit }: { recipe: Recipe; canEdit: boole
       <div className="flex items-start justify-between gap-3 border-b border-line bg-brass/10 px-5 py-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h2 className="font-display text-xl uppercase tracking-wide text-bone">{recipe.name}</h2>
+            <h2 className="font-display text-xl text-bone">{recipe.name}</h2>
             {canEdit && (
               <Link
                 href={`/rezepte/${recipe.id}`}
@@ -53,7 +53,7 @@ export function RecipeCard({ recipe, canEdit }: { recipe: Recipe; canEdit: boole
         </div>
         {recipe.output !== null && (
           <div className="shrink-0 text-right">
-            <p className="font-display text-[10px] uppercase tracking-wider text-ash">Ergibt</p>
+            <p className="text-xs font-medium text-ash">Ergibt</p>
             <p className="font-display text-lg leading-tight text-brass" data-testid="recipe-output">
               {recipe.output}× {unit}
             </p>
@@ -72,7 +72,7 @@ export function RecipeCard({ recipe, canEdit }: { recipe: Recipe; canEdit: boole
             </p>
           ) : (
             <div key={i}>
-              <p className="mb-1.5 font-display text-xs uppercase tracking-[0.15em] text-brass">{step.title}</p>
+              <p className="mb-1.5 text-xs font-medium text-brass">{step.title}</p>
               <ul className="flex flex-wrap gap-1.5">
                 {step.parts.map((part, j) => (
                   <li key={j} className="rounded-md border border-line bg-ink/60 px-2 py-1 text-sm text-bone">

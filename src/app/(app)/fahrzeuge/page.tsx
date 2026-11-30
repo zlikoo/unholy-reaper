@@ -129,7 +129,7 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/fahrzeu
               href={viewHref(key)}
               aria-current={view === key ? "true" : undefined}
               className={cn(
-                "inline-flex h-9 items-center gap-1.5 rounded px-3 font-display text-xs uppercase tracking-wider",
+                "inline-flex h-9 items-center gap-1.5 rounded px-3 text-xs font-medium ",
                 view === key ? "bg-blood/20 text-bone" : "text-ash hover:text-bone",
               )}
             >
@@ -157,7 +157,7 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/fahrzeu
               <div className="flex flex-1 flex-col gap-3 p-4">
                 <div className="flex items-start justify-between gap-2">
                   <Link href={`/fahrzeuge/${v.id}`} className="min-w-0">
-                    <h2 className="truncate font-display text-lg uppercase tracking-wide text-bone hover:text-red-300">{v.model}</h2>
+                    <h2 className="truncate font-display text-lg text-bone hover:text-red-300">{v.model}</h2>
                     <p className="text-xs text-ash">{VEHICLE_TYPE_LABELS[v.type]}</p>
                   </Link>
                   <Plate>{v.plate}</Plate>

@@ -33,7 +33,6 @@ export function PostCard({
 }) {
   return (
     <Card className={cn("relative overflow-hidden", post.pinned && "border-brass/40")}>
-      {post.pinned && <div className="absolute inset-y-0 left-0 w-1 bg-brass" aria-hidden />}
       <div className={cn("space-y-3", compact ? "p-4" : "p-5")}>
         <div className="flex flex-wrap items-center gap-2">
           {post.pinned && (
@@ -45,7 +44,7 @@ export function PostCard({
           {post.audience !== "ALL" && post.audience !== "PROSPECTS" && <Badge tone="red">{POST_AUDIENCE_LABELS[post.audience]}</Badge>}
         </div>
         <div>
-          <h2 className={cn("font-display uppercase tracking-wide text-bone", compact ? "text-base" : "text-xl")}>{post.title}</h2>
+          <h2 className={cn("font-display text-bone", compact ? "text-base" : "text-xl")}>{post.title}</h2>
           <p className="mt-0.5 text-xs text-ash">
             {post.author ? memberDisplayName(post.author) : "Unbekannt"} · {formatRelative(post.createdAt)}
           </p>

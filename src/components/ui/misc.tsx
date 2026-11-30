@@ -7,7 +7,7 @@ export function EmptyState({ title, children, icon }: { title: string; children?
   return (
     <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-line px-6 py-12 text-center">
       {icon && <div className="text-ash/60">{icon}</div>}
-      <p className="font-display text-sm uppercase tracking-wider text-bone">{title}</p>
+      <p className="font-medium text-bone">{title}</p>
       {children && <div className="max-w-md text-sm text-ash">{children}</div>}
     </div>
   );
@@ -17,7 +17,7 @@ export function AccessDenied({ message }: { message?: string }) {
   return (
     <div className="mx-auto mt-16 max-w-md rounded-lg border border-blood/40 bg-blood/10 p-8 text-center">
       <ShieldX className="mx-auto mb-3 size-10 text-blood-bright" aria-hidden />
-      <h1 className="font-display text-xl uppercase tracking-wider text-bone">Kein Zugriff</h1>
+      <h1 className="font-display text-xl text-bone">Kein Zugriff</h1>
       <p className="mt-2 text-sm text-ash">{message ?? "Für diesen Bereich reicht dein Rang nicht aus."}</p>
       <Link href="/" className="mt-4 inline-block text-sm text-red-300 underline-offset-4 hover:underline">
         Zurück zum Dashboard
@@ -39,7 +39,7 @@ export function BackLink({ href, children }: { href: string; children: ReactNode
 export function DetailItem({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
     <div className={cn("min-w-0", className)}>
-      <dt className="font-display text-[11px] uppercase tracking-wider text-ash">{label}</dt>
+      <dt className="text-xs font-medium text-ash">{label}</dt>
       <dd className="mt-0.5 break-words text-sm text-bone">{children}</dd>
     </div>
   );

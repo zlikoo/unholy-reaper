@@ -17,7 +17,7 @@ export function Badge({ tone = "zinc", children, className }: { tone?: BadgeTone
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 whitespace-nowrap rounded px-2 py-0.5 font-display text-[11px] font-medium uppercase tracking-wider ring-1 ring-inset",
+        "inline-flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset",
         tones[tone],
         className,
       )}

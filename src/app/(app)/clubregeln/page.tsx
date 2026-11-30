@@ -32,11 +32,11 @@ export default async function RulesPage() {
           return (
             <Card key={section} id={section} className="scroll-mt-20 overflow-hidden">
               <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-brass/90 to-[#a07a35] px-5 py-3">
-                <h2 className="font-brand text-xl tracking-wide text-ink">{RULE_SECTION_LABELS[section]}</h2>
+                <h2 className="font-brand text-xl text-ink">{RULE_SECTION_LABELS[section]}</h2>
                 {canManage && (
                   <Link
                     href={`/clubregeln/neu?bereich=${section}`}
-                    className="inline-flex items-center gap-1 rounded bg-ink/80 px-2 py-1 font-display text-[11px] uppercase tracking-wider text-bone hover:bg-ink"
+                    className="inline-flex items-center gap-1 rounded bg-ink/80 px-2 py-1 text-xs font-medium text-bone hover:bg-ink"
                   >
                     <Plus className="size-3.5" /> Eintrag
                   </Link>
@@ -47,7 +47,7 @@ export default async function RulesPage() {
                 {entries.map((rule, index) => (
                   <section key={rule.id} className="px-5 py-4">
                     <div className="mb-1.5 flex items-start justify-between gap-2">
-                      <h3 className="font-display text-base font-semibold uppercase tracking-wider text-red-300">{rule.title}</h3>
+                      <h3 className="font-display text-base font-semibold text-red-300">{rule.title}</h3>
                       {canManage && (
                         <div className="flex shrink-0 items-center gap-0.5">
                           {index > 0 && (

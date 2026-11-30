@@ -71,9 +71,9 @@ export function RsvpPanel({
 }) {
   const mine = rsvps.find((r) => r.memberId === userId)?.status ?? null;
   return (
-    <div className="space-y-2 rounded-md border border-line bg-ink/40 p-3">
+    <div className="space-y-2 border-t border-line pt-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-display text-xs uppercase tracking-wider text-ash">{open ? "Zusagen" : "Termin vorbei"}</p>
+        <p className="text-xs font-medium text-ash">{open ? "Zusagen" : "Termin vorbei"}</p>
         <RsvpCounts rsvps={rsvps} />
       </div>
       {open && <RsvpButtons postId={postId} mine={mine} />}

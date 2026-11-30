@@ -24,13 +24,13 @@ export default async function SetupPage() {
         <div className="w-full max-w-md">
           <div className="mb-6 text-center">
             <Logo className="mx-auto w-44" />
-            <h1 className="mt-4 font-brand text-3xl tracking-wide text-bone">Ersteinrichtung</h1>
+            <h1 className="mt-4 font-brand text-3xl text-bone">Ersteinrichtung</h1>
             <p className="mt-2 text-sm text-ash">
               Lege den ersten Account an. Er bekommt Admin-Rechte (alle Rechte) und kann danach alle weiteren Mitglieder aufnehmen. Die
               Clubregeln werden mit den Startinhalten gefüllt.
             </p>
           </div>
-          <Card className="border-t-2 border-t-blood">
+          <Card>
             <CardBody className="p-5 sm:p-6">
               <ActionForm action={setupAction} className="space-y-4">
                 {needsCode && (

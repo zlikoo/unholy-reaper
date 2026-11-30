@@ -49,7 +49,7 @@ export default async function EditPriceListPage() {
                     defaultValue={c.name}
                     maxLength={60}
                     required
-                    className="max-w-60 font-display text-base uppercase tracking-wide"
+                    className="max-w-60 font-display text-base"
                   />
                   <SubmitButton variant="ghost" size="sm">
                     Umbenennen

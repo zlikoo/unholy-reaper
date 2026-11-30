@@ -49,11 +49,11 @@ export function PriceCalculator({ categories }: { categories: Category[] }) {
 
   return (
     <>
-      <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+      <div className="grid items-start gap-4 md:grid-cols-2 2xl:grid-cols-3">
         {categories.map((c) => (
           <Card key={c.id} className="flex flex-col overflow-hidden">
             <div className="flex items-center justify-between gap-2 border-b border-line bg-brass/10 px-4 py-2.5">
-              <h2 className="font-display text-lg uppercase tracking-wide text-bone">{c.name}</h2>
+              <h2 className="font-display text-lg text-bone">{c.name}</h2>
               <span className={cn("font-display text-sm", subtotal(c) > 0 ? "text-brass" : "text-ash")}>{formatMoney(subtotal(c))}</span>
             </div>
             {c.items.length === 0 ? (
@@ -61,7 +61,7 @@ export function PriceCalculator({ categories }: { categories: Category[] }) {
             ) : (
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left font-display text-[11px] uppercase tracking-wider text-ash">
+                  <tr className="text-left text-xs font-medium text-ash">
                     <th className="px-4 py-2 font-medium">{c.name.toLowerCase() === "ammo" ? "Typ" : "Waffe"}</th>
                     <th className="px-2 py-2 text-right font-medium">Preis</th>
                     <th className="w-20 px-4 py-2 text-right font-medium">Menge</th>
@@ -106,7 +106,7 @@ export function PriceCalculator({ categories }: { categories: Category[] }) {
       <div className="sticky bottom-0 z-10 -mx-4 mt-6 border-t border-line bg-ink/95 px-4 py-3 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="font-display text-xs uppercase tracking-wider text-ash">Bestellung gesamt</p>
+            <p className="text-xs font-medium text-ash">Bestellung gesamt</p>
             <p className="font-display text-2xl text-bone" data-testid="order-total">
               {formatMoney(total)}
             </p>

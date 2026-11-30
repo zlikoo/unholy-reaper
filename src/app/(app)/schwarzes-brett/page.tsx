@@ -57,7 +57,7 @@ export default async function BoardPage({ searchParams }: PageProps<"/schwarzes-
               href={f.key ? `/schwarzes-brett?kategorie=${f.key}` : "/schwarzes-brett"}
               aria-current={active ? "true" : undefined}
               className={cn(
-                "rounded-full border px-3 py-1 font-display text-xs uppercase tracking-wider transition-colors",
+                "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
                 active ? "border-blood-bright bg-blood/20 text-bone" : "border-line text-ash hover:border-ash/50 hover:text-bone",
               )}
             >

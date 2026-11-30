@@ -75,7 +75,7 @@ export function ImportForm({ action, balance }: { action: (state: ActionState, f
       {text.trim() !== "" && (
         <div className="space-y-3 rounded-md border border-line bg-ink/40 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-display text-sm uppercase tracking-wider text-ash">Vorschau</p>
+            <p className="font-display text-sm text-ash">Vorschau</p>
             <p className="text-sm">
               <span className="text-emerald-300">+ {formatMoney(income)}</span>
               <span className="text-ash"> · </span>

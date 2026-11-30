@@ -17,7 +17,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
       <button
         type="button"
         onClick={reset}
-        className="rounded-md bg-blood px-4 py-2 font-display text-sm uppercase tracking-wider text-white hover:bg-blood-bright"
+        className="rounded-md bg-blood px-4 py-2 font-display text-sm text-white hover:bg-blood-bright"
       >
         Neu laden
       </button>

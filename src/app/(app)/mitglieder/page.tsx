@@ -96,7 +96,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/mitglied
                     </div>
                     <RankBadge role={m.role} isAdmin={m.isAdmin} />
                   </div>
-                  {!m.active && <p className="mt-2 text-xs uppercase tracking-wider text-ash">Inaktiv</p>}
+                  {!m.active && <p className="mt-2 text-xs text-ash">Inaktiv</p>}
                   {m.notes && <p className="mt-2 line-clamp-2 text-sm text-ash">{m.notes}</p>}
                 </Card>
               </Link>
@@ -132,7 +132,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/mitglied
                       <RankBadge role={m.role} isAdmin={m.isAdmin} />
                     </TD>
                     <TD className="whitespace-nowrap text-ash">{formatDate(m.joinedAt)}</TD>
-                    <TD>{m.active ? <Badge tone="green">Aktiv</Badge> : <Badge tone="zinc">Inaktiv</Badge>}</TD>
+                    <TD>{m.active ? <span className="text-sm text-ash">aktiv</span> : <Badge tone="zinc">Inaktiv</Badge>}</TD>
                     <TD className="max-w-xs truncate text-ash" title={m.notes ?? undefined}>
                       {m.notes ?? "–"}
                     </TD>

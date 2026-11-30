@@ -26,7 +26,7 @@ export function FilterForm({ action, children, className }: { action: string; ch
 
 export function SearchInput({ defaultValue, placeholder = "Suchen …" }: { defaultValue?: string; placeholder?: string }) {
   return (
-    <div className="relative min-w-48 flex-1">
+    <div className="relative min-w-48 flex-1 basis-full sm:basis-auto">
       <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ash" aria-hidden />
       <input
         type="search"
@@ -52,7 +52,7 @@ export function FilterSelect({
   options: Array<{ value: string; label: string }>;
 }) {
   return (
-    <select name={name} defaultValue={defaultValue ?? ""} aria-label={label} className={cn(inputBaseClasses, "h-10 w-full min-w-36 pr-8 sm:w-auto")}>
+    <select name={name} defaultValue={defaultValue ?? ""} aria-label={label} className={cn(inputBaseClasses, "h-10 min-w-0 flex-1 basis-[calc(50%-0.25rem)] pr-8 sm:min-w-36 sm:flex-none sm:basis-auto")}>
       <option value="">{label}: alle</option>
       {options.map((option) => (
         <option key={option.value} value={option.value}>

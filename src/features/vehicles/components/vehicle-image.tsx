@@ -40,7 +40,7 @@ export function VehicleImage({ src, type, alt, className }: { src: string | null
         className="size-full object-cover"
       />
       {isExample && (
-        <span className="absolute bottom-2 right-2 rounded bg-ink/85 px-1.5 py-0.5 font-display text-[10px] uppercase tracking-wider text-ash">
+        <span className="absolute bottom-2 right-2 rounded bg-ink/85 px-1.5 py-0.5 text-xs font-medium text-ash">
           Beispielbild
         </span>
       )}
