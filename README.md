@@ -5,7 +5,7 @@ Internes Verwaltungstool für den Motorradclub „Unholy Reaper MC“ auf einem 
 Funktionen:
 
 - Login mit Benutzername und Passwort (bcrypt-Hash), Sitzungen in der Datenbank, Sperre nach 5 Fehlversuchen
-- Rechte nach Rang: President, Vice President, Sergeant at Arms, Secretary/Treasurer, Road Captain, Fullpatch, Prospect, Hangaround, dazu das Häkchen „Admin (IT)“ für alle Rechte
+- Rechte nach Rang: President, Vice President, Sergeant at Arms, Secretary/Treasurer, Road Captain, Enforcer, Fullpatch, Prospect, Hangaround, dazu das Häkchen „Admin (IT)“ für alle Rechte
 - Dashboard mit Kontostand, Fahrzeugen, Waffenbestand, Mitgliedern, Terminen und letzten Aktivitäten
 - Schwarzes Brett mit Kategorien, Terminen, Anpinnen und Sichtbarkeit nach Rang, Zusagen zu Terminen („Bin dabei“, „Vielleicht“, „Kann nicht“)
 - Fahrzeuge mit Suche, Filtern, Karten- und Tabellenansicht, Ein-/Auslagern mit einem Klick
@@ -101,6 +101,7 @@ Nach `npm run db:seed` gibt es diese Konten, alle mit dem Passwort `reaper123`:
 | bones | Sergeant at Arms |
 | ledger | Secretary / Treasurer |
 | wheels | Road Captain |
+| tank | Enforcer |
 | byte | Fullpatch + Admin |
 | spoke, rust | Fullpatch |
 | smoke | Fullpatch (inaktiv, Login gesperrt) |
@@ -115,27 +116,27 @@ Für den echten Einsatz mit einer leeren Datenbank starten: Dev-Server stoppen, 
 
 Lesen dürfen alle ab Prospect. Hangarounds sind keine Mitglieder und sehen nur Dashboard, Schwarzes Brett (Aushänge „für alle“) und die Clubregeln.
 
-| Bereich | Hangaround | Prospect | Fullpatch | Road Captain | Secretary/Treasurer | Sergeant at Arms | Vice | President | Admin |
-|---|---|---|---|---|---|---|---|---|---|
-| Fahrzeuge anlegen, bearbeiten, ein-/auslagern | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Fahrzeuge löschen | – | – | – | ✓ | – | ✓ | ✓ | ✓ | ✓ |
-| Waffen einlagern, ausgeben, zurücknehmen | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Waffen-Posten löschen | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
-| Schließfächer anlegen und Zugriff festlegen | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
-| Alle Schließfächer sehen (unabhängig von der Freigabe) | – | – | – | – | – | – | – | ✓ | ✓ |
-| Kasse buchen und Buchungen löschen | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
-| Große Auszahlungen freigeben, Freigabegrenze ändern | – | – | – | – | ✓ | – | – | ✓ | ✓ |
-| Church-Protokolle lesen | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Church anlegen, Anwesenheit und Beschlüsse eintragen | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
-| Verwarnungen und Strikes aller Mitglieder sehen | – | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Verwarnungen und Strikes eintragen, bearbeiten, erledigen | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
-| Beitragsliste sehen, Beiträge buchen, Wochenbeitrag ändern | – | – | – | – | ✓ | – | – | ✓ | ✓ |
-| Mitglieder aufnehmen, Ränge vergeben, Passwörter zurücksetzen | – | – | – | – | – | – | ✓¹ | ✓ | ✓ |
-| Aushänge veröffentlichen (eigene bearbeiten) | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Alle Aushänge bearbeiten, anpinnen | – | – | – | ✓ | – | ✓ | ✓ | ✓ | ✓ |
-| Aushänge „nur Officers“ sehen | – | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Clubregeln pflegen | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
-| Aktivitätslog einsehen | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
+| Bereich | Hangaround | Prospect | Fullpatch | Enforcer | Road Captain | Secretary/Treasurer | Sergeant at Arms | Vice | President | Admin |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Fahrzeuge anlegen, bearbeiten, ein-/auslagern | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Fahrzeuge löschen | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ | ✓ |
+| Waffen einlagern, ausgeben, zurücknehmen | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Waffen-Posten löschen | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
+| Schließfächer anlegen und Zugriff festlegen | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
+| Alle Schließfächer sehen (unabhängig von der Freigabe) | – | – | – | – | – | – | – | – | ✓ | ✓ |
+| Kasse buchen und Buchungen löschen | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
+| Große Auszahlungen freigeben, Freigabegrenze ändern | – | – | – | – | – | ✓ | – | – | ✓ | ✓ |
+| Church-Protokolle lesen | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Church anlegen, Anwesenheit und Beschlüsse eintragen | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
+| Verwarnungen und Strikes aller Mitglieder sehen | – | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Verwarnungen und Strikes eintragen, bearbeiten, erledigen | – | – | – | ✓ | – | – | ✓ | ✓ | ✓ | ✓ |
+| Beitragsliste sehen, Beiträge buchen, Wochenbeitrag ändern | – | – | – | – | – | ✓ | – | – | ✓ | ✓ |
+| Mitglieder aufnehmen, Ränge vergeben, Passwörter zurücksetzen | – | – | – | – | – | – | – | ✓¹ | ✓ | ✓ |
+| Aushänge veröffentlichen (eigene bearbeiten) | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Alle Aushänge bearbeiten, anpinnen | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ | ✓ |
+| Aushänge „nur Officers“ sehen | – | – | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Clubregeln pflegen | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
+| Aktivitätslog einsehen | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
 
 **Admin (IT)** ist kein Rang, sondern ein Häkchen am Mitglied: Es gibt alle Rechte, unabhängig vom Club-Rang (z. B. „Fullpatch + Admin“). Admins dürfen auch ihren eigenen Rang ändern; das eigene Admin-Häkchen entziehen kann man sich nicht selbst. ¹ Der Vice vergibt weder den Rang President noch das Admin-Häkchen und kann President- und Admin-Konten nicht bearbeiten (auch kein Passwort-Reset).
 
@@ -170,7 +171,7 @@ Unter „Church“ (ab Fullpatch sichtbar) steht jede Clubversammlung mit Datum,
 
 ## Verwarnungen und Strikes
 
-Unter „Verwarnungen“ dokumentieren Sergeant at Arms, Vice President und President Regelverstöße: Mitglied, Art (Verwarnung oder Strike), Datum, verletzte Regel (Vorschläge aus den Clubregeln), Vorfall, Stellungnahme des Mitglieds und Konsequenz. Einträge sind „offen“, bis sie als „erledigt“ markiert werden. Officers sehen alle Einträge und auf der Mitgliedsseite die offenen; jedes Mitglied sieht nur die eigenen im Profil und bekommt bei offenen Einträgen einen Hinweis im Dashboard. Gegen sich selbst kann niemand etwas eintragen. Ein festes Strike-Limit gibt es nicht, die Konsequenz entscheidet der Club.
+Unter „Verwarnungen“ dokumentieren Sergeant at Arms, Enforcer, Vice President und President Regelverstöße: Mitglied, Art (Verwarnung oder Strike), Datum, verletzte Regel (Vorschläge aus den Clubregeln), Vorfall, Stellungnahme des Mitglieds und Konsequenz. Einträge sind „offen“, bis sie als „erledigt“ markiert werden. Officers und Enforcer sehen alle Einträge und auf der Mitgliedsseite die offenen; jedes Mitglied sieht nur die eigenen im Profil und bekommt bei offenen Einträgen einen Hinweis im Dashboard. Gegen sich selbst kann niemand etwas eintragen. Ein festes Strike-Limit gibt es nicht, die Konsequenz entscheidet der Club.
 
 ## Schließfächer und Waffenlager
 

@@ -6,15 +6,17 @@
 // und sehen nur Dashboard, Schwarzes Brett (Aushänge "für alle") und die Clubregeln.
 //
 // Road Captain: Officer für Ausfahrten und Fahrzeuge.
+// Enforcer: kein Vorstand. Fullpatch-Rechte plus Verwarnungen (Sicherheit, Disziplin,
+//   Durchsetzung der Clubregeln, handelt auf Anweisung des Vorstands).
 // Admin (IT): kein Rang, sondern ein Häkchen am Mitglied. Gibt alle Rechte, unabhängig vom
 //   Club-Rang (z. B. Fullpatch + Admin). Admin-Konten bearbeiten und das Häkchen vergeben
 //   dürfen nur Admins und der President.
 import type { PostAudience } from "@/generated/prisma/enums";
 import { Role } from "@/generated/prisma/enums";
 
-const { PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER, ROAD_CAPTAIN, MEMBER, PROSPECT, HANGAROUND } = Role;
+const { PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER, ROAD_CAPTAIN, ENFORCER, MEMBER, PROSPECT, HANGAROUND } = Role;
 
-const FULL_MEMBERS = [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER, ROAD_CAPTAIN, MEMBER] as const;
+const FULL_MEMBERS = [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER, ROAD_CAPTAIN, ENFORCER, MEMBER] as const;
 
 /** Wer handelt: Club-Rang plus Admin-Häkchen. */
 export type Actor = { role: Role; isAdmin?: boolean | null };
@@ -53,9 +55,9 @@ export const PERMISSIONS = {
   /** Church anlegen, Anwesenheit, Protokoll und Beschlüsse pflegen (Secretary dokumentiert) */
   "church.manage": [PRESIDENT, VICE_PRESIDENT, TREASURER],
   /** Verwarnungen und Strikes aller Mitglieder einsehen */
-  "warnings.view": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER, ROAD_CAPTAIN],
-  /** Verwarnungen anlegen und bearbeiten (Sergeant at Arms untersucht Regelverstöße) */
-  "warnings.manage": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS],
+  "warnings.view": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER, ROAD_CAPTAIN, ENFORCER],
+  /** Verwarnungen anlegen und bearbeiten (Sergeant at Arms untersucht Regelverstöße, Enforcer setzt sie durch) */
+  "warnings.manage": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, ENFORCER],
   /** Ränge vergeben und ändern */
   "members.manage": [PRESIDENT, VICE_PRESIDENT],
   /** Konten verwalten: anlegen, Passwort zurücksetzen, (de)aktivieren */

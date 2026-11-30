@@ -26,7 +26,7 @@ const TYPE_FILTER = { verwarnung: "WARNING", strike: "STRIKE" } as const;
 export default async function WarningsPage({ searchParams }: PageProps<"/verwarnungen">) {
   const user = await requireUser();
   if (!can(user, "warnings.view")) {
-    return <AccessDenied message="Verwarnungen sehen nur Officers. Deine eigenen findest du im Profil." />;
+    return <AccessDenied message="Verwarnungen sehen nur Officers und der Enforcer. Deine eigenen findest du im Profil." />;
   }
 
   const params = await searchParams;
@@ -65,7 +65,7 @@ export default async function WarningsPage({ searchParams }: PageProps<"/verwarn
     <>
       <PageHeader
         title="Verwarnungen"
-        description="Regelverstöße mit Vorfall, Stellungnahme und Konsequenz. Sichtbar für Officers; jedes Mitglied sieht seine eigenen Einträge im Profil."
+        description="Regelverstöße mit Vorfall, Stellungnahme und Konsequenz. Sichtbar für Officers und Enforcer; jedes Mitglied sieht seine eigenen Einträge im Profil."
         actions={
           can(user, "warnings.manage") && (
             <LinkButton href="/verwarnungen/neu">

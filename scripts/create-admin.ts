@@ -89,6 +89,7 @@ async function main() {
       sergeant: "SERGEANT_AT_ARMS",
       treasurer: "TREASURER",
       roadcaptain: "ROAD_CAPTAIN",
+      enforcer: "ENFORCER",
       fullpatch: "MEMBER",
       prospect: "PROSPECT",
     };

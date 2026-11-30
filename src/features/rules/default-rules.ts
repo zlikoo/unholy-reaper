@@ -95,6 +95,12 @@ export const DEFAULT_RULES: Array<{ section: RuleSection; title: string; content
   },
   {
     section: "HIERARCHY",
+    title: "Enforcer",
+    content:
+      "Der Enforcer sorgt für Sicherheit, Disziplin und die Durchsetzung der Clubregeln. Er schützt Mitglieder in gefährlichen Situationen, sichert Clubhaus und Veranstaltungen und achtet auf die Sicherheit der Führung. Er greift bei Streitigkeiten ein, meldet Fehlverhalten und setzt Konsequenzen durch. Bei Konflikten mit anderen Clubs zeigt er Präsenz und sorgt bei Treffen für Ordnung. Er handelt auf Anweisung des Vorstands.",
+  },
+  {
+    section: "HIERARCHY",
     title: "Fullpatch-Mitglieder",
     content:
       "Fullpatches sind gleichberechtigte Vollmitglieder der Bruderschaft. Sie besitzen Stimmrecht, können Anträge stellen und haben Anspruch auf eine faire Anhörung bei Regelverstößen.",

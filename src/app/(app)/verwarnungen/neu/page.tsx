@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Verwarnung eintragen" };
 export default async function NewWarningPage({ searchParams }: PageProps<"/verwarnungen/neu">) {
   const user = await requireUser();
   if (!can(user, "warnings.manage")) {
-    return <AccessDenied message="Verwarnungen tragen Sergeant at Arms, Vice President und President ein." />;
+    return <AccessDenied message="Verwarnungen tragen Sergeant at Arms, Enforcer, Vice President und President ein." />;
   }
   const preselect = (await searchParams).mitglied;
   const [members, rules] = await Promise.all([getMemberOptions({ roles: ROLES }), getRuleTitles()]);

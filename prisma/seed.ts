@@ -90,6 +90,7 @@ async function main() {
     { key: "bones", username: "bones", name: "Dante Ruiz", roadName: "Bones", role: "SERGEANT_AT_ARMS", joinedDaysAgo: 310, notes: "Zuständig für Sicherheit und das Waffenlager." },
     { key: "ledger", username: "ledger", name: "Lena Hartmann", roadName: "Ledger", role: "TREASURER", joinedDaysAgo: 250, notes: "Führt die Clubkasse." },
     { key: "wheels", username: "wheels", name: "Ray Castillo", roadName: "Wheels", role: "ROAD_CAPTAIN", joinedDaysAgo: 280, notes: "Plant die Ausfahrten und hält die Club-Bikes in Schuss." },
+    { key: "tank", username: "tank", name: "Boris Kowalski", roadName: "Tank", role: "ENFORCER", joinedDaysAgo: 210, notes: "Sorgt bei Treffen und Ausfahrten für Ordnung." },
     { key: "byte", username: "byte", name: "Mia Novak", roadName: "Byte", role: "MEMBER", isAdmin: true, joinedDaysAgo: 120, notes: "Fullpatch, kümmert sich als Admin um das Verwaltungstool." },
     { key: "spoke", username: "spoke", name: "Tommy Walsh", roadName: "Spoke", role: "MEMBER", joinedDaysAgo: 160, notes: "Mechaniker, kümmert sich um die Bikes." },
     { key: "rust", username: "rust", name: "Viktor Petrov", roadName: "Rust", role: "MEMBER", joinedDaysAgo: 95 },
@@ -198,6 +199,7 @@ async function main() {
     bones: [[20, 1]],
     ledger: [[13, 2]],
     wheels: [[10, 1]],
+    tank: [[9, 2]],
     byte: [[14, 3]],
     spoke: [[11, 2]],
     rookie: [[6, 1]],
@@ -235,27 +237,27 @@ async function main() {
       days: 22,
       location: "Clubhaus Sandy Shores",
       minutes: "**Themen**\n- Aufnahme von Kid Morales als Prospect (Sponsor: Spoke)\n- Bericht Sergeant at Arms: Ärger mit den Lost Souls am Highway 68\n\n**Aufgaben**\n- Bones kümmert sich um neue Schutzwesten\n- Wheels plant die nächste Ausfahrt nach Paleto",
-      attendance: { grim: "PRESENT", hatchet: "PRESENT", bones: "PRESENT", ledger: "PRESENT", wheels: "PRESENT", byte: "PRESENT", spoke: "PRESENT", rust: "EXCUSED", smoke: "ABSENT" },
-      resolutions: [{ title: "Kid Morales „Rookie“ wird Prospect", description: "Sponsor: Spoke. Prospect-Zeit mindestens 8 Wochen.", majority: "TWO_THIRDS", yes: 7, no: 0, abstain: 0 }],
+      attendance: { grim: "PRESENT", hatchet: "PRESENT", bones: "PRESENT", ledger: "PRESENT", wheels: "PRESENT", tank: "PRESENT", byte: "PRESENT", spoke: "PRESENT", rust: "EXCUSED", smoke: "ABSENT" },
+      resolutions: [{ title: "Kid Morales „Rookie“ wird Prospect", description: "Sponsor: Spoke. Prospect-Zeit mindestens 8 Wochen.", majority: "TWO_THIRDS", yes: 8, no: 0, abstain: 0 }],
     },
     {
       days: 15,
       location: "Clubhaus Sandy Shores",
       minutes: "**Kassenbericht** (Ledger): Kasse stabil, Ausgaben für Waffen über Plan.\n\n**Themen**\n1. Umstellung auf wöchentlichen Clubbeitrag\n2. Vorschlag zweites Clubhaus in Paleto Bay\n\nSmoke ist auf eigenen Wunsch ausgetreten.",
-      attendance: { grim: "PRESENT", hatchet: "PRESENT", bones: "PRESENT", ledger: "PRESENT", wheels: "EXCUSED", byte: "PRESENT", spoke: "PRESENT", rust: "ABSENT" },
+      attendance: { grim: "PRESENT", hatchet: "PRESENT", bones: "PRESENT", ledger: "PRESENT", wheels: "EXCUSED", tank: "PRESENT", byte: "PRESENT", spoke: "PRESENT", rust: "ABSENT" },
       resolutions: [
-        { title: "Clubbeitrag: 500 $ pro Woche", description: "Gilt ab sofort für alle Mitglieder ab Prospect. Zahlung beim Secretary/Treasurer.", majority: "SIMPLE", yes: 5, no: 1, abstain: 0 },
-        { title: "Zweites Clubhaus in Paleto Bay", majority: "TWO_THIRDS", yes: 3, no: 3, abstain: 0 },
+        { title: "Clubbeitrag: 500 $ pro Woche", description: "Gilt ab sofort für alle Mitglieder ab Prospect. Zahlung beim Secretary/Treasurer.", majority: "SIMPLE", yes: 6, no: 1, abstain: 0 },
+        { title: "Zweites Clubhaus in Paleto Bay", majority: "TWO_THIRDS", yes: 4, no: 3, abstain: 0 },
       ],
     },
     {
       days: 8,
       location: "Clubhaus Sandy Shores",
       minutes: "**Themen**\n- Anschaffung eines neuen Club-Bikes\n- Dust möchte Hangaround werden (Sponsor: Rust)\n- Ausfahrt Paleto: Treffpunkt Clubhaus, 20 Uhr",
-      attendance: { grim: "PRESENT", hatchet: "PRESENT", bones: "PRESENT", ledger: "PRESENT", wheels: "PRESENT", byte: "PRESENT", spoke: "PRESENT", rust: "PRESENT" },
+      attendance: { grim: "PRESENT", hatchet: "PRESENT", bones: "PRESENT", ledger: "PRESENT", wheels: "PRESENT", tank: "PRESENT", byte: "PRESENT", spoke: "PRESENT", rust: "PRESENT" },
       resolutions: [
-        { title: "Western Bagger als Club-Bike anschaffen (bis 30.000 $)", majority: "SIMPLE", yes: 6, no: 1, abstain: 1 },
-        { title: "Dust wird Hangaround", description: "Sponsor: Rust.", majority: "SIMPLE", yes: 8, no: 0, abstain: 0 },
+        { title: "Western Bagger als Club-Bike anschaffen (bis 30.000 $)", majority: "SIMPLE", yes: 7, no: 1, abstain: 1 },
+        { title: "Dust wird Hangaround", description: "Sponsor: Rust.", majority: "SIMPLE", yes: 9, no: 0, abstain: 0 },
       ],
     },
   ];
@@ -328,7 +330,7 @@ async function main() {
 
   // ---------------------------------------------------------------- Schließfächer
   // Hangarounds bekommen nie Zugriff auf Schließfächer.
-  const allRoles: Role[] = ["PRESIDENT", "VICE_PRESIDENT", "SERGEANT_AT_ARMS", "TREASURER", "ROAD_CAPTAIN", "MEMBER", "PROSPECT"];
+  const allRoles: Role[] = ["PRESIDENT", "VICE_PRESIDENT", "SERGEANT_AT_ARMS", "TREASURER", "ROAD_CAPTAIN", "ENFORCER", "MEMBER", "PROSPECT"];
   const fullMembers = allRoles.filter((r) => r !== "PROSPECT");
   const lockerData: Array<{
     key: string;
