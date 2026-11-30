@@ -15,6 +15,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           { href: "/fahrzeuge", label: "Fahrzeuge", icon: "vehicles" },
           { href: "/kasse", label: "Kasse", icon: "treasury" },
           { href: "/waffenlager", label: "Waffenlager", icon: "weapons" },
+          { href: "/preisliste", label: "Preisliste", icon: "prices" },
           { href: "/schliessfaecher", label: "Schließfächer", icon: "lockers" },
           { href: "/mitglieder", label: "Mitglieder", icon: "members" },
         ] satisfies NavItem[])

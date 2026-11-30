@@ -465,3 +465,34 @@ model Warning {
   @@index([memberId])
   @@index([status])
 }
+
+/// Kategorie der Preisliste, z. B. "Pistolen" oder "Ammo"
+model PriceCategory {
+  id        String      @id @default(cuid())
+  name      String      @unique
+  sortOrder Int         @default(0)
+  items     PriceItem[]
+  createdAt DateTime    @default(now())
+}
+
+/// Eintrag der Preisliste (Waffe, Munition, ...). Preise ändern sich auf dem Server ständig.
+model PriceItem {
+  id         String        @id @default(cuid())
+  categoryId String
+  category   PriceCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  name       String
+  /// Preis in $, leer = noch kein Preis
+  price      Int?
+  /// Munition, z. B. "38 ACP"
+  ammo       String?
+  /// Schuss pro Magazin
+  rounds     Int?
+  joule      Int?
+  /// Reichweite in Metern
+  range      Int?
+  sortOrder  Int           @default(0)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@index([categoryId, sortOrder])
+}

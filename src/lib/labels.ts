@@ -195,7 +195,7 @@ export const RULE_SECTION_LABELS: Record<RuleSection, string> = {
   PROSPECT: "Regeln für Prospects",
 };
 
-export const LOG_ENTITIES = ["TRANSACTION", "DUES", "VEHICLE", "WEAPON", "LOCKER", "MEMBER", "CHURCH", "WARNING", "POST", "RULES", "SETTINGS"] as const;
+export const LOG_ENTITIES = ["TRANSACTION", "DUES", "VEHICLE", "WEAPON", "PRICES", "LOCKER", "MEMBER", "CHURCH", "WARNING", "POST", "RULES", "SETTINGS"] as const;
 export type LogEntity = (typeof LOG_ENTITIES)[number];
 
 export const LOG_ENTITY_LABELS: Record<LogEntity, string> = {
@@ -203,6 +203,7 @@ export const LOG_ENTITY_LABELS: Record<LogEntity, string> = {
   DUES: "Beiträge",
   VEHICLE: "Fahrzeuge",
   WEAPON: "Waffenlager",
+  PRICES: "Preisliste",
   LOCKER: "Schließfächer",
   MEMBER: "Mitglieder",
   CHURCH: "Church",

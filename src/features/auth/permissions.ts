@@ -33,6 +33,8 @@ export const PERMISSIONS = {
   "weapons.edit": FULL_MEMBERS,
   /** Lagerposten löschen */
   "weapons.delete": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS],
+  /** Preisliste pflegen: Preise, Waffen-Details, Einträge und Kategorien */
+  "prices.manage": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER],
   /** Miete eines sichtbaren Schließfachs als bezahlt eintragen */
   "lockers.pay": FULL_MEMBERS,
   /** Schließfächer anlegen, bearbeiten, Zugriff festlegen (nur für Fächer, die man selbst sehen darf) */

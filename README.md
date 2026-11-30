@@ -14,6 +14,7 @@ Funktionen:
 - Church-Protokoll: Anwesenheit, Protokolltext und Beschlüsse mit Abstimmungsergebnis
 - Verwarnungen und Strikes mit Vorfall, Stellungnahme und Konsequenz
 - Waffenlager mit Aus- und Rückgabe (auch Teilmengen), „Wer hat was“ und Bestandsübersicht
+- Preisliste für Waffen und Munition (Munition, Schuss, Joule, Reichweite) mit Bestellrechner
 - Schließfächer mit Nummer und PIN (verschlüsselt), 14-Tage-Miete mit Fälligkeitsanzeige, sichtbar nur für freigegebene Ränge
 - Mitgliederverwaltung mit Rang, Sponsor, Beitrittsdatum, Notizen, Aktiv/Inaktiv
 - Clubregeln, Hierarchie, Regeln für Hangarounds und Prospects (in der App pflegbar)
@@ -124,6 +125,7 @@ Lesen dürfen alle ab Prospect. Hangarounds sind keine Mitglieder und sehen nur 
 | Waffen-Posten löschen | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
 | Schließfächer anlegen und Zugriff festlegen | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
 | Alle Schließfächer sehen (unabhängig von der Freigabe) | – | – | – | – | – | – | – | ✓ | ✓ | ✓ |
+| Preisliste pflegen (Preise, Einträge, Kategorien) | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Kasse buchen und Buchungen löschen | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
 | Große Auszahlungen freigeben, Freigabegrenze ändern | – | – | – | – | – | ✓ | – | – | ✓ | ✓ |
 | Church-Protokolle lesen | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -152,6 +154,12 @@ Der Kontostand ergibt sich aus allen gebuchten Ein- und Auszahlungen. Auszahlung
 ## Zusagen zu Terminen
 
 Jeder Aushang mit Termin bekommt Knöpfe für „Bin dabei“, „Vielleicht“ und „Kann nicht“. Antworten kann jeder, der den Aushang sieht (auch Hangarounds bei Aushängen „für alle“). Ein zweiter Klick auf die eigene Antwort zieht sie zurück. Unter dem Aushang stehen Zähler und Namen; auf dem Dashboard zeigen die „Nächsten Termine“ die Zähler und Schnellknöpfe. Nach Beginn des Termins sind keine Antworten mehr möglich. Zusagen landen bewusst nicht im Aktivitätslog.
+
+## Preisliste und Bestellrechner
+
+Unter „Preisliste“ (ab Prospect) stehen alle Waffen und die Munition nach Kategorien (Pistolen, Auto Waffen, Schrot, SMG groß, Sniper, Ammo), jeweils mit Preis und optional Munition, Schuss, Joule und Reichweite. Mengen eintragen rechnet die Bestellung je Kategorie und gesamt aus; „Bestellung kopieren“ legt eine fertige Textliste in die Zwischenablage (z. B. für Discord). Posten ohne Preis werden markiert und nicht mitgerechnet.
+
+President, Vice, Sergeant at Arms und Secretary/Treasurer pflegen die Liste unter „Preise bearbeiten“: Preise und Details je Zeile ändern, Einträge hinzufügen, löschen, sortieren oder in eine andere Kategorie schieben, Kategorien anlegen, umbenennen und sortieren. Jede Änderung steht im Log (z. B. „Preis von „Bretta“ geändert: 4.500 $ → 5.000 $“). Die Startliste mit den Namen aus der Excel-Tabelle legt die Datenbank-Migration an, Preise sind anfangs leer.
 
 ## Buchungen übernehmen (alte Excel-Kasse)
 
@@ -289,6 +297,7 @@ src/
     warnings/          Verwarnungen und Strikes
     dues/              Clubbeiträge (wöchentlich)
     lockers/           Schließfächer und Sichtbarkeitsregeln
+    prices/            Preisliste und Bestellrechner
     members/           Mitglieder
     rules/             Clubregeln
     treasury/          Kasse, Diagramm, Freigaben

@@ -12,6 +12,7 @@ import { encryptSecret } from "../src/lib/crypto";
 import { addCalendarDays, zonedTimeToDate } from "../src/lib/dates";
 import type { Role } from "../src/generated/prisma/enums";
 import { DEFAULT_RULES } from "../src/features/rules/default-rules";
+import { DEFAULT_PRICE_LIST } from "../src/features/prices/default-prices";
 
 const DEMO_PASSWORD = "reaper123";
 const db = createPrismaClient();
@@ -35,6 +36,8 @@ const daysAhead = (days: number, hour = 19) => {
 
 async function wipe() {
   await db.activityLog.deleteMany();
+  await db.priceItem.deleteMany();
+  await db.priceCategory.deleteMany();
   await db.duesPayment.deleteMany();
   await db.meetingAttendance.deleteMany();
   await db.meetingResolution.deleteMany();
@@ -190,6 +193,38 @@ async function main() {
       tx(0.5, "WITHDRAWAL", 15000, "VEHICLES", "Anzahlung neues Club-Bike (Western Bagger)", null, "hatchet", "PENDING"),
     ],
   });
+
+  // ---------------------------------------------------------------- Preisliste (Beispielpreise)
+  // Die Migration legt die Namen ohne Preise an; für die Demo kommen Preise und Details dazu.
+  await db.priceItem.deleteMany();
+  await db.priceCategory.deleteMany();
+  const demoPrices: Record<string, number> = {
+    "Tropic Igel": 2500, Billigpistole: 3000, Bretta: 4500, "Bretta Storm": 5500, Klog: 5000, "EM 1911": 6000, "Bretta 92 (MK2)": 8500,
+    "Raving Bull": 7000, "Raving Bull (MK2)": 9500, "Western Pisole": 6500, "Piraten Pistole": 4000,
+    "Klog A": 14000, Kek9: 12000, Spider: 13000, Scorp: 15000, "Thick Saui MPX": 18000, Otzi: 16000,
+    "Double Barrel": 9000, "Abgesägte": 8000, Bamington: 12000, "Bamington MK2": 16000, "Bamington Slug": 14000, Molli: 1500,
+    "MP V": 25000, "AMK S 47": 30000, "Thicksauer PDW": 28000, "EM 4": 35000, "EM 16": 38000, "AMK 47": 40000, "SCUR H": 45000, PFAL: 42000,
+    L95A2: 60000,
+    "25 ACP": 100, "38 ACP": 120, "45 ACP": 150, "50 ACP": 200, "65 SCHROT": 180, "76 SCHROT": 220, "556 NATO": 300, "762 NATO": 350, "12,7 NATO": 600, "44 ACP": 160, Slug: 250,
+  };
+  const demoDetails: Record<string, { ammo: string; rounds: number; joule: number; range: number }> = {
+    "Bretta Storm": { ammo: "38 ACP", rounds: 12, joule: 30, range: 80 },
+    Bretta: { ammo: "25 ACP", rounds: 12, joule: 25, range: 60 },
+    "EM 1911": { ammo: "45 ACP", rounds: 7, joule: 40, range: 80 },
+    "AMK 47": { ammo: "762 NATO", rounds: 30, joule: 55, range: 200 },
+    L95A2: { ammo: "12,7 NATO", rounds: 5, joule: 150, range: 800 },
+  };
+  for (const [ci, category] of DEFAULT_PRICE_LIST.entries()) {
+    await db.priceCategory.create({
+      data: {
+        name: category.name,
+        sortOrder: ci,
+        items: {
+          create: category.items.map((item, ii) => ({ name: item.name, price: demoPrices[item.name] ?? null, sortOrder: ii, ...demoDetails[item.name] })),
+        },
+      },
+    });
+  }
 
   // ---------------------------------------------------------------- Clubbeiträge (wöchentlich 500 $)
   // [vor wie vielen Tagen bezahlt, Wochen]. Rust hat noch nie gezahlt, Bones und Wheels sind im Rückstand.
