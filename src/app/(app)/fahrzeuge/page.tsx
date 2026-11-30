@@ -149,10 +149,8 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/fahrzeu
             <Card key={v.id} className="flex flex-col overflow-hidden">
               <Link href={`/fahrzeuge/${v.id}`} className="group relative block">
                 <VehicleImage src={v.imageUrl} type={v.type} alt={v.model} className="aspect-video w-full" />
-                <div className="absolute left-3 top-3">
-                  <Badge tone={VEHICLE_STATUS_TONES[v.status]} className="bg-ink/80 backdrop-blur">
-                    {VEHICLE_STATUS_LABELS[v.status]}
-                  </Badge>
+                <div className="absolute left-3 top-3 rounded bg-ink/90 shadow-lg backdrop-blur">
+                  <Badge tone={VEHICLE_STATUS_TONES[v.status]}>{VEHICLE_STATUS_LABELS[v.status]}</Badge>
                 </div>
               </Link>
               <div className="flex flex-1 flex-col gap-3 p-4">

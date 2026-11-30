@@ -149,6 +149,10 @@ Wichtig: Wird `SECRET_KEY` geändert, lassen sich vorhandene PINs nicht mehr ent
 
 Waffen im Lager liegen in einem Schließfach. Wer ein Fach nicht sehen darf, sieht auch dessen Inhalt nicht. Ausgegebene Waffen sind bei der Person und für alle Mitglieder sichtbar. Wird nur ein Teil eines Postens ausgegeben (z. B. 5 von 30 Schachteln Munition), teilt die App den Posten auf; bei der Rückgabe wird er wieder mit dem gleichen Posten im Fach zusammengeführt. Seriennummern gibt es im Spiel nicht, die App fragt daher keine ab. Die Historie bleibt dabei vollständig erhalten.
 
+## Fahrzeugbilder
+
+Ohne eigene Foto-URL zeigt die App für bekannte GTA-V/Online-Modelle ein Beispielbild aus dem GTA Wiki (Fandom), gekennzeichnet als „Beispielbild“. Erkannt wird das Modell am Namen, z. B. „Daemon“ oder „Western Daemon“. Beim Eintragen schlägt das Feld „Modell“ die bekannten Modelle vor. Eine eigene Foto-URL hat immer Vorrang. Die Liste mit 23 Bikes und Autos steht in `src/features/vehicles/catalog.ts` und lässt sich dort erweitern. Die Bilder werden direkt vom Wiki geladen; ändert sich dort eine Datei, erscheint wieder das Symbol.
+
 ## Logo austauschen
 
 Das Logo liegt unter `public/logo.png` und wird für Seitenleiste, Login und Browser-Tab verwendet. Zum Austauschen einfach die Datei durch das eigene Logo ersetzen (quadratisch, am besten 512 × 512 Pixel, PNG mit transparentem Hintergrund).

@@ -3,6 +3,7 @@ import { ActionForm, Field, Input, Select, SubmitButton, Textarea } from "@/comp
 import type { ActionState } from "@/lib/action-state";
 import { VEHICLE_STATUS_LABELS, VEHICLE_STATUSES, VEHICLE_TYPE_LABELS, VEHICLE_TYPES } from "@/lib/labels";
 import type { MemberOption } from "@/features/members/queries";
+import { VEHICLE_CATALOG } from "../catalog";
 
 type VehicleDefaults = {
   model: string;
@@ -30,7 +31,12 @@ export function VehicleForm({
     <ActionForm action={action} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field name="model" label="Modell">
-          <Input name="model" defaultValue={vehicle?.model} placeholder="z. B. Western Daemon" maxLength={80} required />
+          <Input name="model" list="vehicle-models" defaultValue={vehicle?.model} placeholder="z. B. Western Daemon" maxLength={80} required />
+          <datalist id="vehicle-models">
+            {VEHICLE_CATALOG.map((entry) => (
+              <option key={entry.model} value={entry.model} />
+            ))}
+          </datalist>
         </Field>
         <Field name="plate" label="Kennzeichen">
           <Input name="plate" defaultValue={vehicle?.plate} className="uppercase" maxLength={20} required />
@@ -67,7 +73,11 @@ export function VehicleForm({
           <Input name="location" defaultValue={vehicle?.location ?? ""} placeholder="z. B. Clubhaus Sandy Shores" maxLength={120} />
         </Field>
       </div>
-      <Field name="imageUrl" label="Foto-URL" hint="Link zu einem Bild (z. B. Screenshot). Optional.">
+      <Field
+        name="imageUrl"
+        label="Foto-URL"
+        hint="Link zu einem eigenen Bild (z. B. Screenshot). Leer lassen: Bei bekannten GTA-Modellen erscheint ein Beispielbild."
+      >
         <Input name="imageUrl" type="url" defaultValue={vehicle?.imageUrl ?? ""} placeholder="https://…" maxLength={500} />
       </Field>
       <Field name="notes" label="Notizen">
