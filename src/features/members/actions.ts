@@ -10,7 +10,7 @@ import { isUniqueViolation } from "@/lib/prisma-errors";
 import { formToObject } from "@/lib/validation";
 import { collectChanges, describeChanges, logActivity } from "@/features/activity/log";
 import { hashPassword } from "@/features/auth/password";
-import { assignableRoles, can, canChangeRanks, canEditMember, SPONSOR_ROLES } from "@/features/auth/permissions";
+import { assignableRoles, can, canChangeRanks, canEditMember, canSwitchOwnRank, SPONSOR_ROLES } from "@/features/auth/permissions";
 import { destroyAllSessionsOf, requireUser } from "@/features/auth/session";
 import { createMemberSchema, memberSchema, resetPasswordSchema } from "./schemas";
 
@@ -100,7 +100,7 @@ export async function updateMemberAction(memberId: string, _prev: ActionState, f
   if (data.role !== member.role && !assignableRoles(user.role, ROLES).includes(data.role)) {
     return actionError(`Den Rang ${ROLE_LABELS[data.role]} darfst du nicht vergeben.`, { role: ["Nicht erlaubt."] });
   }
-  if (isSelf && data.role !== member.role) {
+  if (isSelf && data.role !== member.role && !canSwitchOwnRank(member.role, data.role)) {
     return actionError("Du kannst deinen eigenen Rang nicht ändern.", { role: ["Eigener Rang ist gesperrt."] });
   }
   if (isSelf && !data.active) {

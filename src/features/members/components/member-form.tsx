@@ -4,6 +4,7 @@ import type { ActionState } from "@/lib/action-state";
 import { toDateInputValue } from "@/lib/dates";
 import { ROLE_LABELS, ROLES } from "@/lib/labels";
 import { PASSWORD_MIN_LENGTH } from "@/features/auth/password";
+import { FULL_ADMIN_ROLES } from "@/features/auth/permissions";
 import type { MemberOption } from "../queries";
 
 type MemberDefaults = {
@@ -37,8 +38,14 @@ export function MemberForm({
   submitLabel: string;
 }) {
   const isNew = !member;
-  const locked = rankLocked || isSelf;
-  const roles = locked && member ? [member.role] : ROLES.filter((role) => assignableRoles.includes(role));
+  // Am eigenen Konto ist nur der Wechsel zwischen President und IT möglich (beide haben alle Rechte).
+  const selfAdminSwitch = isSelf && !!member && FULL_ADMIN_ROLES.includes(member.role);
+  const locked = selfAdminSwitch ? false : rankLocked || isSelf;
+  const roles = selfAdminSwitch
+    ? ROLES.filter((role) => FULL_ADMIN_ROLES.includes(role))
+    : locked && member
+      ? [member.role]
+      : ROLES.filter((role) => assignableRoles.includes(role));
   const defaultRole = member?.role ?? (roles.includes("PROSPECT") ? "PROSPECT" : roles[0]);
 
   return (
@@ -57,7 +64,9 @@ export function MemberForm({
           name="role"
           label="Rang"
           hint={
-            isSelf
+            selfAdminSwitch
+              ? "Du kannst zwischen President und IT wechseln, beide haben alle Rechte."
+              : isSelf
               ? "Deinen eigenen Rang kann nur jemand anderes ändern."
               : locked
                 ? "Ränge ändern nur President und Vice President."

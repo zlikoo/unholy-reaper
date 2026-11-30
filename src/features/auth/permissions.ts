@@ -102,6 +102,14 @@ export function canEditMember(editor: Role, target: Role) {
   return false;
 }
 
+/** Ränge mit allen Rechten. Zwischen ihnen darf man auch den eigenen Rang wechseln. */
+export const FULL_ADMIN_ROLES: readonly Role[] = [PRESIDENT, IT];
+
+/** Eigener Rangwechsel: nur zwischen President und IT, dabei geht kein Recht verloren. */
+export function canSwitchOwnRank(from: Role, to: Role) {
+  return FULL_ADMIN_ROLES.includes(from) && FULL_ADMIN_ROLES.includes(to);
+}
+
 /** Darf `editor` Ränge ändern? */
 export function canChangeRanks(editor: Role) {
   return can(editor, "members.manage");
