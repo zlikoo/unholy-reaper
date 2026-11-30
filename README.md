@@ -7,7 +7,7 @@ Funktionen:
 - Login mit Benutzername und Passwort (bcrypt-Hash), Sitzungen in der Datenbank, Sperre nach 5 Fehlversuchen
 - Rechte nach Rang: President, Vice President, Sergeant at Arms, Secretary/Treasurer, Road Captain, Fullpatch, Prospect, Hangaround, dazu das Häkchen „Admin (IT)“ für alle Rechte
 - Dashboard mit Kontostand, Fahrzeugen, Waffenbestand, Mitgliedern, Terminen und letzten Aktivitäten
-- Schwarzes Brett mit Kategorien, Terminen, Anpinnen und Sichtbarkeit nach Rang
+- Schwarzes Brett mit Kategorien, Terminen, Anpinnen und Sichtbarkeit nach Rang, Zusagen zu Terminen („Bin dabei“, „Vielleicht“, „Kann nicht“)
 - Fahrzeuge mit Suche, Filtern, Karten- und Tabellenansicht, Ein-/Auslagern mit einem Klick
 - Kasse mit Kontostand, 30-Tage-Diagramm, Verlauf und Freigabe großer Auszahlungen
 - Clubbeiträge (wöchentlich): wer bis wann bezahlt hat, Rückstände, Buchung direkt in die Kasse
@@ -146,6 +146,10 @@ Alle Rechte stehen an einer Stelle: `src/features/auth/permissions.ts`. Jede Sei
 ## Kasse und Freigaben
 
 Der Kontostand ergibt sich aus allen gebuchten Ein- und Auszahlungen. Auszahlungen über der Freigabegrenze (Standard 10.000 $, einstellbar auf der Kassenseite) landen als „wartet auf Freigabe“ und zählen erst nach der Freigabe. Freigeben dürfen Secretary/Treasurer und President, aber nicht bei der eigenen Auszahlung (Vier-Augen-Prinzip). Auszahlungen, die nicht durch den Kontostand gedeckt sind, werden abgelehnt.
+
+## Zusagen zu Terminen
+
+Jeder Aushang mit Termin bekommt Knöpfe für „Bin dabei“, „Vielleicht“ und „Kann nicht“. Antworten kann jeder, der den Aushang sieht (auch Hangarounds bei Aushängen „für alle“). Ein zweiter Klick auf die eigene Antwort zieht sie zurück. Unter dem Aushang stehen Zähler und Namen; auf dem Dashboard zeigen die „Nächsten Termine“ die Zähler und Schnellknöpfe. Nach Beginn des Termins sind keine Antworten mehr möglich. Zusagen landen bewusst nicht im Aktivitätslog.
 
 ## Clubbeiträge
 

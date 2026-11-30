@@ -21,11 +21,15 @@ export default async function BoardPage({ searchParams }: PageProps<"/schwarzes-
 
   const posts = await db.post.findMany({
     where: { audience: { in: visibleAudiences(user) }, ...(category ? { category } : {}) },
-    include: { author: { select: { name: true, roadName: true } } },
+    include: {
+      author: { select: { name: true, roadName: true } },
+      rsvps: { select: { memberId: true, status: true, member: { select: { name: true, roadName: true } } } },
+    },
     orderBy: [{ pinned: "desc" }, { createdAt: "desc" }],
     take: 100,
   });
 
+  const now = new Date();
   const moderator = can(user, "board.moderate");
   const canPost = can(user, "board.post");
   const filters = [{ key: "", label: "Alle" }, ...POST_CATEGORIES.map((c) => ({ key: c, label: POST_CATEGORY_LABELS[c] }))];
@@ -34,7 +38,7 @@ export default async function BoardPage({ searchParams }: PageProps<"/schwarzes-
     <>
       <PageHeader
         title="Schwarzes Brett"
-        description="Ankündigungen, Termine und Ausfahrten."
+        description="Ankündigungen, Termine und Ausfahrten. Bei Terminen sagst du direkt zu oder ab."
         actions={
           canPost && (
             <LinkButton href="/schwarzes-brett/neu">
@@ -75,6 +79,8 @@ export default async function BoardPage({ searchParams }: PageProps<"/schwarzes-
               post={post}
               canEdit={moderator || (canPost && post.authorId === user.id)}
               canPin={moderator}
+              userId={user.id}
+              now={now}
             />
           ))}
         </div>

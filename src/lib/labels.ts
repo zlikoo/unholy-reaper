@@ -250,10 +250,19 @@ export const WARNING_STATUS_TONES: Record<WarningStatus, BadgeTone> = {
   RESOLVED: "zinc",
 };
 
+export const RSVP_STATUSES: RsvpStatus[] = [RsvpStatus.YES, RsvpStatus.MAYBE, RsvpStatus.NO];
+
 export const RSVP_LABELS: Record<RsvpStatus, string> = {
   YES: "Bin dabei",
   MAYBE: "Vielleicht",
   NO: "Kann nicht",
+};
+
+/** Kurzform für Zähler, z. B. "5 dabei". */
+export const RSVP_SHORT: Record<RsvpStatus, string> = {
+  YES: "dabei",
+  MAYBE: "vielleicht",
+  NO: "abgesagt",
 };
 
 /** Anzeigename eines Mitglieds: Name "Road Name" */

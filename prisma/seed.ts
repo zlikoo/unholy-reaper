@@ -22,7 +22,8 @@ const now = Date.now();
 const daysAgo = (days: number, hour = 19) => {
   const d = new Date(now - days * DAY);
   d.setUTCHours(hour, (days * 7) % 60, 0, 0);
-  return d;
+  // Nie in der Zukunft (sonst stünde im Log "in 3 Stunden")
+  return d.getTime() > now ? new Date(now - Math.max(days * DAY, 10 * 60 * 1000)) : d;
 };
 /** Termin in `days` Tagen zur vollen Stunde (Ortszeit APP_TIMEZONE) */
 const daysAhead = (days: number, hour = 19) => {
@@ -282,15 +283,6 @@ async function main() {
       },
     });
   }
-  await db.meeting.create({
-    data: {
-      title: "Church",
-      date: daysAhead(5, 20),
-      location: "Clubhaus Sandy Shores",
-      minutes: "**Tagesordnung**\n1. Kassenbericht\n2. Rückblick Ausfahrt Paleto\n3. Verschiedenes",
-      createdById: u("ledger"),
-    },
-  });
 
   // ---------------------------------------------------------------- Verwarnungen
   await db.warning.createMany({
@@ -516,6 +508,19 @@ async function main() {
       },
     ],
   });
+
+  // ---------------------------------------------------------------- Zusagen zu Terminen
+  const rsvpData: Record<string, Record<string, "YES" | "MAYBE" | "NO">> = {
+    "Church am Sonntag": { grim: "YES", hatchet: "YES", bones: "YES", ledger: "YES", wheels: "MAYBE", spoke: "YES", rust: "NO" },
+    "Ausfahrt nach Paleto Bay": { grim: "YES", wheels: "YES", spoke: "YES", rookie: "YES", bones: "MAYBE" },
+    "Offener Werkstatt-Abend": { spoke: "YES", dust: "YES", rust: "MAYBE" },
+  };
+  for (const [title, answers] of Object.entries(rsvpData)) {
+    const post = await db.post.findFirstOrThrow({ where: { title } });
+    await db.postRsvp.createMany({
+      data: Object.entries(answers).map(([key, status]) => ({ postId: post.id, memberId: u(key), status })),
+    });
+  }
 
   // ---------------------------------------------------------------- Aktivitätslog
   await db.activityLog.createMany({

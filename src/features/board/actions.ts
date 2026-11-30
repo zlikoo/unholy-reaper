@@ -3,9 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Post } from "@/generated/prisma/client";
+import type { RsvpStatus } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import { actionError, actionSuccess, noPermission, validationError, type ActionState } from "@/lib/action-state";
-import { POST_AUDIENCE_LABELS } from "@/lib/labels";
+import { POST_AUDIENCE_LABELS, RSVP_LABELS, RSVP_STATUSES } from "@/lib/labels";
 import { formToObject } from "@/lib/validation";
 import { logActivity } from "@/features/activity/log";
 import { can, visibleAudiences } from "@/features/auth/permissions";
@@ -113,4 +114,27 @@ export async function togglePinAction(postId: string): Promise<ActionState> {
 
   revalidateBoard();
   return actionSuccess();
+}
+
+/** Zu- oder Absage für einen Termin. `status = null` zieht die eigene Antwort zurück. */
+export async function setRsvpAction(postId: string, status: RsvpStatus | null): Promise<ActionState> {
+  const user = await requireUser();
+  const post = await db.post.findUnique({ where: { id: postId }, select: { id: true, audience: true, eventAt: true } });
+  if (!post || !visibleAudiences(user).includes(post.audience)) return noPermission();
+  if (!post.eventAt) return actionError("Dieser Aushang ist kein Termin.");
+  if (post.eventAt.getTime() < Date.now()) return actionError("Der Termin hat schon begonnen.");
+  if (status !== null && !RSVP_STATUSES.includes(status)) return actionError("Ungültige Antwort.");
+
+  if (status === null) {
+    await db.postRsvp.deleteMany({ where: { postId: post.id, memberId: user.id } });
+  } else {
+    await db.postRsvp.upsert({
+      where: { postId_memberId: { postId: post.id, memberId: user.id } },
+      create: { postId: post.id, memberId: user.id, status },
+      update: { status },
+    });
+  }
+
+  revalidateBoard();
+  return actionSuccess(status ? RSVP_LABELS[status] : "Antwort zurückgezogen.");
 }

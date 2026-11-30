@@ -11,6 +11,7 @@ import { visibleLogEntities } from "@/features/activity/visibility";
 import { can, visibleAudiences } from "@/features/auth/permissions";
 import { requireUser, type SessionUser } from "@/features/auth/session";
 import { PostCard } from "@/features/board/components/post-card";
+import { RsvpButtons, RsvpCounts } from "@/features/board/components/rsvp-panel";
 import { DuesBadge } from "@/features/dues/components/dues-badge";
 import { getCoveredUntil, getDuesOverview, isDuesMember } from "@/features/dues/queries";
 import { getDuesAmount } from "@/features/dues/settings";
@@ -43,12 +44,13 @@ export default async function DashboardPage() {
       db.transaction.count({ where: { status: "PENDING" } }),
       db.post.findMany({
         where: { audience: { in: audiences } },
-        include: { author },
+        include: { author, rsvps: { select: { memberId: true, status: true, member: { select: { name: true, roadName: true } } } } },
         orderBy: [{ pinned: "desc" }, { createdAt: "desc" }],
         take: 3,
       }),
       db.post.findMany({
         where: { audience: { in: audiences }, eventAt: { gte: now } },
+        include: { rsvps: { select: { memberId: true, status: true } } },
         orderBy: { eventAt: "asc" },
         take: 4,
       }),
@@ -196,7 +198,7 @@ export default async function DashboardPage() {
             <CardBody className="grid gap-3 md:grid-cols-2">
               {posts.length === 0 && <p className="text-sm text-ash">Keine Aushänge.</p>}
               {posts.map((post) => (
-                <PostCard key={post.id} post={post} compact />
+                <PostCard key={post.id} post={post} compact userId={user.id} now={now} />
               ))}
             </CardBody>
           </Card>
@@ -266,11 +268,19 @@ export default async function DashboardPage() {
               {events.map((event) => (
                 <li key={event.id} className="flex items-start gap-3 px-5 py-3">
                   <CalendarClock className="mt-0.5 size-4 shrink-0 text-brass" aria-hidden />
-                  <div className="min-w-0">
-                    <p className="text-sm text-bone">{event.title}</p>
-                    <p className="text-xs text-ash">
-                      {event.eventAt && formatDateTime(event.eventAt)} · {POST_CATEGORY_LABELS[event.category]}
-                    </p>
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <div>
+                      <Link href="/schwarzes-brett" className="text-sm text-bone hover:text-red-300">
+                        {event.title}
+                      </Link>
+                      <p className="text-xs text-ash">
+                        {event.eventAt && formatDateTime(event.eventAt)} · {POST_CATEGORY_LABELS[event.category]}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <RsvpCounts rsvps={event.rsvps} />
+                      <RsvpButtons postId={event.id} mine={event.rsvps.find((r) => r.memberId === user.id)?.status ?? null} iconsOnly />
+                    </div>
                   </div>
                 </li>
               ))}
@@ -308,9 +318,10 @@ export default async function DashboardPage() {
 }
 
 async function HangaroundDashboard({ user, greeting }: { user: SessionUser; greeting: string }) {
+  const now = new Date();
   const posts = await db.post.findMany({
     where: { audience: { in: visibleAudiences(user) } },
-    include: { author },
+    include: { author, rsvps: { select: { memberId: true, status: true, member: { select: { name: true, roadName: true } } } } },
     orderBy: [{ pinned: "desc" }, { createdAt: "desc" }],
     take: 6,
   });
@@ -327,7 +338,7 @@ async function HangaroundDashboard({ user, greeting }: { user: SessionUser; gree
         <div className="grid gap-4 md:grid-cols-2 xl:col-span-2">
           {posts.length === 0 && <p className="text-sm text-ash">Keine Aushänge.</p>}
           {posts.map((post) => (
-            <PostCard key={post.id} post={post} compact />
+            <PostCard key={post.id} post={post} compact userId={user.id} now={now} />
           ))}
         </div>
         <Card className="self-start">

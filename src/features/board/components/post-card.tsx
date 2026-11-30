@@ -10,19 +10,26 @@ import { formatDateTime, formatRelative } from "@/lib/format";
 import { memberDisplayName, POST_AUDIENCE_LABELS, POST_CATEGORY_LABELS, POST_CATEGORY_TONES } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { deletePostAction, togglePinAction } from "../actions";
+import { RsvpPanel, type RsvpEntry } from "./rsvp-panel";
 
-type PostWithAuthor = Post & { author: { name: string; roadName: string | null } | null };
+type PostWithAuthor = Post & { author: { name: string; roadName: string | null } | null; rsvps?: RsvpEntry[] };
 
 export function PostCard({
   post,
   canEdit = false,
   canPin = false,
   compact = false,
+  userId,
+  now,
 }: {
   post: PostWithAuthor;
   canEdit?: boolean;
   canPin?: boolean;
   compact?: boolean;
+  /** Angemeldetes Mitglied, für Zusagen bei Terminen */
+  userId?: string;
+  /** Aktuelle Zeit (vom Server), um vergangene Termine zu erkennen */
+  now?: Date;
 }) {
   return (
     <Card className={cn("relative overflow-hidden", post.pinned && "border-brass/40")}>
@@ -50,6 +57,9 @@ export function PostCard({
           </p>
         )}
         <RichText text={post.content} className={compact ? "line-clamp-4" : undefined} />
+        {post.eventAt && post.rsvps && userId && now && (
+          <RsvpPanel postId={post.id} open={post.eventAt >= now} rsvps={post.rsvps} userId={userId} compact={compact} />
+        )}
         {(canEdit || canPin) && !compact && (
           <div className="flex flex-wrap gap-2 border-t border-line pt-3">
             {canEdit && (
