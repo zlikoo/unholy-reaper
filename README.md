@@ -208,7 +208,7 @@ Ohne eigene Foto-URL zeigt die App für bekannte GTA-V/Online-Modelle ein Beispi
 
 ## Logo austauschen
 
-Das Logo liegt unter `public/logo.png` und wird für Seitenleiste, Login und Browser-Tab verwendet. Zum Austauschen einfach die Datei durch das eigene Logo ersetzen (quadratisch, am besten 512 × 512 Pixel, PNG mit transparentem Hintergrund).
+Der Club-Patch (Unholy Reaper MC · San Andreas) liegt unter `public/logo.png` und wird oben in der Seitenleiste, auf dem Login, in der Handy-Kopfzeile und als Browser-Symbol verwendet. Zum Austauschen einfach die Datei ersetzen: PNG mit transparentem Hintergrund, etwa 800 Pixel breit. Das Seitenverhältnis darf vom Quadrat abweichen.
 
 ## Texte formatieren
 

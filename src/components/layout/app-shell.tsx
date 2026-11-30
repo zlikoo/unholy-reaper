@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { logoutAction } from "@/features/auth/actions";
 import { cn } from "@/lib/utils";
-import { Logo, Wordmark } from "./logo";
+import { Logo } from "./logo";
 import { SiteFooter } from "./site-footer";
 
 const ICONS = {
@@ -55,9 +55,8 @@ function SidebarContent({ nav, user, onNavigate }: { nav: NavItem[]; user: Shell
   const pathname = usePathname();
   return (
     <div className="flex h-full flex-col">
-      <Link href="/" onClick={onNavigate} className="flex items-center gap-3 px-5 pb-5 pt-6">
-        <Logo className="size-14 shrink-0 drop-shadow-[0_0_12px_rgb(181_18_27/0.35)]" />
-        <Wordmark />
+      <Link href="/" onClick={onNavigate} className="block px-6 pb-4 pt-5" aria-label="Zum Dashboard">
+        <Logo className="mx-auto w-full max-w-44 drop-shadow-[0_0_14px_rgb(181_18_27/0.3)]" />
       </Link>
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 scrollbar-thin" aria-label="Hauptnavigation">
@@ -129,7 +128,7 @@ export function AppShell({ nav, user, children }: { nav: NavItem[]; user: ShellU
       {/* Mobile Kopfzeile */}
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-coal/95 px-4 backdrop-blur lg:hidden">
         <Link href="/" className="flex items-center gap-2">
-          <Logo className="size-9" />
+          <Logo className="w-11" />
           <span className="font-brand text-base text-bone">Unholy Reaper</span>
         </Link>
         <button

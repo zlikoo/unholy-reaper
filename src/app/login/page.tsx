@@ -19,9 +19,8 @@ export default async function LoginPage() {
       <div className="flex flex-1 items-center justify-center px-4 py-10">
         <div className="w-full max-w-sm">
           <div className="mb-6 text-center">
-            <Logo className="mx-auto size-40 drop-shadow-[0_0_30px_rgb(181_18_27/0.35)] sm:size-48" />
-            <h1 className="mt-4 font-brand text-3xl tracking-wide text-bone">Unholy Reaper</h1>
-            <p className="mt-1 font-display text-xs uppercase tracking-[0.35em] text-brass">MC · Blaine County</p>
+            <h1 className="sr-only">Unholy Reaper MC · Login</h1>
+            <Logo className="mx-auto w-64 drop-shadow-[0_0_30px_rgb(181_18_27/0.3)] sm:w-72" />
           </div>
           <Card className="border-t-2 border-t-blood">
             <CardBody className="p-5 sm:p-6">
