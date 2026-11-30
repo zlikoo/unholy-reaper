@@ -126,7 +126,7 @@ Lesen dürfen alle ab Prospect. Hangarounds sind keine Mitglieder und sehen nur 
 | Schließfächer anlegen und Zugriff festlegen | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
 | Alle Schließfächer sehen (unabhängig von der Freigabe) | – | – | – | – | – | – | – | ✓ | ✓ | ✓ |
 | Preisliste sehen und Bestellung ausrechnen | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Funkkanäle ändern (Dashboard) | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Funkkanäle ändern (Dashboard) | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Preisliste pflegen (Preise, Einträge, Kategorien) | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Kasse buchen und Buchungen löschen | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
 | Große Auszahlungen freigeben, Freigabegrenze ändern | – | – | – | – | – | ✓ | – | – | ✓ | ✓ |
@@ -159,7 +159,7 @@ Jeder Aushang mit Termin bekommt Knöpfe für „Bin dabei“, „Vielleicht“ 
 
 ## Funk
 
-Auf dem Dashboard steht für alle ab Prospect die Karte „Funk“ mit den Kanälen Primary, Secondary und Auto, jeweils mit Kopier-Symbol, dazu wann und von wem sie zuletzt geändert wurden. Ändern dürfen President, Vice, Sergeant at Arms, Secretary/Treasurer und Admins über „Kanäle ändern“ direkt in der Karte; jede Änderung steht im Log.
+Auf dem Dashboard steht für alle ab Prospect die Karte „Funk“ mit den Kanälen Primary, Secondary und Auto, jeweils mit Kopier-Symbol, dazu wann und von wem sie zuletzt geändert wurden. Ändern darf jeder außer Hangarounds über den Stift neben „Funk“ direkt in der Karte; jede Änderung steht im Log.
 
 ## Preisliste und Bestellrechner
 
