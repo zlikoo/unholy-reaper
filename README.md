@@ -11,7 +11,7 @@ Funktionen:
 - Fahrzeuge mit Suche, Filtern, Karten- und Tabellenansicht, Ein-/Auslagern mit einem Klick
 - Kasse mit Kontostand, 30-Tage-Diagramm, Verlauf und Freigabe großer Auszahlungen
 - Waffenlager mit Aus- und Rückgabe (auch Teilmengen), „Wer hat was“ und Bestandsübersicht
-- Schließfächer mit Zahlenschloss-Code und Passwort (verschlüsselt), sichtbar nur für freigegebene Ränge
+- Schließfächer mit Nummer und PIN (verschlüsselt), 14-Tage-Miete mit Fälligkeitsanzeige, sichtbar nur für freigegebene Ränge
 - Mitgliederverwaltung mit Rang, Sponsor, Beitrittsdatum, Notizen, Aktiv/Inaktiv
 - Clubregeln, Hierarchie, Regeln für Hangarounds und Prospects (in der App pflegbar)
 - Aktivitätslog für jede Änderung, mit Benutzer, Zeit und Vorher/Nachher
