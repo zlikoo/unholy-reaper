@@ -30,25 +30,25 @@ const person = { select: { id: true, name: true, roadName: true } } as const;
 
 export default async function WeaponPage({ params }: PageProps<"/waffenlager/[id]">) {
   const user = await requireUser();
-  if (!can(user.role, "club.view")) return <AccessDenied />;
+  if (!can(user, "club.view")) return <AccessDenied />;
   const { id } = await params;
 
   const weapon = await db.weapon.findFirst({
-    where: { AND: [{ id }, weaponWhere(user.role)] },
+    where: { AND: [{ id }, weaponWhere(user)] },
     include: { holder: person, locker: { select: { id: true, name: true, number: true, location: true } } },
   });
   if (!weapon) notFound();
 
-  const canEdit = can(user.role, "weapons.edit");
+  const canEdit = can(user, "weapons.edit");
   const [history, lockers, members, lastIssue] = await Promise.all([
     // Historie über alle Posten mit gleicher Waffe und Seriennummer (Posten werden geteilt/zusammengeführt)
     db.weaponMovement.findMany({
-      where: { AND: [{ weaponName: weapon.name, serialNumber: weapon.serialNumber }, movementWhere(user.role)] },
+      where: { AND: [{ weaponName: weapon.name, serialNumber: weapon.serialNumber }, movementWhere(user)] },
       include: { member: person, performedBy: person },
       orderBy: [{ date: "desc" }, { createdAt: "desc" }],
       take: 40,
     }),
-    canEdit ? getLockerOptions(user.role) : Promise.resolve([]),
+    canEdit ? getLockerOptions(user) : Promise.resolve([]),
     canEdit && weapon.status === "IN_STOCK"
       ? getMemberOptions({ roles: ROLES.filter((r) => r !== "HANGAROUND") })
       : Promise.resolve([]),
@@ -183,7 +183,7 @@ export default async function WeaponPage({ params }: PageProps<"/waffenlager/[id
               <CardHeader
                 title="Bearbeiten"
                 actions={
-                  can(user.role, "weapons.delete") && (
+                  can(user, "weapons.delete") && (
                     <ActionButton
                       action={deleteWeaponAction.bind(null, weapon.id)}
                       confirmMessage={`Posten ${weapon.quantity}× ${weapon.name} endgültig löschen? Die Historie bleibt erhalten.`}

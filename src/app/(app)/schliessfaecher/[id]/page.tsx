@@ -21,12 +21,12 @@ export const metadata: Metadata = { title: "Schließfach" };
 
 export default async function LockerPage({ params }: PageProps<"/schliessfaecher/[id]">) {
   const user = await requireUser();
-  if (!can(user.role, "club.view")) return <AccessDenied />;
+  if (!can(user, "club.view")) return <AccessDenied />;
   const { id } = await params;
 
   // Fächer ohne Zugriff verhalten sich wie nicht vorhanden.
   const locker = await db.locker.findFirst({
-    where: { AND: [{ id }, lockerWhere(user.role)] },
+    where: { AND: [{ id }, lockerWhere(user)] },
     include: {
       access: true,
       weapons: { where: { status: "IN_STOCK" }, orderBy: [{ name: "asc" }, { serialNumber: "asc" }] },
@@ -40,7 +40,7 @@ export default async function LockerPage({ params }: PageProps<"/schliessfaecher
   if (!locker) notFound();
 
   const roles = ROLES.filter((r) => locker.access.some((a) => a.role === r));
-  const canManage = can(user.role, "lockers.manage");
+  const canManage = can(user, "lockers.manage");
 
   return (
     <>

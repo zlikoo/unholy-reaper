@@ -22,7 +22,7 @@ export const metadata: Metadata = { title: "Fahrzeug" };
 
 export default async function VehiclePage({ params }: PageProps<"/fahrzeuge/[id]">) {
   const user = await requireUser();
-  if (!can(user.role, "club.view")) return <AccessDenied />;
+  if (!can(user, "club.view")) return <AccessDenied />;
   const { id } = await params;
   const vehicle = await db.vehicle.findUnique({
     where: { id },
@@ -30,8 +30,8 @@ export default async function VehiclePage({ params }: PageProps<"/fahrzeuge/[id]
   });
   if (!vehicle) notFound();
 
-  const canEdit = can(user.role, "vehicles.edit");
-  const canDelete = can(user.role, "vehicles.delete");
+  const canEdit = can(user, "vehicles.edit");
+  const canDelete = can(user, "vehicles.delete");
 
   return (
     <>

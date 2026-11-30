@@ -3,6 +3,7 @@ import Link from "next/link";
 import { UserPlus, Users } from "lucide-react";
 import type { Prisma } from "@/generated/prisma/client";
 import { Badge } from "@/components/ui/badge";
+import { RankBadge } from "@/components/ui/rank-badge";
 import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FilterForm, FilterSelect, SearchInput } from "@/components/ui/filter-form";
@@ -15,7 +16,7 @@ import { requireUser } from "@/features/auth/session";
 import { db } from "@/lib/db";
 import { textContains } from "@/lib/search";
 import { formatDate } from "@/lib/format";
-import { ROLE_LABELS, ROLE_TONES, ROLES } from "@/lib/labels";
+import { ROLE_LABELS, ROLES } from "@/lib/labels";
 import { getParam, pickEnum } from "@/lib/search-params";
 
 export const metadata: Metadata = { title: "Mitglieder" };
@@ -27,7 +28,7 @@ const STATUS_OPTIONS = [
 
 export default async function MembersPage({ searchParams }: PageProps<"/mitglieder">) {
   const user = await requireUser();
-  if (!can(user.role, "club.view")) return <AccessDenied />;
+  if (!can(user, "club.view")) return <AccessDenied />;
   const params = await searchParams;
   const q = getParam(params, "q");
   const role = pickEnum(getParam(params, "rang"), ROLES);
@@ -57,7 +58,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/mitglied
         title="Mitglieder"
         description={`${activeCount} aktiv, ${members.length - activeCount} inaktiv${q || role || status ? " (gefiltert)" : ""}.`}
         actions={
-          can(user.role, "members.accounts") && (
+          can(user, "members.accounts") && (
             <LinkButton href="/mitglieder/neu">
               <UserPlus className="size-4" /> Mitglied aufnehmen
             </LinkButton>
@@ -93,7 +94,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/mitglied
                         {m.sponsor && <> · Sponsor: {m.sponsor.roadName ?? m.sponsor.name}</>}
                       </p>
                     </div>
-                    <Badge tone={ROLE_TONES[m.role]}>{ROLE_LABELS[m.role]}</Badge>
+                    <RankBadge role={m.role} isAdmin={m.isAdmin} />
                   </div>
                   {!m.active && <p className="mt-2 text-xs uppercase tracking-wider text-ash">Inaktiv</p>}
                   {m.notes && <p className="mt-2 line-clamp-2 text-sm text-ash">{m.notes}</p>}
@@ -128,7 +129,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/mitglied
                       </div>
                     </TD>
                     <TD>
-                      <Badge tone={ROLE_TONES[m.role]}>{ROLE_LABELS[m.role]}</Badge>
+                      <RankBadge role={m.role} isAdmin={m.isAdmin} />
                     </TD>
                     <TD className="whitespace-nowrap text-ash">{formatDate(m.joinedAt)}</TD>
                     <TD>{m.active ? <Badge tone="green">Aktiv</Badge> : <Badge tone="zinc">Inaktiv</Badge>}</TD>

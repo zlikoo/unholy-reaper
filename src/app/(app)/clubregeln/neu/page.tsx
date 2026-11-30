@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Neuer Eintrag" };
 
 export default async function NewRulePage({ searchParams }: PageProps<"/clubregeln/neu">) {
   const user = await requireUser();
-  if (!can(user.role, "rules.manage")) {
+  if (!can(user, "rules.manage")) {
     return <AccessDenied message="Die Clubregeln pflegen President, Vice President und Secretary/Treasurer." />;
   }
   const section = pickEnum(getParam(await searchParams, "bereich"), RULE_SECTIONS);

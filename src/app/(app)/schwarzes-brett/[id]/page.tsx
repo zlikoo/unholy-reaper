@@ -15,10 +15,10 @@ export default async function EditPostPage({ params }: PageProps<"/schwarzes-bre
   const user = await requireUser();
   const { id } = await params;
   const post = await db.post.findUnique({ where: { id } });
-  if (!post || !visibleAudiences(user.role).includes(post.audience)) notFound();
+  if (!post || !visibleAudiences(user).includes(post.audience)) notFound();
 
-  const moderator = can(user.role, "board.moderate");
-  if (!moderator && !(post.authorId === user.id && can(user.role, "board.post"))) {
+  const moderator = can(user, "board.moderate");
+  if (!moderator && !(post.authorId === user.id && can(user, "board.post"))) {
     return <AccessDenied message="Du kannst nur deine eigenen Aushänge bearbeiten." />;
   }
 
@@ -30,7 +30,7 @@ export default async function EditPostPage({ params }: PageProps<"/schwarzes-bre
           <PostForm
             action={updatePostAction.bind(null, post.id)}
             post={post}
-            audiences={visibleAudiences(user.role)}
+            audiences={visibleAudiences(user)}
             canPin={moderator}
             submitLabel="Speichern"
           />

@@ -21,7 +21,7 @@ function revalidateTreasury() {
 
 export async function createTransactionAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user.role, "treasury.edit")) return noPermission();
+  if (!can(user, "treasury.edit")) return noPermission();
 
   const parsed = transactionSchema.safeParse(formToObject(formData));
   if (!parsed.success) return validationError(parsed.error);
@@ -66,7 +66,7 @@ export async function createTransactionAction(_prev: ActionState, formData: Form
 
 export async function approveTransactionAction(transactionId: string): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user.role, "treasury.approve")) return noPermission();
+  if (!can(user, "treasury.approve")) return noPermission();
 
   const result = await db.$transaction(async (tx) => {
     const transaction = await tx.transaction.findUnique({ where: { id: transactionId } });
@@ -102,7 +102,7 @@ export async function approveTransactionAction(transactionId: string): Promise<A
 
 export async function rejectTransactionAction(transactionId: string): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user.role, "treasury.approve")) return noPermission();
+  if (!can(user, "treasury.approve")) return noPermission();
 
   const transaction = await db.transaction.findUnique({ where: { id: transactionId } });
   if (!transaction || transaction.status !== "PENDING") return actionError("Diese Buchung wartet nicht auf Freigabe.");
@@ -125,7 +125,7 @@ export async function rejectTransactionAction(transactionId: string): Promise<Ac
 
 export async function deleteTransactionAction(transactionId: string): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user.role, "treasury.edit")) return noPermission();
+  if (!can(user, "treasury.edit")) return noPermission();
 
   const result = await db.$transaction(async (tx) => {
     const transaction = await tx.transaction.findUnique({ where: { id: transactionId } });
@@ -158,7 +158,7 @@ export async function deleteTransactionAction(transactionId: string): Promise<Ac
 
 export async function updateThresholdAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user.role, "treasury.settings")) return noPermission();
+  if (!can(user, "treasury.settings")) return noPermission();
 
   const parsed = thresholdSchema.safeParse(formToObject(formData));
   if (!parsed.success) return validationError(parsed.error);

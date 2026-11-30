@@ -20,7 +20,7 @@ const PAGE_SIZE = 50;
 
 export default async function LogPage({ searchParams }: PageProps<"/log">) {
   const user = await requireUser();
-  if (!can(user.role, "log.view")) {
+  if (!can(user, "log.view")) {
     return <AccessDenied message="Das Log sehen nur Sergeant at Arms, Vice President und President." />;
   }
 

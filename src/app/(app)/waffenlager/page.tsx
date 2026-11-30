@@ -23,15 +23,15 @@ export const metadata: Metadata = { title: "Waffenlager" };
 
 export default async function WeaponsPage({ searchParams }: PageProps<"/waffenlager">) {
   const user = await requireUser();
-  if (!can(user.role, "club.view")) return <AccessDenied />;
+  if (!can(user, "club.view")) return <AccessDenied />;
 
   const params = await searchParams;
   const q = getParam(params, "q");
   const status = pickEnum(getParam(params, "status"), WEAPON_STATUSES);
-  const lockers = await getLockerOptions(user.role);
+  const lockers = await getLockerOptions(user);
   const lockerFilter = pickEnum(getParam(params, "fach"), lockers.map((l) => l.id));
 
-  const visible = weaponWhere(user.role);
+  const visible = weaponWhere(user);
   const filter: Prisma.WeaponWhereInput = {
     ...(status ? { status } : {}),
     ...(lockerFilter ? { lockerId: lockerFilter } : {}),
@@ -82,7 +82,7 @@ export default async function WeaponsPage({ searchParams }: PageProps<"/waffenla
         title="Waffenlager"
         description="Bestand in den Schließfächern, Ausgaben und Rückgaben. Posten in Fächern ohne Freigabe für deinen Rang sind ausgeblendet."
         actions={
-          can(user.role, "weapons.edit") && (
+          can(user, "weapons.edit") && (
             <LinkButton href="/waffenlager/neu">
               <PackagePlus className="size-4" /> Einlagern
             </LinkButton>

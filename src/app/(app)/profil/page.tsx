@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Badge } from "@/components/ui/badge";
+import { RankBadge } from "@/components/ui/rank-badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { ActionForm, Field, Input, SubmitButton } from "@/components/ui/form";
 import { DetailItem } from "@/components/ui/misc";
@@ -9,7 +9,6 @@ import { PASSWORD_MIN_LENGTH } from "@/features/auth/password";
 import { requireUser } from "@/features/auth/session";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
-import { ROLE_LABELS, ROLE_TONES } from "@/lib/labels";
 
 export const metadata: Metadata = { title: "Profil" };
 
@@ -29,7 +28,7 @@ export default async function ProfilePage() {
               <DetailItem label="Road Name">{member.roadName ?? "–"}</DetailItem>
               <DetailItem label="Benutzername">{member.username}</DetailItem>
               <DetailItem label="Rang">
-                <Badge tone={ROLE_TONES[member.role]}>{ROLE_LABELS[member.role]}</Badge>
+                <RankBadge role={member.role} isAdmin={member.isAdmin} />
               </DetailItem>
               <DetailItem label="Beigetreten">{formatDate(member.joinedAt)}</DetailItem>
             </dl>

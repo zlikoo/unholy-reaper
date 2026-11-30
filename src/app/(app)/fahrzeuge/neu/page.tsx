@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Fahrzeug eintragen" };
 
 export default async function NewVehiclePage() {
   const user = await requireUser();
-  if (!can(user.role, "vehicles.edit")) return <AccessDenied message="Prospects können Fahrzeuge nur ansehen." />;
+  if (!can(user, "vehicles.edit")) return <AccessDenied message="Prospects können Fahrzeuge nur ansehen." />;
 
   return (
     <>

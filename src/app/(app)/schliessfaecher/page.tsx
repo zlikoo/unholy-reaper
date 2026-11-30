@@ -18,10 +18,10 @@ export const metadata: Metadata = { title: "Schließfächer" };
 
 export default async function LockersPage() {
   const user = await requireUser();
-  if (!can(user.role, "club.view")) return <AccessDenied />;
+  if (!can(user, "club.view")) return <AccessDenied />;
 
   const lockers = await db.locker.findMany({
-    where: lockerWhere(user.role),
+    where: lockerWhere(user),
     include: {
       access: true,
       weapons: { where: { status: "IN_STOCK" }, select: { name: true, quantity: true } },
@@ -35,7 +35,7 @@ export default async function LockersPage() {
         title="Schließfächer"
         description="Eure Schließfächer auf dem Server, mit PIN, Verwendung und Zahlungsdatum. Du siehst nur die Fächer, die für deinen Rang freigegeben sind."
         actions={
-          can(user.role, "lockers.manage") && (
+          can(user, "lockers.manage") && (
             <LinkButton href="/schliessfaecher/neu">
               <Plus className="size-4" /> Fach anlegen
             </LinkButton>

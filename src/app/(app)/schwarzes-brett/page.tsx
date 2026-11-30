@@ -20,14 +20,14 @@ export default async function BoardPage({ searchParams }: PageProps<"/schwarzes-
   const category = pickEnum(getParam(params, "kategorie"), POST_CATEGORIES);
 
   const posts = await db.post.findMany({
-    where: { audience: { in: visibleAudiences(user.role) }, ...(category ? { category } : {}) },
+    where: { audience: { in: visibleAudiences(user) }, ...(category ? { category } : {}) },
     include: { author: { select: { name: true, roadName: true } } },
     orderBy: [{ pinned: "desc" }, { createdAt: "desc" }],
     take: 100,
   });
 
-  const moderator = can(user.role, "board.moderate");
-  const canPost = can(user.role, "board.post");
+  const moderator = can(user, "board.moderate");
+  const canPost = can(user, "board.post");
   const filters = [{ key: "", label: "Alle" }, ...POST_CATEGORIES.map((c) => ({ key: c, label: POST_CATEGORY_LABELS[c] }))];
 
   return (

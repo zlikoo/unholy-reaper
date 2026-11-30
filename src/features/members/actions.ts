@@ -10,7 +10,15 @@ import { isUniqueViolation } from "@/lib/prisma-errors";
 import { formToObject } from "@/lib/validation";
 import { collectChanges, describeChanges, logActivity } from "@/features/activity/log";
 import { hashPassword } from "@/features/auth/password";
-import { assignableRoles, can, canChangeRanks, canEditMember, canSwitchOwnRank, SPONSOR_ROLES } from "@/features/auth/permissions";
+import {
+  assignableRoles,
+  can,
+  canChangeOwnRank,
+  canChangeRanks,
+  canEditMember,
+  canGrantAdmin,
+  SPONSOR_ROLES,
+} from "@/features/auth/permissions";
 import { destroyAllSessionsOf, requireUser } from "@/features/auth/session";
 import { createMemberSchema, memberSchema, resetPasswordSchema } from "./schemas";
 
@@ -33,14 +41,17 @@ async function sponsorLabel(sponsorId: string | null) {
 
 export async function createMemberAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user.role, "members.accounts")) return noPermission();
+  if (!can(user, "members.accounts")) return noPermission();
 
   const parsed = createMemberSchema.safeParse(formToObject(formData));
   if (!parsed.success) return validationError(parsed.error);
   const data = parsed.data;
 
-  if (!assignableRoles(user.role, ROLES).includes(data.role)) {
+  if (!assignableRoles(user, ROLES).includes(data.role)) {
     return actionError(`Den Rang ${ROLE_LABELS[data.role]} darfst du nicht vergeben.`, { role: ["Nicht erlaubt."] });
+  }
+  if (data.isAdmin && !canGrantAdmin(user)) {
+    return actionError("Admin-Rechte vergeben nur Admins und der President.", { isAdmin: ["Nicht erlaubt."] });
   }
   if (await db.user.findUnique({ where: { username: data.username } })) {
     return actionError("Dieser Benutzername ist schon vergeben.", { username: ["Bereits vergeben."] });
@@ -59,6 +70,7 @@ export async function createMemberAction(_prev: ActionState, formData: FormData)
       notes: data.notes,
       sponsorId: data.sponsorId,
       active: data.active,
+      isAdmin: data.isAdmin,
       passwordHash: await hashPassword(data.password),
     },
   }).catch((error: unknown) => {
@@ -72,7 +84,7 @@ export async function createMemberAction(_prev: ActionState, formData: FormData)
     action: "member.create",
     entityType: "MEMBER",
     entityId: member.id,
-    summary: `Mitglied „${member.name}“ als ${ROLE_LABELS[member.role]} aufgenommen`,
+    summary: `Mitglied „${member.name}“ als ${ROLE_LABELS[member.role]}${member.isAdmin ? " mit Admin-Rechten" : ""} aufgenommen`,
   });
 
   revalidatePath("/mitglieder");
@@ -81,7 +93,7 @@ export async function createMemberAction(_prev: ActionState, formData: FormData)
 
 export async function updateMemberAction(memberId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user.role, "members.accounts")) return noPermission();
+  if (!can(user, "members.accounts")) return noPermission();
 
   const member = await db.user.findUnique({ where: { id: memberId } });
   if (!member) return actionError("Mitglied nicht gefunden.");
@@ -91,17 +103,22 @@ export async function updateMemberAction(memberId: string, _prev: ActionState, f
   const data = parsed.data;
 
   const isSelf = member.id === user.id;
-  if (!canEditMember(user.role, member.role)) {
+  if (!canEditMember(user, member)) {
     return actionError(`Das Konto eines ${ROLE_LABELS[member.role]} kannst du nicht bearbeiten.`);
   }
-  if (data.role !== member.role && !canChangeRanks(user.role)) {
+  if (data.role !== member.role && !canChangeRanks(user)) {
     return actionError("Ränge ändern nur President und Vice President.", { role: ["Nicht erlaubt."] });
   }
-  if (data.role !== member.role && !assignableRoles(user.role, ROLES).includes(data.role)) {
+  if (data.role !== member.role && !assignableRoles(user, ROLES).includes(data.role)) {
     return actionError(`Den Rang ${ROLE_LABELS[data.role]} darfst du nicht vergeben.`, { role: ["Nicht erlaubt."] });
   }
-  if (isSelf && data.role !== member.role && !canSwitchOwnRank(member.role, data.role)) {
+  if (isSelf && data.role !== member.role && !canChangeOwnRank(user)) {
     return actionError("Du kannst deinen eigenen Rang nicht ändern.", { role: ["Eigener Rang ist gesperrt."] });
+  }
+  // Das Admin-Häkchen zählt nur, wenn der Bearbeiter es vergeben darf; sonst bleibt es unverändert.
+  const isAdminValue = canGrantAdmin(user) ? data.isAdmin : member.isAdmin;
+  if (isSelf && member.isAdmin && !isAdminValue) {
+    return actionError("Du kannst dir die Admin-Rechte nicht selbst entziehen.", { isAdmin: ["Nicht möglich."] });
   }
   if (isSelf && !data.active) {
     return actionError("Du kannst dich nicht selbst deaktivieren.", { active: ["Nicht möglich."] });
@@ -113,7 +130,7 @@ export async function updateMemberAction(memberId: string, _prev: ActionState, f
   if (!sponsorCheck.ok) return actionError(sponsorCheck.error, { sponsorId: [sponsorCheck.error] });
 
   try {
-    await db.user.update({ where: { id: member.id }, data });
+    await db.user.update({ where: { id: member.id }, data: { ...data, isAdmin: isAdminValue } });
   } catch (error) {
     if (isUniqueViolation(error)) return actionError("Dieser Benutzername ist schon vergeben.", { username: ["Bereits vergeben."] });
     throw error;
@@ -126,6 +143,7 @@ export async function updateMemberAction(memberId: string, _prev: ActionState, f
     Rang: [ROLE_LABELS[member.role], ROLE_LABELS[data.role]],
     Beitritt: [formatDate(member.joinedAt), formatDate(data.joinedAt)],
     Status: [member.active ? "aktiv" : "inaktiv", data.active ? "aktiv" : "inaktiv"],
+    Admin: [member.isAdmin ? "ja" : "nein", isAdminValue ? "ja" : "nein"],
     Sponsor: [await sponsorLabel(member.sponsorId), sponsorCheck.label],
     Notizen: [member.notes, data.notes],
   });
@@ -136,9 +154,13 @@ export async function updateMemberAction(memberId: string, _prev: ActionState, f
     if (changes.Status && Object.keys(changes).length === 1) {
       summary = `Mitglied „${data.name}“ ${data.active ? "reaktiviert" : "deaktiviert"}`;
     }
+    if (changes.Admin) {
+      const adminText = `Admin-Rechte ${isAdminValue ? "vergeben an" : "entzogen von"} „${data.name}“`;
+      summary = changes.Rang ? `${adminText}; ${summary}` : adminText;
+    }
     await logActivity({
       userId: user.id,
-      action: changes.Rang ? "member.role" : "member.update",
+      action: changes.Admin ? "member.admin" : changes.Rang ? "member.role" : "member.update",
       entityType: "MEMBER",
       entityId: member.id,
       summary,
@@ -160,11 +182,11 @@ export async function resetMemberPasswordAction(
   formData: FormData,
 ): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user.role, "members.accounts")) return noPermission();
+  if (!can(user, "members.accounts")) return noPermission();
 
   const member = await db.user.findUnique({ where: { id: memberId } });
   if (!member) return actionError("Mitglied nicht gefunden.");
-  if (!canEditMember(user.role, member.role)) {
+  if (!canEditMember(user, member)) {
     return actionError(`Das Passwort eines ${ROLE_LABELS[member.role]} kannst du nicht zurücksetzen.`);
   }
 

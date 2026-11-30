@@ -6,7 +6,7 @@ import { ROLE_LABELS } from "@/lib/labels";
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
 
-  const clubAccess = can(user.role, "club.view");
+  const clubAccess = can(user, "club.view");
   const nav: NavItem[] = [
     { href: "/", label: "Dashboard", icon: "dashboard" },
     { href: "/schwarzes-brett", label: "Schwarzes Brett", icon: "board" },
@@ -21,10 +21,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       : []),
     { href: "/clubregeln", label: "Clubregeln", icon: "rules" },
   ];
-  if (can(user.role, "log.view")) nav.push({ href: "/log", label: "Log", icon: "log" });
+  if (can(user, "log.view")) nav.push({ href: "/log", label: "Log", icon: "log" });
 
   return (
-    <AppShell nav={nav} user={{ name: user.name, roadName: user.roadName, roleLabel: ROLE_LABELS[user.role] }}>
+    <AppShell nav={nav} user={{ name: user.name, roadName: user.roadName, roleLabel: `${ROLE_LABELS[user.role]}${user.isAdmin ? " · Admin" : ""}` }}>
       {children}
     </AppShell>
   );

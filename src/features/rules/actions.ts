@@ -21,7 +21,7 @@ const ruleSchema = z.object({
 
 export async function createRuleAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user.role, "rules.manage")) return noPermission();
+  if (!can(user, "rules.manage")) return noPermission();
   const parsed = ruleSchema.safeParse(formToObject(formData));
   if (!parsed.success) return validationError(parsed.error);
   const data = parsed.data;
@@ -42,7 +42,7 @@ export async function createRuleAction(_prev: ActionState, formData: FormData): 
 
 export async function updateRuleAction(ruleId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user.role, "rules.manage")) return noPermission();
+  if (!can(user, "rules.manage")) return noPermission();
   const rule = await db.clubRule.findUnique({ where: { id: ruleId } });
   if (!rule) return actionError("Eintrag nicht gefunden.");
   const parsed = ruleSchema.safeParse(formToObject(formData));
@@ -73,7 +73,7 @@ export async function updateRuleAction(ruleId: string, _prev: ActionState, formD
 
 export async function deleteRuleAction(ruleId: string): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user.role, "rules.manage")) return noPermission();
+  if (!can(user, "rules.manage")) return noPermission();
   const rule = await db.clubRule.findUnique({ where: { id: ruleId } });
   if (!rule) return actionError("Eintrag nicht gefunden.");
 
@@ -92,7 +92,7 @@ export async function deleteRuleAction(ruleId: string): Promise<ActionState> {
 
 export async function moveRuleAction(ruleId: string, direction: "up" | "down"): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user.role, "rules.manage")) return noPermission();
+  if (!can(user, "rules.manage")) return noPermission();
   const rule = await db.clubRule.findUnique({ where: { id: ruleId } });
   if (!rule) return actionError("Eintrag nicht gefunden.");
 

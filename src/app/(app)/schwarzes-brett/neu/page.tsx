@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Neuer Aushang" };
 
 export default async function NewPostPage() {
   const user = await requireUser();
-  if (!can(user.role, "board.post")) return <AccessDenied message="Aushänge veröffentlichen dürfen Fullpatches und Officers." />;
+  if (!can(user, "board.post")) return <AccessDenied message="Aushänge veröffentlichen dürfen Fullpatches und Officers." />;
 
   return (
     <>
@@ -20,8 +20,8 @@ export default async function NewPostPage() {
         <CardBody>
           <PostForm
             action={createPostAction}
-            audiences={visibleAudiences(user.role)}
-            canPin={can(user.role, "board.moderate")}
+            audiences={visibleAudiences(user)}
+            canPin={can(user, "board.moderate")}
             submitLabel="Aushängen"
           />
         </CardBody>

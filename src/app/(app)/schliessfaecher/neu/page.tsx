@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Schließfach anlegen" };
 
 export default async function NewLockerPage() {
   const user = await requireUser();
-  if (!can(user.role, "lockers.manage")) {
+  if (!can(user, "lockers.manage")) {
     return <AccessDenied message="Schließfächer verwalten President, Vice President und Sergeant at Arms." />;
   }
   return (

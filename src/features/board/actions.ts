@@ -19,24 +19,24 @@ function revalidateBoard() {
 
 /** Eigene Aushänge darf man bearbeiten, Moderatoren alle, die sie sehen können. */
 function mayEdit(user: SessionUser, post: Post) {
-  if (!visibleAudiences(user.role).includes(post.audience)) return false;
-  if (can(user.role, "board.moderate")) return true;
-  return post.authorId === user.id && can(user.role, "board.post");
+  if (!visibleAudiences(user).includes(post.audience)) return false;
+  if (can(user, "board.moderate")) return true;
+  return post.authorId === user.id && can(user, "board.post");
 }
 
 export async function createPostAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user.role, "board.post")) return noPermission();
+  if (!can(user, "board.post")) return noPermission();
 
   const parsed = postSchema.safeParse(formToObject(formData));
   if (!parsed.success) return validationError(parsed.error);
   const data = parsed.data;
-  if (!visibleAudiences(user.role).includes(data.audience)) {
+  if (!visibleAudiences(user).includes(data.audience)) {
     return actionError("Für diese Sichtbarkeit reicht dein Rang nicht.", { audience: ["Nicht erlaubt."] });
   }
 
   const post = await db.post.create({
-    data: { ...data, pinned: can(user.role, "board.moderate") ? data.pinned : false, authorId: user.id },
+    data: { ...data, pinned: can(user, "board.moderate") ? data.pinned : false, authorId: user.id },
   });
   await logActivity({
     userId: user.id,
@@ -58,13 +58,13 @@ export async function updatePostAction(postId: string, _prev: ActionState, formD
   const parsed = postSchema.safeParse(formToObject(formData));
   if (!parsed.success) return validationError(parsed.error);
   const data = parsed.data;
-  if (!visibleAudiences(user.role).includes(data.audience)) {
+  if (!visibleAudiences(user).includes(data.audience)) {
     return actionError("Für diese Sichtbarkeit reicht dein Rang nicht.", { audience: ["Nicht erlaubt."] });
   }
 
   await db.post.update({
     where: { id: post.id },
-    data: { ...data, pinned: can(user.role, "board.moderate") ? data.pinned : post.pinned },
+    data: { ...data, pinned: can(user, "board.moderate") ? data.pinned : post.pinned },
   });
   await logActivity({
     userId: user.id,
@@ -98,9 +98,9 @@ export async function deletePostAction(postId: string): Promise<ActionState> {
 
 export async function togglePinAction(postId: string): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user.role, "board.moderate")) return noPermission();
+  if (!can(user, "board.moderate")) return noPermission();
   const post = await db.post.findUnique({ where: { id: postId } });
-  if (!post || !visibleAudiences(user.role).includes(post.audience)) return actionError("Aushang nicht gefunden.");
+  if (!post || !visibleAudiences(user).includes(post.audience)) return actionError("Aushang nicht gefunden.");
 
   await db.post.update({ where: { id: post.id }, data: { pinned: !post.pinned } });
   await logActivity({

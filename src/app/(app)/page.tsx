@@ -22,17 +22,17 @@ export default async function DashboardPage() {
   const user = await requireUser();
   const greeting = `Willkommen zurück, ${user.roadName ?? user.name}.`;
 
-  if (!can(user.role, "club.view")) return <HangaroundDashboard user={user} greeting={greeting} />;
+  if (!can(user, "club.view")) return <HangaroundDashboard user={user} greeting={greeting} />;
 
   const now = new Date();
-  const audiences = visibleAudiences(user.role);
-  const canSeeLog = can(user.role, "log.view");
+  const audiences = visibleAudiences(user);
+  const canSeeLog = can(user, "log.view");
 
   const [balance, vehicleGroups, weaponGroups, memberGroups, pendingCount, posts, events, activities, myWeapons, myVehicles] =
     await Promise.all([
       getBalance(),
       db.vehicle.groupBy({ by: ["status"], _count: true }),
-      db.weapon.groupBy({ by: ["status"], where: weaponWhere(user.role), _sum: { quantity: true } }),
+      db.weapon.groupBy({ by: ["status"], where: weaponWhere(user), _sum: { quantity: true } }),
       db.user.groupBy({ by: ["role"], where: { active: true }, _count: true }),
       db.transaction.count({ where: { status: "PENDING" } }),
       db.post.findMany({
@@ -64,7 +64,7 @@ export default async function DashboardPage() {
     <>
       <PageHeader title="Dashboard" description={greeting} />
 
-      {pendingCount > 0 && can(user.role, "treasury.approve") && (
+      {pendingCount > 0 && can(user, "treasury.approve") && (
         <div className="mb-5">
           <Alert tone="info">
             {pendingCount === 1 ? "Eine Auszahlung wartet" : `${pendingCount} Auszahlungen warten`} auf Freigabe.{" "}
@@ -205,7 +205,7 @@ export default async function DashboardPage() {
 
 async function HangaroundDashboard({ user, greeting }: { user: SessionUser; greeting: string }) {
   const posts = await db.post.findMany({
-    where: { audience: { in: visibleAudiences(user.role) } },
+    where: { audience: { in: visibleAudiences(user) } },
     include: { author },
     orderBy: [{ pinned: "desc" }, { createdAt: "desc" }],
     take: 6,

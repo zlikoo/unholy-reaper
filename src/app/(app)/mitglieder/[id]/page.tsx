@@ -2,12 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
+import { RankBadge } from "@/components/ui/rank-badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { ActionForm, Field, Input, SubmitButton } from "@/components/ui/form";
 import { BackLink, DetailItem, Plate } from "@/components/ui/misc";
 import { AccessDenied } from "@/components/ui/misc";
 import { PageHeader } from "@/components/ui/page-header";
-import { assignableRoles, can, canChangeRanks, canEditMember, SPONSOR_ROLES } from "@/features/auth/permissions";
+import {
+  assignableRoles,
+  can,
+  canChangeOwnRank,
+  canChangeRanks,
+  canEditMember,
+  canGrantAdmin,
+  SPONSOR_ROLES,
+} from "@/features/auth/permissions";
 import { PASSWORD_MIN_LENGTH } from "@/features/auth/password";
 import { requireUser } from "@/features/auth/session";
 import { resetMemberPasswordAction, updateMemberAction } from "@/features/members/actions";
@@ -19,7 +28,6 @@ import {
   memberDisplayName,
   ROLE_LABELS,
   ROLES,
-  ROLE_TONES,
   TRANSACTION_TYPE_LABELS,
   VEHICLE_STATUS_LABELS,
   VEHICLE_STATUS_TONES,
@@ -31,7 +39,7 @@ export const metadata: Metadata = { title: "Mitglied" };
 
 export default async function MemberPage({ params }: PageProps<"/mitglieder/[id]">) {
   const user = await requireUser();
-  if (!can(user.role, "club.view")) return <AccessDenied />;
+  if (!can(user, "club.view")) return <AccessDenied />;
   const { id } = await params;
 
   const member = await db.user.findUnique({
@@ -46,9 +54,9 @@ export default async function MemberPage({ params }: PageProps<"/mitglieder/[id]
   });
   if (!member) notFound();
 
-  const canManage = can(user.role, "members.accounts");
+  const canManage = can(user, "members.accounts");
   const isSelf = member.id === user.id;
-  const editable = canManage && canEditMember(user.role, member.role);
+  const editable = canManage && canEditMember(user, member);
   const issuedWeapons = member.weaponsHeld.filter((w) => w.status === "ISSUED");
 
   return (
@@ -59,7 +67,7 @@ export default async function MemberPage({ params }: PageProps<"/mitglieder/[id]
         back={<BackLink href="/mitglieder">Alle Mitglieder</BackLink>}
         actions={
           <div className="flex gap-2">
-            <Badge tone={ROLE_TONES[member.role]}>{ROLE_LABELS[member.role]}</Badge>
+            <RankBadge role={member.role} isAdmin={member.isAdmin} />
             {member.active ? <Badge tone="green">Aktiv</Badge> : <Badge tone="zinc">Inaktiv</Badge>}
           </div>
         }
@@ -165,8 +173,10 @@ export default async function MemberPage({ params }: PageProps<"/mitglieder/[id]
                 <MemberForm
                   action={updateMemberAction.bind(null, member.id)}
                   member={member}
-                  assignableRoles={assignableRoles(user.role, ROLES)}
-                  rankLocked={!canChangeRanks(user.role)}
+                  assignableRoles={assignableRoles(user, ROLES)}
+                  rankLocked={!canChangeRanks(user)}
+                  ownRankChangeable={isSelf && canChangeOwnRank(user)}
+                  canGrantAdmin={canGrantAdmin(user)}
                   sponsors={await getMemberOptions({ roles: SPONSOR_ROLES, include: [member.sponsorId] })}
                   isSelf={isSelf}
                   submitLabel="Speichern"

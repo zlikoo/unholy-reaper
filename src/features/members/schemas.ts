@@ -28,6 +28,7 @@ export const memberSchema = z.object({
   notes: optionalText("Notizen", 2000),
   sponsorId: optionalId,
   active: checkbox,
+  isAdmin: checkbox,
 });
 
 export const createMemberSchema = memberSchema.extend({ password: passwordField });

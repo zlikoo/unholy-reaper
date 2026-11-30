@@ -6,14 +6,18 @@
 // und sehen nur Dashboard, Schwarzes Brett (Aushänge "für alle") und die Clubregeln.
 //
 // Road Captain: Officer für Ausfahrten und Fahrzeuge.
-// IT: technischer Superadmin der App und darf alles (auch alle Schließfächer sehen).
-//     IT-Konten bearbeiten und den Rang IT vergeben dürfen nur President und IT.
+// Admin (IT): kein Rang, sondern ein Häkchen am Mitglied. Gibt alle Rechte, unabhängig vom
+//   Club-Rang (z. B. Fullpatch + Admin). Admin-Konten bearbeiten und das Häkchen vergeben
+//   dürfen nur Admins und der President.
 import type { PostAudience } from "@/generated/prisma/enums";
 import { Role } from "@/generated/prisma/enums";
 
-const { PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER, ROAD_CAPTAIN, IT, MEMBER, PROSPECT, HANGAROUND } = Role;
+const { PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER, ROAD_CAPTAIN, MEMBER, PROSPECT, HANGAROUND } = Role;
 
-const FULL_MEMBERS = [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER, ROAD_CAPTAIN, IT, MEMBER] as const;
+const FULL_MEMBERS = [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER, ROAD_CAPTAIN, MEMBER] as const;
+
+/** Wer handelt: Club-Rang plus Admin-Häkchen. */
+export type Actor = { role: Role; isAdmin?: boolean | null };
 
 export const PERMISSIONS = {
   /** Club-Interna lesen: Fahrzeuge, Kasse, Waffenlager, Schließfächer, Mitglieder */
@@ -45,25 +49,26 @@ export const PERMISSIONS = {
   /** Konten verwalten: anlegen, Passwort zurücksetzen, (de)aktivieren */
   "members.accounts": [PRESIDENT, VICE_PRESIDENT],
   /** Aktivitätslog einsehen */
-  "log.view": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, IT],
+  "log.view": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;
 
-/** Ränge mit allen Rechten. */
-export const SUPERADMIN_ROLES: readonly Role[] = [IT];
-
-export function can(role: Role, permission: Permission) {
-  if (SUPERADMIN_ROLES.includes(role)) return true;
-  return (PERMISSIONS[permission] as readonly Role[]).includes(role);
+export function isAdmin(actor: Actor) {
+  return Boolean(actor.isAdmin);
 }
 
-/** President und IT sehen alle Schließfächer, unabhängig von deren Freigaben. */
-export function seesAllLockers(role: Role) {
-  return role === PRESIDENT || SUPERADMIN_ROLES.includes(role);
+export function can(actor: Actor, permission: Permission) {
+  if (isAdmin(actor)) return true;
+  return (PERMISSIONS[permission] as readonly Role[]).includes(actor.role);
 }
 
-/** Officers des Clubs (für Aushänge "nur Officers" und den Schutz ihrer Konten). */
+/** President und Admins sehen alle Schließfächer, unabhängig von deren Freigaben. */
+export function seesAllLockers(actor: Actor) {
+  return actor.role === PRESIDENT || isAdmin(actor);
+}
+
+/** Officers des Clubs (für Aushänge "nur Officers"). */
 export const OFFICER_ROLES: readonly Role[] = [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER, ROAD_CAPTAIN];
 
 /** Ränge, die als Sponsor für Prospects und Hangarounds infrage kommen. */
@@ -73,44 +78,47 @@ export function isOfficer(role: Role) {
   return OFFICER_ROLES.includes(role);
 }
 
-/** Welche Aushänge ein Rang am Schwarzen Brett sieht. */
-export function visibleAudiences(role: Role): PostAudience[] {
-  if (SUPERADMIN_ROLES.includes(role)) return ["ALL", "PROSPECTS", "MEMBERS", "OFFICERS"];
-  if (role === HANGAROUND) return ["ALL"];
-  if (role === PROSPECT) return ["ALL", "PROSPECTS"];
-  if (isOfficer(role)) return ["ALL", "PROSPECTS", "MEMBERS", "OFFICERS"];
+/** Welche Aushänge jemand am Schwarzen Brett sieht. */
+export function visibleAudiences(actor: Actor): PostAudience[] {
+  if (isAdmin(actor) || isOfficer(actor.role)) return ["ALL", "PROSPECTS", "MEMBERS", "OFFICERS"];
+  if (actor.role === HANGAROUND) return ["ALL"];
+  if (actor.role === PROSPECT) return ["ALL", "PROSPECTS"];
   return ["ALL", "PROSPECTS", "MEMBERS"];
 }
 
 // ---------------------------------------------------------------- Mitgliederverwaltung
 
-/** Ränge, die nur President und IT vergeben bzw. deren Konten nur sie bearbeiten. */
-const PROTECTED_ROLES: readonly Role[] = [PRESIDENT, IT];
+/** Admins und President verwalten "geschützte" Konten (President, Admins) und das Admin-Häkchen. */
+function isTopLevel(actor: Actor) {
+  return isAdmin(actor) || actor.role === PRESIDENT;
+}
 
-/** Welche Ränge ein Rang beim Anlegen oder Ändern vergeben darf. */
-export function assignableRoles(editor: Role, allRoles: readonly Role[]): Role[] {
-  if (editor === PRESIDENT || editor === IT) return [...allRoles];
-  if (editor === VICE_PRESIDENT) return allRoles.filter((r) => !PROTECTED_ROLES.includes(r));
+/** Welche Ränge jemand beim Anlegen oder Ändern vergeben darf. */
+export function assignableRoles(editor: Actor, allRoles: readonly Role[]): Role[] {
+  if (isTopLevel(editor)) return [...allRoles];
+  if (editor.role === VICE_PRESIDENT) return allRoles.filter((r) => r !== PRESIDENT);
   return [];
 }
 
-/** Darf `editor` das Konto eines Mitglieds mit Rang `target` bearbeiten (Stammdaten, Passwort, Status)? */
-export function canEditMember(editor: Role, target: Role) {
-  if (editor === PRESIDENT || editor === IT) return true;
-  // Der Vice kann President- und IT-Konten nicht bearbeiten (auch kein Passwort-Reset).
-  if (editor === VICE_PRESIDENT) return !PROTECTED_ROLES.includes(target);
+/** Darf `editor` das Konto von `target` bearbeiten (Stammdaten, Passwort, Status)? */
+export function canEditMember(editor: Actor, target: Actor) {
+  if (isTopLevel(editor)) return true;
+  // Der Vice kann President- und Admin-Konten nicht bearbeiten (auch kein Passwort-Reset).
+  if (editor.role === VICE_PRESIDENT) return target.role !== PRESIDENT && !isAdmin(target);
   return false;
 }
 
-/** Ränge mit allen Rechten. Zwischen ihnen darf man auch den eigenen Rang wechseln. */
-export const FULL_ADMIN_ROLES: readonly Role[] = [PRESIDENT, IT];
-
-/** Eigener Rangwechsel: nur zwischen President und IT, dabei geht kein Recht verloren. */
-export function canSwitchOwnRank(from: Role, to: Role) {
-  return FULL_ADMIN_ROLES.includes(from) && FULL_ADMIN_ROLES.includes(to);
+/** Darf `editor` das Admin-Häkchen setzen oder entfernen? */
+export function canGrantAdmin(editor: Actor) {
+  return isTopLevel(editor);
 }
 
 /** Darf `editor` Ränge ändern? */
-export function canChangeRanks(editor: Role) {
+export function canChangeRanks(editor: Actor) {
   return can(editor, "members.manage");
+}
+
+/** Den eigenen Rang ändern dürfen nur Admins: Ihre Rechte hängen nicht am Rang, aussperren geht nicht. */
+export function canChangeOwnRank(actor: Actor) {
+  return isAdmin(actor);
 }

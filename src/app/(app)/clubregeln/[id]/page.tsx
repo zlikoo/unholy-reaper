@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Eintrag bearbeiten" };
 
 export default async function EditRulePage({ params }: PageProps<"/clubregeln/[id]">) {
   const user = await requireUser();
-  if (!can(user.role, "rules.manage")) {
+  if (!can(user, "rules.manage")) {
     return <AccessDenied message="Die Clubregeln pflegen President, Vice President und Secretary/Treasurer." />;
   }
   const { id } = await params;

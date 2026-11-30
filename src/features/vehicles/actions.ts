@@ -32,7 +32,7 @@ function revalidateVehicles(id?: string) {
 
 export async function createVehicleAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user.role, "vehicles.edit")) return noPermission();
+  if (!can(user, "vehicles.edit")) return noPermission();
 
   const parsed = vehicleSchema.safeParse(formToObject(formData));
   if (!parsed.success) return validationError(parsed.error);
@@ -64,7 +64,7 @@ export async function createVehicleAction(_prev: ActionState, formData: FormData
 
 export async function updateVehicleAction(vehicleId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user.role, "vehicles.edit")) return noPermission();
+  if (!can(user, "vehicles.edit")) return noPermission();
 
   const vehicle = await db.vehicle.findUnique({ where: { id: vehicleId } });
   if (!vehicle) return actionError("Fahrzeug nicht gefunden.");
@@ -117,7 +117,7 @@ export async function changeVehicleStatusAction(
   formData: FormData,
 ): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user.role, "vehicles.edit")) return noPermission();
+  if (!can(user, "vehicles.edit")) return noPermission();
 
   const vehicle = await db.vehicle.findUnique({ where: { id: vehicleId } });
   if (!vehicle) return actionError("Fahrzeug nicht gefunden.");
@@ -164,7 +164,7 @@ export async function quickVehicleStatusAction(vehicleId: string, status: string
 
 export async function deleteVehicleAction(vehicleId: string): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user.role, "vehicles.delete")) return noPermission();
+  if (!can(user, "vehicles.delete")) return noPermission();
 
   const vehicle = await db.vehicle.findUnique({ where: { id: vehicleId } });
   if (!vehicle) return actionError("Fahrzeug nicht gefunden.");

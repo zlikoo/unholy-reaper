@@ -19,7 +19,6 @@ enum Role {
   SERGEANT_AT_ARMS
   TREASURER
   ROAD_CAPTAIN
-  IT
   MEMBER
   PROSPECT
   HANGAROUND
@@ -104,6 +103,8 @@ model User {
   roadName     String?
   role         Role     @default(PROSPECT)
   active       Boolean  @default(true)
+  /// Admin (IT): alle Rechte in der App, unabhängig vom Club-Rang
+  isAdmin      Boolean  @default(false)
   joinedAt     DateTime @default(now())
   notes        String?
   /// Fullpatch, der für einen Prospect oder Hangaround bürgt

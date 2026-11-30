@@ -1,16 +1,17 @@
-// Legt den ersten Admin-Account an (Rang President, mit --role it als IT).
+// Legt den ersten Admin-Account an: Admin-Häkchen (alle Rechte) plus Club-Rang
+// (Standard President, z. B. --rank fullpatch).
 //
 // Interaktiv:
 //   npm run admin:create
 //
 // Mit Parametern:
 //   npm run admin:create -- --username grim --name "Elias Voss" --password "geheim123"
-//   npm run admin:create -- --username nick --name "Nick" --password "geheim123" --role it
+//   npm run admin:create -- --username nick --name "Nick" --password "geheim123" --rank fullpatch
 //
 // Sind noch keine Clubregeln gespeichert, werden die Startinhalte aus src/features/rules/default-rules.ts angelegt.
 //
 // Existiert der Benutzername bereits, bricht das Skript ab. Mit --reset werden
-// Passwort, Rang (President) und Aktiv-Status des vorhandenen Kontos zurückgesetzt
+// Passwort, Admin-Häkchen und Aktiv-Status des vorhandenen Kontos zurückgesetzt
 // (Notfallzugang, falls sich niemand mehr einloggen kann).
 
 import "dotenv/config";
@@ -19,6 +20,8 @@ import { Writable } from "node:stream";
 import { stdin, stdout } from "node:process";
 import bcrypt from "bcryptjs";
 import { createPrismaClient } from "../src/lib/prisma-client";
+import { ROLE_LABELS } from "../src/lib/labels";
+import type { Role } from "../src/generated/prisma/enums";
 import { DEFAULT_RULES } from "../src/features/rules/default-rules";
 
 const MIN_PASSWORD = 8;
@@ -80,17 +83,28 @@ async function main() {
     }
     if (password.length < MIN_PASSWORD) throw new Error(`Das Passwort muss mindestens ${MIN_PASSWORD} Zeichen haben.`);
 
-    const roleArg = (arg("role") ?? "president").toLowerCase();
-    if (roleArg !== "president" && roleArg !== "it") throw new Error('--role muss "president" oder "it" sein.');
-    const role = roleArg === "it" ? "IT" : "PRESIDENT";
-    const roleLabel = role === "IT" ? "IT" : "President";
+    const RANKS: Record<string, Role> = {
+      president: "PRESIDENT",
+      vice: "VICE_PRESIDENT",
+      sergeant: "SERGEANT_AT_ARMS",
+      treasurer: "TREASURER",
+      roadcaptain: "ROAD_CAPTAIN",
+      fullpatch: "MEMBER",
+      prospect: "PROSPECT",
+    };
+    // --role it (alte Schreibweise) entspricht Fullpatch mit Admin-Rechten
+    const rankArg = (arg("rank") ?? (arg("role")?.toLowerCase() === "it" ? "fullpatch" : undefined))?.toLowerCase();
+    const role: Role | undefined = rankArg ? RANKS[rankArg] : undefined;
+    if (rankArg && !role) throw new Error(`--rank muss einer von ${Object.keys(RANKS).join(", ")} sein.`);
+    const newRole: Role = role ?? "PRESIDENT";
+    const roleLabel = `${ROLE_LABELS[existing && !role ? existing.role : newRole]} + Admin`;
 
     const passwordHash = await bcrypt.hash(password, 12);
 
     if (existing) {
       await db.user.update({
         where: { id: existing.id },
-        data: { passwordHash, role, active: true },
+        data: { passwordHash, isAdmin: true, active: true, ...(role ? { role } : {}) },
       });
       await db.session.deleteMany({ where: { userId: existing.id } });
       await db.activityLog.create({
@@ -105,7 +119,7 @@ async function main() {
       console.log(`Konto „${username}“ wurde zurückgesetzt und ist jetzt ${roleLabel}.`);
     } else {
       const user = await db.user.create({
-        data: { username, name, passwordHash, role, active: true },
+        data: { username, name, passwordHash, role: newRole, isAdmin: true, active: true },
       });
       await db.activityLog.create({
         data: {

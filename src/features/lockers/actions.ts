@@ -27,12 +27,12 @@ function revalidateLockers(id?: string) {
 
 export async function createLockerAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user.role, "lockers.manage")) return noPermission();
+  if (!can(user, "lockers.manage")) return noPermission();
 
   const parsed = lockerSchema.safeParse(lockerFormInput(formData));
   if (!parsed.success) return validationError(parsed.error);
   const data = parsed.data;
-  if (!seesAllLockers(user.role) && !(data.roles as Role[]).includes(user.role)) {
+  if (!seesAllLockers(user) && !(data.roles as Role[]).includes(user.role)) {
     return actionError("Dein eigener Rang muss Zugriff behalten.", { roles: ["Eigenen Rang anhaken."] });
   }
 
@@ -63,14 +63,14 @@ export async function createLockerAction(_prev: ActionState, formData: FormData)
 
 export async function updateLockerAction(lockerId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user.role, "lockers.manage")) return noPermission();
-  if (!(await canAccessLocker(user.role, lockerId))) return actionError("Schließfach nicht gefunden.");
+  if (!can(user, "lockers.manage")) return noPermission();
+  if (!(await canAccessLocker(user, lockerId))) return actionError("Schließfach nicht gefunden.");
 
   const locker = await db.locker.findUniqueOrThrow({ where: { id: lockerId }, include: { access: true } });
   const parsed = lockerSchema.safeParse(lockerFormInput(formData));
   if (!parsed.success) return validationError(parsed.error);
   const data = parsed.data;
-  if (!seesAllLockers(user.role) && !(data.roles as Role[]).includes(user.role)) {
+  if (!seesAllLockers(user) && !(data.roles as Role[]).includes(user.role)) {
     return actionError("Du kannst deinem eigenen Rang den Zugriff nicht entziehen.", { roles: ["Eigenen Rang anhaken."] });
   }
 
@@ -129,8 +129,8 @@ export async function updateLockerAction(lockerId: string, _prev: ActionState, f
 
 export async function deleteLockerAction(lockerId: string): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user.role, "lockers.manage")) return noPermission();
-  if (!(await canAccessLocker(user.role, lockerId))) return actionError("Schließfach nicht gefunden.");
+  if (!can(user, "lockers.manage")) return noPermission();
+  if (!(await canAccessLocker(user, lockerId))) return actionError("Schließfach nicht gefunden.");
 
   const locker = await db.locker.findUniqueOrThrow({ where: { id: lockerId }, include: { _count: { select: { weapons: true } } } });
   if (locker._count.weapons > 0) return actionError("Das Fach ist nicht leer. Bitte zuerst alle Posten umlagern oder ausgeben.");
@@ -153,7 +153,7 @@ export type RevealResult = { ok: true; code: string | null; password: string | n
 /** Entschlüsselt Code und Passwort für berechtigte Mitglieder. Jeder Abruf wird protokolliert. */
 export async function revealLockerSecretsAction(lockerId: string): Promise<RevealResult> {
   const user = await requireUser();
-  if (!(await canAccessLocker(user.role, lockerId))) return { ok: false, error: "Kein Zugriff auf dieses Schließfach." };
+  if (!(await canAccessLocker(user, lockerId))) return { ok: false, error: "Kein Zugriff auf dieses Schließfach." };
 
   const locker = await db.locker.findUniqueOrThrow({ where: { id: lockerId } });
   let code: string | null;

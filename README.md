@@ -5,7 +5,7 @@ Internes Verwaltungstool für den Motorradclub „Unholy Reaper MC“ auf einem 
 Funktionen:
 
 - Login mit Benutzername und Passwort (bcrypt-Hash), Sitzungen in der Datenbank, Sperre nach 5 Fehlversuchen
-- Rechte nach Rang: President, Vice President, Sergeant at Arms, Secretary/Treasurer, Road Captain, IT, Fullpatch, Prospect, Hangaround
+- Rechte nach Rang: President, Vice President, Sergeant at Arms, Secretary/Treasurer, Road Captain, Fullpatch, Prospect, Hangaround, dazu das Häkchen „Admin (IT)“ für alle Rechte
 - Dashboard mit Kontostand, Fahrzeugen, Waffenbestand, Mitgliedern, Terminen und letzten Aktivitäten
 - Schwarzes Brett mit Kategorien, Terminen, Anpinnen und Sichtbarkeit nach Rang
 - Fahrzeuge mit Suche, Filtern, Karten- und Tabellenansicht, Ein-/Auslagern mit einem Klick
@@ -63,7 +63,7 @@ Die App läuft dann unter http://localhost:3000.
 
 ## Ersten Admin-Account anlegen
 
-Der erste Account bekommt den Rang President (mit `--role it` den Rang IT) und kann danach alle weiteren Mitglieder in der App unter „Mitglieder → Mitglied aufnehmen“ anlegen. Ist die Datenbank noch leer, legt das Skript außerdem die Clubregeln, die Hierarchie und die Regeln für Hangarounds und Prospects mit euren Startinhalten an (Quelle: `src/features/rules/default-rules.ts`).
+Der erste Account bekommt Admin-Rechte und den Rang President (anderer Rang z. B. mit `--rank fullpatch`) und kann danach alle weiteren Mitglieder in der App unter „Mitglieder → Mitglied aufnehmen“ anlegen. Ist die Datenbank noch leer, legt das Skript außerdem die Clubregeln, die Hierarchie und die Regeln für Hangarounds und Prospects mit euren Startinhalten an (Quelle: `src/features/rules/default-rules.ts`).
 
 Interaktiv (fragt Benutzername, Name und Passwort ab):
 
@@ -98,7 +98,7 @@ Nach `npm run db:seed` gibt es diese Konten, alle mit dem Passwort `reaper123`:
 | bones | Sergeant at Arms |
 | ledger | Secretary / Treasurer |
 | wheels | Road Captain |
-| byte | IT |
+| byte | Fullpatch + Admin |
 | spoke, rust | Fullpatch |
 | smoke | Fullpatch (inaktiv, Login gesperrt) |
 | rookie | Prospect |
@@ -112,7 +112,7 @@ Für den echten Einsatz mit einer leeren Datenbank starten: Dev-Server stoppen, 
 
 Lesen dürfen alle ab Prospect. Hangarounds sind keine Mitglieder und sehen nur Dashboard, Schwarzes Brett (Aushänge „für alle“) und die Clubregeln.
 
-| Bereich | Hangaround | Prospect | Fullpatch | Road Captain | Secretary/Treasurer | Sergeant at Arms | Vice | President | IT |
+| Bereich | Hangaround | Prospect | Fullpatch | Road Captain | Secretary/Treasurer | Sergeant at Arms | Vice | President | Admin |
 |---|---|---|---|---|---|---|---|---|---|
 | Fahrzeuge anlegen, bearbeiten, ein-/auslagern | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Fahrzeuge löschen | – | – | – | ✓ | – | ✓ | ✓ | ✓ | ✓ |
@@ -129,7 +129,7 @@ Lesen dürfen alle ab Prospect. Hangarounds sind keine Mitglieder und sehen nur 
 | Clubregeln pflegen | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
 | Aktivitätslog einsehen | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
 
-IT ist der technische Superadmin und darf alles. ¹ Der Vice vergibt weder den Rang President noch IT und kann President- und IT-Konten nicht bearbeiten (auch kein Passwort-Reset). So kommt niemand über einen anderen Account an die Admin-Zugänge.
+**Admin (IT)** ist kein Rang, sondern ein Häkchen am Mitglied: Es gibt alle Rechte, unabhängig vom Club-Rang (z. B. „Fullpatch + Admin“). Admins dürfen auch ihren eigenen Rang ändern; das eigene Admin-Häkchen entziehen kann man sich nicht selbst. ¹ Der Vice vergibt weder den Rang President noch das Admin-Häkchen und kann President- und Admin-Konten nicht bearbeiten (auch kein Passwort-Reset).
 
 Zusätzliche Regeln bei Mitgliedern: Nur der President vergibt den Rang President und bearbeitet President-Konten. Niemand kann den eigenen Rang ändern oder sich selbst deaktivieren. Deaktivierte Mitglieder werden sofort abgemeldet.
 
@@ -191,7 +191,7 @@ Neon (über Vercel → Storage) funktioniert ebenso: Die Integration setzt `DATA
 
 Die Funktionen laufen in Dublin (`dub1` in `vercel.json`), nah an der Supabase-Datenbank in `eu-west-1`. Liegt die Datenbank woanders, die Region dort anpassen. Der Build-Befehl `npm run vercel-build` steht ebenfalls in `vercel.json` und wird beim Import automatisch übernommen. Er prüft zuerst, ob `DATABASE_URL`, `SECRET_KEY` und `SETUP_CODE` gesetzt sind, dann das Postgres-Schema, erzeugt den Client, wendet die Migrationen an und baut die App.
 
-Erster Login: Beim ersten Aufruf leitet die App auf `/setup` um. Dort mit dem `SETUP_CODE` den ersten Account anlegen (Rang IT oder President, beide mit allen Rechten); dabei werden auch die Clubregeln angelegt. Danach ist `/setup` gesperrt.
+Erster Login: Beim ersten Aufruf leitet die App auf `/setup` um. Dort mit dem `SETUP_CODE` den ersten Account anlegen (mit Admin-Rechten und frei wählbarem Club-Rang); dabei werden auch die Clubregeln angelegt. Danach ist `/setup` gesperrt.
 
 Bei einer Schemaänderung: `prisma/schema.prisma` anpassen, lokal `npm run db:migrate` (SQLite), dann `npm run db:pg-schema` und eine Postgres-Migration erzeugen, zum Beispiel gegen eine lokale Postgres-Instanz aus `npx prisma dev`:
 

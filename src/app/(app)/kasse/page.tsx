@@ -44,7 +44,7 @@ const person = { select: { id: true, name: true, roadName: true } } as const;
 
 export default async function TreasuryPage({ searchParams }: PageProps<"/kasse">) {
   const user = await requireUser();
-  if (!can(user.role, "club.view")) return <AccessDenied />;
+  if (!can(user, "club.view")) return <AccessDenied />;
 
   const params = await searchParams;
   const q = getParam(params, "q");
@@ -89,8 +89,8 @@ export default async function TreasuryPage({ searchParams }: PageProps<"/kasse">
   const income30 = series.reduce((sum, d) => sum + d.deposits, 0);
   const expenses30 = series.reduce((sum, d) => sum + d.withdrawals, 0);
   const pendingSum = pending.reduce((sum, t) => sum + t.amount, 0);
-  const canEdit = can(user.role, "treasury.edit");
-  const canApprove = can(user.role, "treasury.approve");
+  const canEdit = can(user, "treasury.edit");
+  const canApprove = can(user, "treasury.approve");
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
@@ -189,7 +189,7 @@ export default async function TreasuryPage({ searchParams }: PageProps<"/kasse">
             )}
           </Card>
 
-          {can(user.role, "treasury.settings") && (
+          {can(user, "treasury.settings") && (
             <Card>
               <CardHeader title="Freigabegrenze" description="Auszahlungen über diesem Betrag brauchen eine Freigabe." />
               <CardBody>

@@ -4,7 +4,6 @@ import type { ActionState } from "@/lib/action-state";
 import { toDateInputValue } from "@/lib/dates";
 import { ROLE_LABELS, ROLES } from "@/lib/labels";
 import { PASSWORD_MIN_LENGTH } from "@/features/auth/password";
-import { FULL_ADMIN_ROLES } from "@/features/auth/permissions";
 import type { MemberOption } from "../queries";
 
 type MemberDefaults = {
@@ -16,6 +15,7 @@ type MemberDefaults = {
   notes: string | null;
   sponsorId: string | null;
   active: boolean;
+  isAdmin: boolean;
 };
 
 export function MemberForm({
@@ -23,6 +23,8 @@ export function MemberForm({
   member,
   assignableRoles,
   rankLocked = false,
+  ownRankChangeable = false,
+  canGrantAdmin = false,
   sponsors,
   isSelf = false,
   submitLabel,
@@ -33,19 +35,18 @@ export function MemberForm({
   assignableRoles: Role[];
   /** Rang nur anzeigen, nicht ändern (eigenes Konto oder ohne Recht zur Rangvergabe) */
   rankLocked?: boolean;
+  /** Eigenes Konto: Admins dürfen ihren Rang selbst ändern */
+  ownRankChangeable?: boolean;
+  /** Admin-Häkchen anzeigen (nur für Admins und President) */
+  canGrantAdmin?: boolean;
   sponsors: MemberOption[];
   isSelf?: boolean;
   submitLabel: string;
 }) {
   const isNew = !member;
-  // Am eigenen Konto ist nur der Wechsel zwischen President und IT möglich (beide haben alle Rechte).
-  const selfAdminSwitch = isSelf && !!member && FULL_ADMIN_ROLES.includes(member.role);
-  const locked = selfAdminSwitch ? false : rankLocked || isSelf;
-  const roles = selfAdminSwitch
-    ? ROLES.filter((role) => FULL_ADMIN_ROLES.includes(role))
-    : locked && member
-      ? [member.role]
-      : ROLES.filter((role) => assignableRoles.includes(role));
+  const locked = rankLocked || (isSelf && !ownRankChangeable);
+  const roles = locked && member ? [member.role] : ROLES.filter((role) => assignableRoles.includes(role));
+  const selfAdmin = isSelf && Boolean(member?.isAdmin);
   const defaultRole = member?.role ?? (roles.includes("PROSPECT") ? "PROSPECT" : roles[0]);
 
   return (
@@ -64,8 +65,8 @@ export function MemberForm({
           name="role"
           label="Rang"
           hint={
-            selfAdminSwitch
-              ? "Du kannst zwischen President und IT wechseln, beide haben alle Rechte."
+            isSelf && ownRankChangeable
+              ? "Als Admin kannst du deinen Club-Rang selbst ändern, die Admin-Rechte bleiben."
               : isSelf
               ? "Deinen eigenen Rang kann nur jemand anderes ändern."
               : locked
@@ -114,6 +115,22 @@ export function MemberForm({
           disabled={isSelf}
         />
       </Field>
+      {canGrantAdmin && (
+        <Field name="isAdmin" label="Admin (IT)">
+          {selfAdmin && <input type="hidden" name="isAdmin" value="on" />}
+          <Checkbox
+            name={selfAdmin ? "isAdmin-display" : "isAdmin"}
+            label="Admin-Rechte"
+            description={
+              selfAdmin
+                ? "Deine eigenen Admin-Rechte kann dir nur ein anderer Admin oder der President entziehen."
+                : "Alle Rechte in der App, unabhängig vom Club-Rang. Für die technische Verwaltung (IT)."
+            }
+            defaultChecked={member?.isAdmin ?? false}
+            disabled={selfAdmin}
+          />
+        </Field>
+      )}
       <SubmitButton>{submitLabel}</SubmitButton>
     </ActionForm>
   );

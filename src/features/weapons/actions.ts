@@ -26,7 +26,7 @@ async function lockerName(lockerId: string | null) {
 
 /** Posten laden, aber nur, wenn der Rang ihn sehen darf. */
 async function loadWeapon(user: SessionUser, weaponId: string) {
-  return db.weapon.findFirst({ where: { AND: [{ id: weaponId }, weaponWhere(user.role)] } });
+  return db.weapon.findFirst({ where: { AND: [{ id: weaponId }, weaponWhere(user)] } });
 }
 
 /** Führt eine Lagerbewegung aus und übersetzt Bestandskonflikte in eine Fehlermeldung. */
@@ -81,12 +81,12 @@ async function recordMovement(
 
 export async function createWeaponAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user.role, "weapons.edit")) return noPermission();
+  if (!can(user, "weapons.edit")) return noPermission();
 
   const parsed = weaponCreateSchema.safeParse(formToObject(formData));
   if (!parsed.success) return validationError(parsed.error);
   const data = parsed.data;
-  if (data.lockerId && !(await canAccessLocker(user.role, data.lockerId))) {
+  if (data.lockerId && !(await canAccessLocker(user, data.lockerId))) {
     return actionError("Auf dieses Schließfach hast du keinen Zugriff.", { lockerId: ["Ungültig."] });
   }
   const targetLocker = await lockerName(data.lockerId);
@@ -134,7 +134,7 @@ export async function createWeaponAction(_prev: ActionState, formData: FormData)
 
 export async function updateWeaponAction(weaponId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user.role, "weapons.edit")) return noPermission();
+  if (!can(user, "weapons.edit")) return noPermission();
   const weapon = await loadWeapon(user, weaponId);
   if (!weapon) return actionError("Posten nicht gefunden.");
 
@@ -144,7 +144,7 @@ export async function updateWeaponAction(weaponId: string, _prev: ActionState, f
 
   // Nur Posten im Lager liegen in einem Fach.
   const lockerId = weapon.status === "IN_STOCK" ? data.lockerId : null;
-  if (lockerId && lockerId !== weapon.lockerId && !(await canAccessLocker(user.role, lockerId))) {
+  if (lockerId && lockerId !== weapon.lockerId && !(await canAccessLocker(user, lockerId))) {
     return actionError("Auf dieses Schließfach hast du keinen Zugriff.", { lockerId: ["Ungültig."] });
   }
 
@@ -186,7 +186,7 @@ export async function updateWeaponAction(weaponId: string, _prev: ActionState, f
 
 export async function issueWeaponAction(weaponId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user.role, "weapons.edit")) return noPermission();
+  if (!can(user, "weapons.edit")) return noPermission();
   const weapon = await loadWeapon(user, weaponId);
   if (!weapon) return actionError("Posten nicht gefunden.");
   if (weapon.status !== "IN_STOCK") return actionError("Nur Posten im Lager können ausgegeben werden.");
@@ -199,7 +199,7 @@ export async function issueWeaponAction(weaponId: string, _prev: ActionState, fo
   }
 
   const member = await db.user.findUnique({ where: { id: data.memberId } });
-  if (!member || !member.active || !can(member.role, "club.view")) {
+  if (!member || !member.active || !can(member, "club.view")) {
     return actionError("Ausgabe nur an aktive Mitglieder ab Prospect.", { memberId: ["Ungültig."] });
   }
   const fromLocker = await lockerName(weapon.lockerId);
@@ -253,7 +253,7 @@ export async function foundWeaponAction(weaponId: string, _prev: ActionState, fo
 
 async function returnOrFind(weaponId: string, formData: FormData, type: "RETURN" | "FOUND"): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user.role, "weapons.edit")) return noPermission();
+  if (!can(user, "weapons.edit")) return noPermission();
   const weapon = await loadWeapon(user, weaponId);
   if (!weapon) return actionError("Posten nicht gefunden.");
   if (type === "RETURN" && weapon.status !== "ISSUED") return actionError("Dieser Posten ist nicht ausgegeben.");
@@ -265,7 +265,7 @@ async function returnOrFind(weaponId: string, formData: FormData, type: "RETURN"
   if (data.quantity > weapon.quantity) {
     return actionError(`Es sind nur ${weapon.quantity} Stück.`, { quantity: [`Höchstens ${weapon.quantity}.`] });
   }
-  if (data.lockerId && !(await canAccessLocker(user.role, data.lockerId))) {
+  if (data.lockerId && !(await canAccessLocker(user, data.lockerId))) {
     return actionError("Auf dieses Schließfach hast du keinen Zugriff.", { lockerId: ["Ungültig."] });
   }
 
@@ -319,7 +319,7 @@ async function returnOrFind(weaponId: string, formData: FormData, type: "RETURN"
 
 export async function lostWeaponAction(weaponId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user.role, "weapons.edit")) return noPermission();
+  if (!can(user, "weapons.edit")) return noPermission();
   const weapon = await loadWeapon(user, weaponId);
   if (!weapon) return actionError("Posten nicht gefunden.");
   if (weapon.status === "LOST") return actionError("Dieser Posten ist bereits als verloren gemeldet.");
@@ -377,7 +377,7 @@ export async function lostWeaponAction(weaponId: string, _prev: ActionState, for
 
 export async function deleteWeaponAction(weaponId: string): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user.role, "weapons.delete")) return noPermission();
+  if (!can(user, "weapons.delete")) return noPermission();
   const weapon = await loadWeapon(user, weaponId);
   if (!weapon) return actionError("Posten nicht gefunden.");
 

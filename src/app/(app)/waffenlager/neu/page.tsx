@@ -12,8 +12,8 @@ export const metadata: Metadata = { title: "Einlagern" };
 
 export default async function NewWeaponPage() {
   const user = await requireUser();
-  if (!can(user.role, "weapons.edit")) return <AccessDenied message="Prospects können das Waffenlager nur ansehen." />;
-  const lockers = await getLockerOptions(user.role);
+  if (!can(user, "weapons.edit")) return <AccessDenied message="Prospects können das Waffenlager nur ansehen." />;
+  const lockers = await getLockerOptions(user);
 
   return (
     <>

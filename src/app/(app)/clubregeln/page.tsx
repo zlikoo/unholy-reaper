@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "Clubregeln" };
 export default async function RulesPage() {
   const user = await requireUser();
   const rules = await db.clubRule.findMany({ orderBy: [{ section: "asc" }, { sortOrder: "asc" }] });
-  const canManage = can(user.role, "rules.manage");
+  const canManage = can(user, "rules.manage");
 
   return (
     <>

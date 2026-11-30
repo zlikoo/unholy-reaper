@@ -17,6 +17,8 @@ export type SessionUser = {
   name: string;
   roadName: string | null;
   role: Role;
+  /** Admin (IT): alle Rechte */
+  isAdmin: boolean;
 };
 
 function hashToken(token: string) {
@@ -71,7 +73,7 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
     where: { id: hashToken(token) },
     include: {
       user: {
-        select: { id: true, username: true, name: true, roadName: true, role: true, active: true },
+        select: { id: true, username: true, name: true, roadName: true, role: true, active: true, isAdmin: true },
       },
     },
   });
@@ -82,8 +84,8 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
     return null;
   }
 
-  const { id, username, name, roadName, role } = session.user;
-  return { id, username, name, roadName, role };
+  const { id, username, name, roadName, role, isAdmin } = session.user;
+  return { id, username, name, roadName, role, isAdmin };
 });
 
 /** Wie getCurrentUser, leitet aber auf /login um, wenn niemand eingeloggt ist. */

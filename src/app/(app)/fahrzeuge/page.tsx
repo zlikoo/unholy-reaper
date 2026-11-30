@@ -43,13 +43,13 @@ function QuickStatus({ id, status }: { id: string; status: VehicleStatus }) {
 
 export default async function VehiclesPage({ searchParams }: PageProps<"/fahrzeuge">) {
   const user = await requireUser();
-  if (!can(user.role, "club.view")) return <AccessDenied />;
+  if (!can(user, "club.view")) return <AccessDenied />;
   const params = await searchParams;
   const q = getParam(params, "q");
   const type = pickEnum(getParam(params, "typ"), VEHICLE_TYPES);
   const status = pickEnum(getParam(params, "status"), VEHICLE_STATUSES);
   const view = getParam(params, "ansicht") === "tabelle" ? "tabelle" : "karten";
-  const canEdit = can(user.role, "vehicles.edit");
+  const canEdit = can(user, "vehicles.edit");
 
   const where: Prisma.VehicleWhereInput = {
     ...(type ? { type } : {}),

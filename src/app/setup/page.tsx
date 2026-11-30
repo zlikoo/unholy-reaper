@@ -7,6 +7,7 @@ import { ActionForm, Field, Input, Select, SubmitButton } from "@/components/ui/
 import { PASSWORD_MIN_LENGTH } from "@/features/auth/password";
 import { setupAction } from "@/features/setup/actions";
 import { setupAvailable, setupCodeRequired } from "@/features/setup/status";
+import { ROLE_LABELS, ROLES } from "@/lib/labels";
 
 export const metadata: Metadata = { title: "Ersteinrichtung" };
 
@@ -23,7 +24,7 @@ export default async function SetupPage() {
           <Logo className="mx-auto size-28" />
           <h1 className="mt-4 font-brand text-3xl tracking-wide text-bone">Ersteinrichtung</h1>
           <p className="mt-2 text-sm text-ash">
-            Lege den ersten Account an. Als IT oder President hat er alle Rechte und kann danach alle weiteren Mitglieder aufnehmen.
+            Lege den ersten Account an. Er bekommt Admin-Rechte (alle Rechte) und kann danach alle weiteren Mitglieder aufnehmen.
             Die Clubregeln werden mit den Startinhalten gefüllt.
           </p>
         </div>
@@ -38,10 +39,13 @@ export default async function SetupPage() {
               <Field name="name" label="Name (Charakter)">
                 <Input name="name" maxLength={80} required />
               </Field>
-              <Field name="role" label="Rang" hint="IT: technischer Admin mit allen Rechten. President: Clubchef mit allen Rechten.">
-                <Select name="role" defaultValue="IT">
-                  <option value="IT">IT</option>
-                  <option value="PRESIDENT">President</option>
+              <Field name="role" label="Dein Club-Rang" hint="Die Admin-Rechte gelten unabhängig vom Rang.">
+                <Select name="role" defaultValue="PRESIDENT">
+                  {ROLES.filter((r) => r !== "HANGAROUND").map((r) => (
+                    <option key={r} value={r}>
+                      {ROLE_LABELS[r]}
+                    </option>
+                  ))}
                 </Select>
               </Field>
               <Field name="username" label="Benutzername" hint="Kleinbuchstaben, Ziffern, . _ -">
