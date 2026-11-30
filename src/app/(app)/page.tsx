@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CalendarClock, Crosshair, Gavel, Motorbike, Users, Wallet } from "lucide-react";
+import { ArrowRight, CalendarClock, Church, Crosshair, Gavel, Motorbike, Users, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
@@ -66,10 +66,13 @@ export default async function DashboardPage() {
     ]);
 
   const owesDues = isDuesMember({ role: user.role, active: true });
-  const [myCoveredUntil, weeklyAmount, duesRows] = await Promise.all([
+  const [myCoveredUntil, weeklyAmount, duesRows, nextChurch] = await Promise.all([
     owesDues ? getCoveredUntil(user.id) : null,
     getDuesAmount(),
     can(user, "dues.manage") ? getDuesOverview(now) : Promise.resolve([]),
+    can(user, "church.view")
+      ? db.meeting.findFirst({ where: { date: { gte: now } }, orderBy: { date: "asc" }, select: { id: true, title: true, date: true, location: true } })
+      : null,
   ]);
   const duesBehind = duesRows.filter((r) => r.status.state === "overdue" || r.status.state === "never").length;
 
@@ -233,7 +236,21 @@ export default async function DashboardPage() {
           <Card>
             <CardHeader title="Nächste Termine" />
             <ul className="divide-y divide-line/60">
-              {events.length === 0 && <li className="px-5 py-3 text-sm text-ash">Keine Termine eingetragen.</li>}
+              {nextChurch && (
+                <li>
+                  <Link href={`/church/${nextChurch.id}`} className="flex items-start gap-3 px-5 py-3 hover:bg-panel-2/40">
+                    <Church className="mt-0.5 size-4 shrink-0 text-blood-bright" aria-hidden />
+                    <div className="min-w-0">
+                      <p className="text-sm text-bone">{nextChurch.title}</p>
+                      <p className="text-xs text-ash">
+                        {formatDateTime(nextChurch.date)}
+                        {nextChurch.location && ` · ${nextChurch.location}`}
+                      </p>
+                    </div>
+                  </Link>
+                </li>
+              )}
+              {events.length === 0 && !nextChurch && <li className="px-5 py-3 text-sm text-ash">Keine Termine eingetragen.</li>}
               {events.map((event) => (
                 <li key={event.id} className="flex items-start gap-3 px-5 py-3">
                   <CalendarClock className="mt-0.5 size-4 shrink-0 text-brass" aria-hidden />

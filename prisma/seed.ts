@@ -221,6 +221,77 @@ async function main() {
     }
   }
 
+  // ---------------------------------------------------------------- Church
+  type Att = "PRESENT" | "EXCUSED" | "ABSENT";
+  const churchData: Array<{
+    days: number;
+    location: string;
+    minutes: string;
+    attendance: Record<string, Att>;
+    resolutions: Array<{ title: string; description?: string; majority: "SIMPLE" | "TWO_THIRDS"; yes: number; no: number; abstain: number }>;
+  }> = [
+    {
+      days: 22,
+      location: "Clubhaus Sandy Shores",
+      minutes: "**Themen**\n- Aufnahme von Kid Morales als Prospect (Sponsor: Spoke)\n- Bericht Sergeant at Arms: Ärger mit den Lost Souls am Highway 68\n\n**Aufgaben**\n- Bones kümmert sich um neue Schutzwesten\n- Wheels plant die nächste Ausfahrt nach Paleto",
+      attendance: { grim: "PRESENT", hatchet: "PRESENT", bones: "PRESENT", ledger: "PRESENT", wheels: "PRESENT", byte: "PRESENT", spoke: "PRESENT", rust: "EXCUSED", smoke: "ABSENT" },
+      resolutions: [{ title: "Kid Morales „Rookie“ wird Prospect", description: "Sponsor: Spoke. Prospect-Zeit mindestens 8 Wochen.", majority: "TWO_THIRDS", yes: 7, no: 0, abstain: 0 }],
+    },
+    {
+      days: 15,
+      location: "Clubhaus Sandy Shores",
+      minutes: "**Kassenbericht** (Ledger): Kasse stabil, Ausgaben für Waffen über Plan.\n\n**Themen**\n1. Umstellung auf wöchentlichen Clubbeitrag\n2. Vorschlag zweites Clubhaus in Paleto Bay\n\nSmoke ist auf eigenen Wunsch ausgetreten.",
+      attendance: { grim: "PRESENT", hatchet: "PRESENT", bones: "PRESENT", ledger: "PRESENT", wheels: "EXCUSED", byte: "PRESENT", spoke: "PRESENT", rust: "ABSENT" },
+      resolutions: [
+        { title: "Clubbeitrag: 500 $ pro Woche", description: "Gilt ab sofort für alle Mitglieder ab Prospect. Zahlung beim Secretary/Treasurer.", majority: "SIMPLE", yes: 5, no: 1, abstain: 0 },
+        { title: "Zweites Clubhaus in Paleto Bay", majority: "TWO_THIRDS", yes: 3, no: 3, abstain: 0 },
+      ],
+    },
+    {
+      days: 8,
+      location: "Clubhaus Sandy Shores",
+      minutes: "**Themen**\n- Anschaffung eines neuen Club-Bikes\n- Dust möchte Hangaround werden (Sponsor: Rust)\n- Ausfahrt Paleto: Treffpunkt Clubhaus, 20 Uhr",
+      attendance: { grim: "PRESENT", hatchet: "PRESENT", bones: "PRESENT", ledger: "PRESENT", wheels: "PRESENT", byte: "PRESENT", spoke: "PRESENT", rust: "PRESENT" },
+      resolutions: [
+        { title: "Western Bagger als Club-Bike anschaffen (bis 30.000 $)", majority: "SIMPLE", yes: 6, no: 1, abstain: 1 },
+        { title: "Dust wird Hangaround", description: "Sponsor: Rust.", majority: "SIMPLE", yes: 8, no: 0, abstain: 0 },
+      ],
+    },
+  ];
+  for (const c of churchData) {
+    await db.meeting.create({
+      data: {
+        title: "Church",
+        date: daysAhead(-c.days, 20),
+        location: c.location,
+        minutes: c.minutes,
+        createdById: u("ledger"),
+        createdAt: daysAgo(c.days),
+        attendance: { create: Object.entries(c.attendance).map(([key, status]) => ({ memberId: u(key), status })) },
+        resolutions: {
+          create: c.resolutions.map((r, i) => ({
+            title: r.title,
+            description: r.description ?? null,
+            majority: r.majority,
+            votesYes: r.yes,
+            votesNo: r.no,
+            votesAbstain: r.abstain,
+            sortOrder: i,
+          })),
+        },
+      },
+    });
+  }
+  await db.meeting.create({
+    data: {
+      title: "Church",
+      date: daysAhead(5, 20),
+      location: "Clubhaus Sandy Shores",
+      minutes: "**Tagesordnung**\n1. Kassenbericht\n2. Rückblick Ausfahrt Paleto\n3. Verschiedenes",
+      createdById: u("ledger"),
+    },
+  });
+
   // ---------------------------------------------------------------- Schließfächer
   // Hangarounds bekommen nie Zugriff auf Schließfächer.
   const allRoles: Role[] = ["PRESIDENT", "VICE_PRESIDENT", "SERGEANT_AT_ARMS", "TREASURER", "ROAD_CAPTAIN", "MEMBER", "PROSPECT"];

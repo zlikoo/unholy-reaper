@@ -6,7 +6,9 @@ import { DetailItem } from "@/components/ui/misc";
 import { PageHeader } from "@/components/ui/page-header";
 import { changeOwnPasswordAction } from "@/features/auth/actions";
 import { PASSWORD_MIN_LENGTH } from "@/features/auth/password";
+import { can } from "@/features/auth/permissions";
 import { requireUser } from "@/features/auth/session";
+import { getAttendanceStats } from "@/features/church/queries";
 import { DuesBadge } from "@/features/dues/components/dues-badge";
 import { isDuesMember } from "@/features/dues/queries";
 import { getDuesAmount } from "@/features/dues/settings";
@@ -23,6 +25,8 @@ export default async function ProfilePage() {
   });
   const owesDues = isDuesMember(member);
   const weeklyAmount = owesDues ? await getDuesAmount() : 0;
+  const church = can(user, "church.view") ? await getAttendanceStats(10, user.id) : null;
+  const myChurch = church?.stats.get(user.id);
 
   return (
     <>
@@ -39,6 +43,21 @@ export default async function ProfilePage() {
                 <RankBadge role={member.role} isAdmin={member.isAdmin} />
               </DetailItem>
               <DetailItem label="Beigetreten">{formatDate(member.joinedAt)}</DetailItem>
+              {church && church.meetingCount > 0 && (
+                <DetailItem label={`Church (letzte ${church.meetingCount})`} className="col-span-2">
+                  {myChurch ? (
+                    <>
+                      <span className="text-emerald-300">{myChurch.PRESENT}× anwesend</span>
+                      {" · "}
+                      <span className="text-amber-200">{myChurch.EXCUSED}× entschuldigt</span>
+                      {" · "}
+                      <span className="text-red-300">{myChurch.ABSENT}× gefehlt</span>
+                    </>
+                  ) : (
+                    "Nicht erfasst"
+                  )}
+                </DetailItem>
+              )}
             </dl>
           </CardBody>
         </Card>

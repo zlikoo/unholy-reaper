@@ -11,6 +11,7 @@ Funktionen:
 - Fahrzeuge mit Suche, Filtern, Karten- und Tabellenansicht, Ein-/Auslagern mit einem Klick
 - Kasse mit Kontostand, 30-Tage-Diagramm, Verlauf und Freigabe großer Auszahlungen
 - Clubbeiträge (wöchentlich): wer bis wann bezahlt hat, Rückstände, Buchung direkt in die Kasse
+- Church-Protokoll: Anwesenheit, Protokolltext und Beschlüsse mit Abstimmungsergebnis
 - Waffenlager mit Aus- und Rückgabe (auch Teilmengen), „Wer hat was“ und Bestandsübersicht
 - Schließfächer mit Nummer und PIN (verschlüsselt), 14-Tage-Miete mit Fälligkeitsanzeige, sichtbar nur für freigegebene Ränge
 - Mitgliederverwaltung mit Rang, Sponsor, Beitrittsdatum, Notizen, Aktiv/Inaktiv
@@ -123,6 +124,8 @@ Lesen dürfen alle ab Prospect. Hangarounds sind keine Mitglieder und sehen nur 
 | Alle Schließfächer sehen (unabhängig von der Freigabe) | – | – | – | – | – | – | – | ✓ | ✓ |
 | Kasse buchen und Buchungen löschen | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
 | Große Auszahlungen freigeben, Freigabegrenze ändern | – | – | – | – | ✓ | – | – | ✓ | ✓ |
+| Church-Protokolle lesen | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Church anlegen, Anwesenheit und Beschlüsse eintragen | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
 | Beitragsliste sehen, Beiträge buchen, Wochenbeitrag ändern | – | – | – | – | ✓ | – | – | ✓ | ✓ |
 | Mitglieder aufnehmen, Ränge vergeben, Passwörter zurücksetzen | – | – | – | – | – | – | ✓¹ | ✓ | ✓ |
 | Aushänge veröffentlichen (eigene bearbeiten) | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -150,6 +153,13 @@ Der Clubbeitrag ist wöchentlich fällig (Standard 500 $, einstellbar unter „B
 - Eine Zahlung deckt zuerst offene Wochen ab und verlängert dann den Zeitraum. Mit „Offene Wochen erlassen“ beginnt der neue Zeitraum am Zahlungstag (z. B. nach einer Pause).
 - Jede Zahlung wird automatisch als Einzahlung (Kategorie „Mitgliedsbeitrag“) in der Kasse gebucht. Gelöscht wird sie unter „Beiträge“ (nur die letzte Zahlung eines Mitglieds), dabei verschwindet auch die Kassenbuchung.
 - Wer gezahlt hat, sehen nur President, Secretary/Treasurer und Admins. Alle anderen sehen in der Kasse nur Betrag und Beschreibung, im Log fehlen die Beitragseinträge. Jedes Mitglied sieht den eigenen Stand im Dashboard und im Profil.
+
+## Church-Protokoll
+
+Unter „Church“ (ab Fullpatch sichtbar) steht jede Clubversammlung mit Datum, Ort, Protokolltext, Anwesenheit und Beschlüssen. President, Vice President und Secretary/Treasurer legen Churches an und pflegen sie; geplante Churches erscheinen oben und auf dem Dashboard unter „Nächste Termine“.
+
+- **Anwesenheit**: je Mitglied ab Fullpatch „Anwesend“, „Entschuldigt“ oder „Gefehlt“. „Rest auf anwesend“ setzt alle noch offenen Mitglieder auf anwesend. Die Übersicht zeigt die Anwesenheitsquote der letzten 10 Churches, jedes Mitglied sieht die eigene im Profil.
+- **Beschlüsse** mit Ja, Nein und Enthaltung. Einfache Mehrheit: mehr Ja als Nein. Zweidrittelmehrheit: mindestens zwei Drittel der Ja- und Nein-Stimmen sind Ja. Enthaltungen zählen nicht mit. Die App zeigt „Angenommen“ oder „Abgelehnt“.
 
 ## Schließfächer und Waffenlager
 
@@ -258,6 +268,7 @@ src/
     auth/              Login, Sitzungen, Passwörter, Rechte
     activity/          Aktivitätslog
     board/             Schwarzes Brett
+    church/            Church-Protokoll, Anwesenheit, Beschlüsse
     dues/              Clubbeiträge (wöchentlich)
     lockers/           Schließfächer und Sichtbarkeitsregeln
     members/           Mitglieder
