@@ -1,6 +1,6 @@
 # Unholy Reaper MC · Verwaltungstool
 
-Internes Verwaltungstool für den Motorradclub „Unholy Reaper MC“ auf einem GTA-Roleplay-Server. Alle Daten (Mitglieder, Fahrzeuge, Geld, Waffen) sind fiktive In-Game-Daten.
+Internes Verwaltungstool für den Motorradclub „Unholy Reaper MC“ auf dem GTA-Roleplay-Server „Unity Life“. Alle Daten (Mitglieder, Fahrzeuge, Geld, Waffen) sind fiktive In-Game-Daten.
 
 Funktionen:
 

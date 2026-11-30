@@ -25,6 +25,7 @@ import {
 import { logoutAction } from "@/features/auth/actions";
 import { cn } from "@/lib/utils";
 import { Logo, Wordmark } from "./logo";
+import { SiteFooter } from "./site-footer";
 
 const ICONS = {
   dashboard: LayoutDashboard,
@@ -161,8 +162,9 @@ export function AppShell({ nav, user, children }: { nav: NavItem[]; user: ShellU
         </div>
       )}
 
-      <main className="lg:pl-64">
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</div>
+      <main className="flex min-h-screen flex-col lg:pl-64">
+        <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</div>
+        <SiteFooter />
       </main>
     </div>
   );
