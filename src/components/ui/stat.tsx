@@ -20,7 +20,7 @@ export function Stat({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-lg border border-line bg-panel/92 p-4",
+        "relative overflow-hidden rounded-lg border border-line bg-panel p-4",
         className,
       )}
     >
