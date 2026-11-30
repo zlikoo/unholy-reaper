@@ -12,6 +12,8 @@ import {
   TransactionType,
   VehicleStatus,
   VehicleType,
+  WarningStatus,
+  WarningType,
   WeaponMovementType,
   WeaponStatus,
 } from "@/generated/prisma/enums";
@@ -226,9 +228,26 @@ export const MAJORITY_LABELS: Record<MajorityType, string> = {
   TWO_THIRDS: "Zweidrittelmehrheit",
 };
 
-export const WARNING_TYPE_LABELS: Record<"WARNING" | "STRIKE", string> = {
+export const WARNING_TYPES: WarningType[] = [WarningType.WARNING, WarningType.STRIKE];
+
+export const WARNING_TYPE_LABELS: Record<WarningType, string> = {
   WARNING: "Verwarnung",
   STRIKE: "Strike",
+};
+
+export const WARNING_TYPE_TONES: Record<WarningType, BadgeTone> = {
+  WARNING: "amber",
+  STRIKE: "red",
+};
+
+export const WARNING_STATUS_LABELS: Record<WarningStatus, string> = {
+  OPEN: "Offen",
+  RESOLVED: "Erledigt",
+};
+
+export const WARNING_STATUS_TONES: Record<WarningStatus, BadgeTone> = {
+  OPEN: "bone",
+  RESOLVED: "zinc",
 };
 
 export const RSVP_LABELS: Record<RsvpStatus, string> = {

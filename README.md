@@ -12,6 +12,7 @@ Funktionen:
 - Kasse mit Kontostand, 30-Tage-Diagramm, Verlauf und Freigabe großer Auszahlungen
 - Clubbeiträge (wöchentlich): wer bis wann bezahlt hat, Rückstände, Buchung direkt in die Kasse
 - Church-Protokoll: Anwesenheit, Protokolltext und Beschlüsse mit Abstimmungsergebnis
+- Verwarnungen und Strikes mit Vorfall, Stellungnahme und Konsequenz
 - Waffenlager mit Aus- und Rückgabe (auch Teilmengen), „Wer hat was“ und Bestandsübersicht
 - Schließfächer mit Nummer und PIN (verschlüsselt), 14-Tage-Miete mit Fälligkeitsanzeige, sichtbar nur für freigegebene Ränge
 - Mitgliederverwaltung mit Rang, Sponsor, Beitrittsdatum, Notizen, Aktiv/Inaktiv
@@ -126,6 +127,8 @@ Lesen dürfen alle ab Prospect. Hangarounds sind keine Mitglieder und sehen nur 
 | Große Auszahlungen freigeben, Freigabegrenze ändern | – | – | – | – | ✓ | – | – | ✓ | ✓ |
 | Church-Protokolle lesen | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Church anlegen, Anwesenheit und Beschlüsse eintragen | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
+| Verwarnungen und Strikes aller Mitglieder sehen | – | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Verwarnungen und Strikes eintragen, bearbeiten, erledigen | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
 | Beitragsliste sehen, Beiträge buchen, Wochenbeitrag ändern | – | – | – | – | ✓ | – | – | ✓ | ✓ |
 | Mitglieder aufnehmen, Ränge vergeben, Passwörter zurücksetzen | – | – | – | – | – | – | ✓¹ | ✓ | ✓ |
 | Aushänge veröffentlichen (eigene bearbeiten) | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -160,6 +163,10 @@ Unter „Church“ (ab Fullpatch sichtbar) steht jede Clubversammlung mit Datum,
 
 - **Anwesenheit**: je Mitglied ab Fullpatch „Anwesend“, „Entschuldigt“ oder „Gefehlt“. „Rest auf anwesend“ setzt alle noch offenen Mitglieder auf anwesend. Die Übersicht zeigt die Anwesenheitsquote der letzten 10 Churches, jedes Mitglied sieht die eigene im Profil.
 - **Beschlüsse** mit Ja, Nein und Enthaltung. Einfache Mehrheit: mehr Ja als Nein. Zweidrittelmehrheit: mindestens zwei Drittel der Ja- und Nein-Stimmen sind Ja. Enthaltungen zählen nicht mit. Die App zeigt „Angenommen“ oder „Abgelehnt“.
+
+## Verwarnungen und Strikes
+
+Unter „Verwarnungen“ dokumentieren Sergeant at Arms, Vice President und President Regelverstöße: Mitglied, Art (Verwarnung oder Strike), Datum, verletzte Regel (Vorschläge aus den Clubregeln), Vorfall, Stellungnahme des Mitglieds und Konsequenz. Einträge sind „offen“, bis sie als „erledigt“ markiert werden. Officers sehen alle Einträge und auf der Mitgliedsseite die offenen; jedes Mitglied sieht nur die eigenen im Profil und bekommt bei offenen Einträgen einen Hinweis im Dashboard. Gegen sich selbst kann niemand etwas eintragen. Ein festes Strike-Limit gibt es nicht, die Konsequenz entscheidet der Club.
 
 ## Schließfächer und Waffenlager
 
@@ -269,6 +276,7 @@ src/
     activity/          Aktivitätslog
     board/             Schwarzes Brett
     church/            Church-Protokoll, Anwesenheit, Beschlüsse
+    warnings/          Verwarnungen und Strikes
     dues/              Clubbeiträge (wöchentlich)
     lockers/           Schließfächer und Sichtbarkeitsregeln
     members/           Mitglieder

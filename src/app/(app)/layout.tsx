@@ -21,6 +21,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       : []),
     ...(can(user, "church.view") ? ([{ href: "/church", label: "Church", icon: "church" }] satisfies NavItem[]) : []),
     ...(can(user, "dues.manage") ? ([{ href: "/beitraege", label: "Beiträge", icon: "dues" }] satisfies NavItem[]) : []),
+    ...(can(user, "warnings.view") ? ([{ href: "/verwarnungen", label: "Verwarnungen", icon: "warnings" }] satisfies NavItem[]) : []),
     { href: "/clubregeln", label: "Clubregeln", icon: "rules" },
   ];
   if (can(user, "log.view")) nav.push({ href: "/log", label: "Log", icon: "log" });

@@ -66,13 +66,14 @@ export default async function DashboardPage() {
     ]);
 
   const owesDues = isDuesMember({ role: user.role, active: true });
-  const [myCoveredUntil, weeklyAmount, duesRows, nextChurch] = await Promise.all([
+  const [myCoveredUntil, weeklyAmount, duesRows, nextChurch, myOpenWarnings] = await Promise.all([
     owesDues ? getCoveredUntil(user.id) : null,
     getDuesAmount(),
     can(user, "dues.manage") ? getDuesOverview(now) : Promise.resolve([]),
     can(user, "church.view")
       ? db.meeting.findFirst({ where: { date: { gte: now } }, orderBy: { date: "asc" }, select: { id: true, title: true, date: true, location: true } })
       : null,
+    db.warning.count({ where: { memberId: user.id, status: "OPEN" } }),
   ]);
   const duesBehind = duesRows.filter((r) => r.status.state === "overdue" || r.status.state === "never").length;
 
@@ -96,6 +97,17 @@ export default async function DashboardPage() {
             {pendingCount === 1 ? "Eine Auszahlung wartet" : `${pendingCount} Auszahlungen warten`} auf Freigabe.{" "}
             <Link href="/kasse" className="font-semibold underline underline-offset-4">
               Zur Kasse
+            </Link>
+          </Alert>
+        </div>
+      )}
+
+      {myOpenWarnings > 0 && (
+        <div className="mb-5">
+          <Alert tone="error">
+            Du hast {myOpenWarnings === 1 ? "eine offene Verwarnung" : `${myOpenWarnings} offene Verwarnungen`}.{" "}
+            <Link href="/profil" className="font-semibold underline underline-offset-4">
+              Details im Profil
             </Link>
           </Alert>
         </div>

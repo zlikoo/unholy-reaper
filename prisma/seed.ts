@@ -292,6 +292,48 @@ async function main() {
     },
   });
 
+  // ---------------------------------------------------------------- Verwarnungen
+  await db.warning.createMany({
+    data: [
+      {
+        memberId: u("rust"),
+        type: "STRIKE",
+        status: "OPEN",
+        date: daysAgo(15, 12),
+        rule: "Church Is Sacred",
+        incident: "Unentschuldigt bei der Church gefehlt, obwohl die Teilnahme zugesagt war. Zweites Mal in Folge ohne Abmeldung.",
+        statement: "War kurzfristig in Los Santos festgehalten, hat aber nicht Bescheid gegeben.",
+        sanction: "500 $ in die Clubkasse, nächste Church Pflicht.",
+        createdById: u("bones"),
+        createdAt: daysAgo(14),
+      },
+      {
+        memberId: u("rookie"),
+        type: "WARNING",
+        status: "OPEN",
+        date: daysAgo(4, 12),
+        rule: "Pflichten eines Prospects",
+        incident: "Club-Bike UR 001 ohne Absprache genutzt und mit leerem Tank zurückgebracht.",
+        statement: "Dachte, das Bike sei für Prospects freigegeben.",
+        sanction: "Eine Woche Garagendienst.",
+        createdById: u("bones"),
+        createdAt: daysAgo(3),
+      },
+      {
+        memberId: u("spoke"),
+        type: "WARNING",
+        status: "RESOLVED",
+        date: daysAgo(19, 12),
+        rule: "Respect The Chain Of Command",
+        incident: "Bei einer Verkehrskontrolle gegen die Absprache Widerstand geleistet; der Gargoyle wurde beschlagnahmt und die Kasse musste die Auslöse zahlen.",
+        sanction: "Auslöse von 2.500 $ an die Kasse zurückgezahlt.",
+        createdById: u("hatchet"),
+        resolvedAt: daysAgo(11),
+        createdAt: daysAgo(18),
+      },
+    ],
+  });
+
   // ---------------------------------------------------------------- Schließfächer
   // Hangarounds bekommen nie Zugriff auf Schließfächer.
   const allRoles: Role[] = ["PRESIDENT", "VICE_PRESIDENT", "SERGEANT_AT_ARMS", "TREASURER", "ROAD_CAPTAIN", "MEMBER", "PROSPECT"];

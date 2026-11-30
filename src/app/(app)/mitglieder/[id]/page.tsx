@@ -25,6 +25,8 @@ import { getMemberOptions } from "@/features/members/queries";
 import { DuesBadge } from "@/features/dues/components/dues-badge";
 import { getCoveredUntil, isDuesMember } from "@/features/dues/queries";
 import { getDuesAmount } from "@/features/dues/settings";
+import { openCountText } from "@/features/warnings/components/warning-badges";
+import { getOpenCounts } from "@/features/warnings/queries";
 import { db } from "@/lib/db";
 import { formatDate, formatMoney } from "@/lib/format";
 import {
@@ -67,6 +69,8 @@ export default async function MemberPage({ params }: PageProps<"/mitglieder/[id]
   const issuedWeapons = member.weaponsHeld.filter((w) => w.status === "ISSUED");
   const showDues = seesDues && isDuesMember(member);
   const [coveredUntil, weeklyAmount] = showDues ? await Promise.all([getCoveredUntil(member.id), getDuesAmount()]) : [null, 0];
+  const seesWarnings = can(user, "warnings.view");
+  const openWarnings = seesWarnings ? (await getOpenCounts(member.id)).get(member.id) : undefined;
 
   return (
     <>
@@ -119,6 +123,21 @@ export default async function MemberPage({ params }: PageProps<"/mitglieder/[id]
                     <Link href={`/beitraege/${member.id}`} className="inline-flex">
                       <DuesBadge coversUntil={coveredUntil} weeklyAmount={weeklyAmount} />
                     </Link>
+                  </DetailItem>
+                )}
+                {seesWarnings && (
+                  <DetailItem label="Verwarnungen" className="col-span-2">
+                    <Link
+                      href={`/verwarnungen?mitglied=${member.id}`}
+                      className={openWarnings?.STRIKE ? "text-red-300 hover:text-red-200" : openWarnings ? "text-amber-200 hover:text-amber-100" : "hover:text-red-300"}
+                    >
+                      {openWarnings ? openCountText(openWarnings) : "Nichts offen"}
+                    </Link>
+                    {can(user, "warnings.manage") && member.id !== user.id && (
+                      <Link href={`/verwarnungen/neu?mitglied=${member.id}`} className="ml-3 text-xs text-ash hover:text-bone">
+                        + Eintragen
+                      </Link>
+                    )}
                   </DetailItem>
                 )}
                 <DetailItem label="Notizen" className="col-span-2">
