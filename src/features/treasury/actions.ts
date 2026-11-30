@@ -11,7 +11,8 @@ import { logActivity } from "@/features/activity/log";
 import { can } from "@/features/auth/permissions";
 import { requireUser } from "@/features/auth/session";
 import { getBalance } from "./queries";
-import { thresholdSchema, transactionSchema } from "./schemas";
+import { parseImport } from "./import";
+import { importSchema, thresholdSchema, transactionSchema } from "./schemas";
 import { APPROVAL_THRESHOLD_KEY, getApprovalThreshold } from "./settings";
 
 function revalidateTreasury() {
@@ -185,4 +186,56 @@ export async function updateThresholdAction(_prev: ActionState, formData: FormDa
 
   revalidateTreasury();
   return actionSuccess(`Freigabegrenze auf ${formatMoney(threshold)} gesetzt.`);
+}
+
+/** Übernimmt mehrere Buchungen auf einmal (z. B. aus der alten Excel-Kasse). Gelten sofort als gebucht. */
+export async function importTransactionsAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const user = await requireUser();
+  if (!can(user, "treasury.edit")) return noPermission();
+
+  const parsed = importSchema.safeParse(formToObject(formData));
+  if (!parsed.success) return validationError(parsed.error);
+  const { text, date, category, autoCategory } = parsed.data;
+
+  const { rows, errors } = parseImport(text, category, autoCategory);
+  if (errors.length > 0) return actionError(errors.slice(0, 5).join(" "), { text: errors.slice(0, 5) });
+  if (rows.length === 0) return actionError("Keine Buchungen gefunden.", { text: ["Keine Zeile mit Betrag gefunden."] });
+
+  const income = rows.filter((r) => r.type === "DEPOSIT").reduce((sum, r) => sum + r.amount, 0);
+  const expenses = rows.filter((r) => r.type === "WITHDRAWAL").reduce((sum, r) => sum + r.amount, 0);
+
+  const result = await db.$transaction(async (tx) => {
+    const balance = await getBalance(tx);
+    if (balance + income - expenses < 0) {
+      return { error: `Nach der Übernahme stünde die Kasse bei ${formatMoney(balance + income - expenses)}. Bitte Beträge prüfen.` };
+    }
+    const base = Date.now();
+    await tx.transaction.createMany({
+      data: rows.map((r, i) => ({
+        type: r.type,
+        amount: r.amount,
+        category: r.category,
+        description: r.description,
+        date,
+        status: "APPROVED" as const,
+        createdById: user.id,
+        // Reihenfolge der Tabelle beibehalten (neueste Zeile zuletzt)
+        createdAt: new Date(base + i),
+      })),
+    });
+    await logActivity(
+      {
+        userId: user.id,
+        action: "transaction.import",
+        entityType: "TRANSACTION",
+        summary: `${rows.length} Buchungen übernommen: Einnahmen ${formatMoney(income)}, Ausgaben ${formatMoney(expenses)}`,
+      },
+      tx,
+    );
+    return { ok: true };
+  });
+  if ("error" in result) return actionError(result.error ?? "Fehler");
+
+  revalidateTreasury();
+  redirect("/kasse?hinweis=import");
 }

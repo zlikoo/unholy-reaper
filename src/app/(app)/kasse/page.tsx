@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowDownRight, ArrowUpRight, Check, Hourglass, Plus, Trash2, Wallet, X } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Check, FileSpreadsheet, Hourglass, Plus, Trash2, Wallet, X } from "lucide-react";
 import type { Prisma } from "@/generated/prisma/client";
 import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
@@ -108,12 +108,23 @@ export default async function TreasuryPage({ searchParams }: PageProps<"/kasse">
         description="Clubkasse mit allen Ein- und Auszahlungen."
         actions={
           canEdit && (
-            <LinkButton href="/kasse/neu">
-              <Plus className="size-4" /> Neue Buchung
-            </LinkButton>
+            <div className="flex flex-wrap gap-2">
+              <LinkButton href="/kasse/import" variant="secondary">
+                <FileSpreadsheet className="size-4" /> Übernehmen
+              </LinkButton>
+              <LinkButton href="/kasse/neu">
+                <Plus className="size-4" /> Neue Buchung
+              </LinkButton>
+            </div>
           )
         }
       />
+
+      {getParam(params, "hinweis") === "import" && (
+        <div className="mb-4">
+          <Alert tone="success">Buchungen übernommen. Die Übernahme steht im Log.</Alert>
+        </div>
+      )}
 
       {getParam(params, "hinweis") === "freigabe" && (
         <div className="mb-4">

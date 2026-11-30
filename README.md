@@ -153,6 +153,10 @@ Der Kontostand ergibt sich aus allen gebuchten Ein- und Auszahlungen. Auszahlung
 
 Jeder Aushang mit Termin bekommt Knöpfe für „Bin dabei“, „Vielleicht“ und „Kann nicht“. Antworten kann jeder, der den Aushang sieht (auch Hangarounds bei Aushängen „für alle“). Ein zweiter Klick auf die eigene Antwort zieht sie zurück. Unter dem Aushang stehen Zähler und Namen; auf dem Dashboard zeigen die „Nächsten Termine“ die Zähler und Schnellknöpfe. Nach Beginn des Termins sind keine Antworten mehr möglich. Zusagen landen bewusst nicht im Aktivitätslog.
 
+## Buchungen übernehmen (alte Excel-Kasse)
+
+Unter Kasse → „Übernehmen“ trägt das Kassen-Team viele Buchungen auf einmal ein: In Excel die Spalten Verwendung, Einnahmen und Ausgaben markieren, kopieren und einfügen (oder je Zeile `Verwendung;Einnahme;Ausgabe`). Die Vorschau zeigt jede Buchung, die erkannte Kategorie und den Kontostand danach. Kopfzeilen und Zeilen ohne Betrag werden übersprungen. Alle Buchungen bekommen das gewählte Datum, gelten sofort als gebucht und stehen als ein Eintrag im Log.
+
 ## Clubbeiträge
 
 Der Clubbeitrag ist wöchentlich fällig (Standard 500 $, einstellbar unter „Beiträge“). Beitragspflichtig sind alle aktiven Mitglieder ab Prospect, Hangarounds nicht.

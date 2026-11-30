@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { TRANSACTION_CATEGORIES } from "@/lib/labels";
-import { dateTimeField, enumField, optionalId, positiveInt, requiredText } from "@/lib/validation";
+import { checkbox, dateField, dateTimeField, enumField, optionalId, positiveInt, requiredText } from "@/lib/validation";
 
 /** Clubbeiträge werden unter "Beiträge" erfasst, damit der bezahlte Zeitraum stimmt. */
 export const MANUAL_TRANSACTION_CATEGORIES = TRANSACTION_CATEGORIES.filter((c) => c !== "DUES");
@@ -33,4 +33,11 @@ export const thresholdSchema = z.object({
       .min(0, "Der Betrag darf nicht negativ sein.")
       .max(100_000_000, "Der Betrag ist zu groß."),
   ),
+});
+
+export const importSchema = z.object({
+  text: requiredText("Tabelle", 100_000),
+  date: dateField("Datum"),
+  category: enumField(categories, "eine Kategorie"),
+  autoCategory: checkbox,
 });
