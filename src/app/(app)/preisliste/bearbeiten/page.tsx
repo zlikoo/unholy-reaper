@@ -23,7 +23,7 @@ export const metadata: Metadata = { title: "Preisliste bearbeiten" };
 export default async function EditPriceListPage() {
   const user = await requireUser();
   if (!can(user, "prices.manage")) {
-    return <AccessDenied message="Die Preisliste pflegen President, Vice President, Sergeant at Arms und Secretary/Treasurer." />;
+    return <AccessDenied message="Die Preisliste pflegt der Vorstand: President, Vice President, Sergeant at Arms und Secretary/Treasurer." />;
   }
   const categories = await getPriceList();
   const options = categories.map((c) => ({ id: c.id, name: c.name }));

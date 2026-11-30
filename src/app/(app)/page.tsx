@@ -331,7 +331,7 @@ async function HangaroundDashboard({ user, greeting }: { user: SessionUser; gree
       <PageHeader title="Dashboard" description={greeting} />
       <div className="mb-6">
         <Alert tone="info">
-          Als Hangaround siehst du das Schwarze Brett und die Clubregeln. Club-Interna sind für Mitglieder ab Prospect.
+          Als Hangaround siehst du das Schwarze Brett, die Preisliste und die Clubregeln. Club-Interna sind für Mitglieder ab Prospect.
         </Alert>
       </div>
       <div className="grid gap-6 xl:grid-cols-3">

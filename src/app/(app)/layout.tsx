@@ -15,7 +15,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           { href: "/fahrzeuge", label: "Fahrzeuge", icon: "vehicles" },
           { href: "/kasse", label: "Kasse", icon: "treasury" },
           { href: "/waffenlager", label: "Waffenlager", icon: "weapons" },
-          { href: "/preisliste", label: "Preisliste", icon: "prices" },
           { href: "/schliessfaecher", label: "Schließfächer", icon: "lockers" },
           { href: "/mitglieder", label: "Mitglieder", icon: "members" },
         ] satisfies NavItem[])
@@ -23,6 +22,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     ...(can(user, "church.view") ? ([{ href: "/church", label: "Church", icon: "church" }] satisfies NavItem[]) : []),
     ...(can(user, "dues.view") ? ([{ href: "/beitraege", label: "Beiträge", icon: "dues" }] satisfies NavItem[]) : []),
     ...(can(user, "warnings.view") ? ([{ href: "/verwarnungen", label: "Verwarnungen", icon: "warnings" }] satisfies NavItem[]) : []),
+    // Die Preisliste sehen alle, auch Hangarounds; bearbeiten nur der Vorstand.
+    { href: "/preisliste", label: "Preisliste", icon: "prices" },
     { href: "/clubregeln", label: "Clubregeln", icon: "rules" },
   ];
   if (can(user, "log.view")) nav.push({ href: "/log", label: "Log", icon: "log" });

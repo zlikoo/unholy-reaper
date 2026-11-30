@@ -3,7 +3,7 @@
 //
 // Lesen: Alle ab Prospect sehen Fahrzeuge, Kasse, Waffenlager, Mitglieder und die
 // Schließfächer, für die ihr Rang freigeschaltet ist. Hangarounds sind keine Mitglieder
-// und sehen nur Dashboard, Schwarzes Brett (Aushänge "für alle") und die Clubregeln.
+// und sehen nur Dashboard, Schwarzes Brett (Aushänge "für alle"), Preisliste und Clubregeln.
 //
 // Road Captain: Officer für Ausfahrten und Fahrzeuge.
 // Enforcer: kein Vorstand. Fullpatch-Rechte plus Verwarnungen (Sicherheit, Disziplin,
@@ -33,7 +33,7 @@ export const PERMISSIONS = {
   "weapons.edit": FULL_MEMBERS,
   /** Lagerposten löschen */
   "weapons.delete": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS],
-  /** Preisliste pflegen: Preise, Waffen-Details, Einträge und Kategorien */
+  /** Preisliste pflegen: Preise, Waffen-Details, Einträge und Kategorien (nur Vorstand; sehen dürfen alle) */
   "prices.manage": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER],
   /** Miete eines sichtbaren Schließfachs als bezahlt eintragen */
   "lockers.pay": FULL_MEMBERS,

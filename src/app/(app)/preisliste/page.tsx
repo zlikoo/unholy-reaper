@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Pencil, Tags } from "lucide-react";
 import { LinkButton } from "@/components/ui/button";
-import { AccessDenied, EmptyState } from "@/components/ui/misc";
+import { EmptyState } from "@/components/ui/misc";
 import { PageHeader } from "@/components/ui/page-header";
 import { can } from "@/features/auth/permissions";
 import { requireUser } from "@/features/auth/session";
@@ -12,8 +12,8 @@ import { formatDateTime } from "@/lib/format";
 export const metadata: Metadata = { title: "Preisliste" };
 
 export default async function PriceListPage() {
+  // Für alle angemeldeten Mitglieder sichtbar, auch für Hangarounds.
   const user = await requireUser();
-  if (!can(user, "club.view")) return <AccessDenied />;
 
   const categories = await getPriceList();
   const updated = categories.flatMap((c) => c.items).reduce<Date | null>((latest, i) => (!latest || i.updatedAt > latest ? i.updatedAt : latest), null);

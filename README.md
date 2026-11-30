@@ -125,6 +125,7 @@ Lesen dürfen alle ab Prospect. Hangarounds sind keine Mitglieder und sehen nur 
 | Waffen-Posten löschen | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
 | Schließfächer anlegen und Zugriff festlegen | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
 | Alle Schließfächer sehen (unabhängig von der Freigabe) | – | – | – | – | – | – | – | ✓ | ✓ | ✓ |
+| Preisliste sehen und Bestellung ausrechnen | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Preisliste pflegen (Preise, Einträge, Kategorien) | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Kasse buchen und Buchungen löschen | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
 | Große Auszahlungen freigeben, Freigabegrenze ändern | – | – | – | – | – | ✓ | – | – | ✓ | ✓ |
@@ -157,9 +158,9 @@ Jeder Aushang mit Termin bekommt Knöpfe für „Bin dabei“, „Vielleicht“ 
 
 ## Preisliste und Bestellrechner
 
-Unter „Preisliste“ (ab Prospect) stehen alle Waffen und die Munition nach Kategorien (Pistolen, Auto Waffen, Schrot, SMG groß, Sniper, Ammo), jeweils mit Preis und optional Munition, Schuss, Joule und Reichweite. Mengen eintragen rechnet die Bestellung je Kategorie und gesamt aus; „Bestellung kopieren“ legt eine fertige Textliste in die Zwischenablage (z. B. für Discord). Posten ohne Preis werden markiert und nicht mitgerechnet.
+Unter „Preisliste“ (für alle sichtbar, auch für Hangarounds) stehen alle Waffen und die Munition nach Kategorien (Pistolen, Auto Waffen, Schrot, SMG groß, Sniper, Ammo), jeweils mit Preis und optional Munition, Schuss, Joule und Reichweite. Mengen eintragen rechnet die Bestellung je Kategorie und gesamt aus; „Bestellung kopieren“ legt eine fertige Textliste in die Zwischenablage (z. B. für Discord). Posten ohne Preis werden markiert und nicht mitgerechnet.
 
-President, Vice, Sergeant at Arms und Secretary/Treasurer pflegen die Liste unter „Preise bearbeiten“: Preise und Details je Zeile ändern, Einträge hinzufügen, löschen, sortieren oder in eine andere Kategorie schieben, Kategorien anlegen, umbenennen und sortieren. Jede Änderung steht im Log (z. B. „Preis von „Bretta“ geändert: 4.500 $ → 5.000 $“). Die Startliste mit den Namen aus der Excel-Tabelle legt die Datenbank-Migration an, Preise sind anfangs leer.
+Nur der Vorstand (President, Vice, Sergeant at Arms, Secretary/Treasurer) und Admins pflegen die Liste unter „Preise bearbeiten“: Preise und Details je Zeile ändern, Einträge hinzufügen, löschen, sortieren oder in eine andere Kategorie schieben, Kategorien anlegen, umbenennen und sortieren. Jede Änderung steht im Log (z. B. „Preis von „Bretta“ geändert: 4.500 $ → 5.000 $“). Die Startliste mit den Namen aus der Excel-Tabelle legt die Datenbank-Migration an, Preise sind anfangs leer.
 
 ## Buchungen übernehmen (alte Excel-Kasse)
 
