@@ -30,3 +30,11 @@ export function compareRent(a: Date | null, b: Date | null) {
   if (!b) return -1;
   return a.getTime() - b.getTime();
 }
+
+/** Filter in der Übersicht (URL-Wert → Zustand) mit Bezeichnung. */
+export const RENT_FILTERS = [
+  { key: "bezahlt", state: "ok", label: "Bezahlt" },
+  { key: "bald", state: "soon", label: "Läuft bald ab" },
+  { key: "erneuern", state: "overdue", label: "Muss erneuert werden" },
+  { key: "unbekannt", state: "unknown", label: "Zahlung unbekannt" },
+] as const satisfies ReadonlyArray<{ key: string; state: RentState; label: string }>;

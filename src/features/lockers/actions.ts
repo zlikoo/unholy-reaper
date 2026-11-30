@@ -28,7 +28,7 @@ function revalidateLockers(id?: string) {
 
 export async function createLockerAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user, "lockers.manage")) return noPermission();
+  if (!can(user, "lockers.create")) return noPermission();
 
   const parsed = lockerSchema.safeParse(lockerFormInput(formData));
   if (!parsed.success) return validationError(parsed.error);

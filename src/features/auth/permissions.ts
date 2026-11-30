@@ -41,7 +41,9 @@ export const PERMISSIONS = {
   "radio.manage": [...FULL_MEMBERS, PROSPECT],
   /** Miete eines sichtbaren Schließfachs als bezahlt eintragen */
   "lockers.pay": FULL_MEMBERS,
-  /** Schließfächer anlegen, bearbeiten, Zugriff festlegen (nur für Fächer, die man selbst sehen darf) */
+  /** Neue Schließfächer anlegen (eigener Rang muss Zugriff behalten): alle außer Hangarounds */
+  "lockers.create": [...FULL_MEMBERS, PROSPECT],
+  /** Schließfächer bearbeiten, löschen, Zugriff ändern (nur für Fächer, die man selbst sehen darf) */
   "lockers.manage": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS],
   /** Aushänge am Schwarzen Brett veröffentlichen und eigene bearbeiten */
   "board.post": FULL_MEMBERS,
