@@ -9,7 +9,7 @@ export const lockerSchema = z.object({
   name: requiredText("Name", 60),
   number: requiredText("Schließfachnummer", 20),
   location: optionalText("Standort", 120),
-  purpose: optionalText("Verwendung", 120),
+  owner: optionalText("Besitzer", 120),
   /** Leer = nicht bezahlt / unbekannt */
   paidAt: z.preprocess(asString, z.string()).transform((value, ctx) => {
     if (value === "") return null;

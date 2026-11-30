@@ -8,7 +8,7 @@ type LockerDefaults = {
   name: string;
   number: string | null;
   location: string | null;
-  purpose: string | null;
+  owner: string | null;
   paidAt: Date | null;
   notes: string | null;
   hasCode: boolean;
@@ -32,14 +32,14 @@ export function LockerForm({
   return (
     <ActionForm action={action} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field name="name" label="Name" hint="Z. B. auf wen das Fach läuft.">
-          <Input name="name" defaultValue={locker?.name} placeholder="z. B. Ezekiel" maxLength={60} required />
+        <Field name="name" label="Name" hint="Z. B. was drin ist oder wofür es da ist.">
+          <Input name="name" defaultValue={locker?.name} placeholder="z. B. Moonshine / Maische" maxLength={60} required />
         </Field>
         <Field name="number" label="Schließfachnummer">
           <Input name="number" defaultValue={locker?.number ?? ""} placeholder="z. B. 84043155" maxLength={20} required />
         </Field>
-        <Field name="purpose" label="Verwendung">
-          <Input name="purpose" defaultValue={locker?.purpose ?? ""} placeholder="z. B. Moonshine / Muffins" maxLength={120} />
+        <Field name="owner" label="Besitzer" hint="Auf wen das Fach läuft.">
+          <Input name="owner" defaultValue={locker?.owner ?? ""} placeholder="z. B. Adjovi" maxLength={120} />
         </Field>
         <Field name="paidAt" label="Bezahlt am" hint="Die Miete gilt 14 Tage. Leer lassen, wenn unbekannt.">
           <Input name="paidAt" type="date" defaultValue={locker?.paidAt ? toDateInputValue(locker.paidAt) : ""} />

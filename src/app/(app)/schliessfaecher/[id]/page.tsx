@@ -82,7 +82,7 @@ export default async function LockerPage({ params }: PageProps<"/schliessfaecher
                     "–"
                   )}
                 </DetailItem>
-                <DetailItem label="Verwendung">{locker.purpose ?? "–"}</DetailItem>
+                <DetailItem label="Besitzer">{locker.owner ?? "–"}</DetailItem>
                 <DetailItem label="Bezahlt am">
                   {locker.paidAt ? (
                     <>
@@ -168,7 +168,7 @@ export default async function LockerPage({ params }: PageProps<"/schliessfaecher
                   name: locker.name,
                   number: locker.number,
                   location: locker.location,
-                  purpose: locker.purpose,
+                  owner: locker.owner,
                   paidAt: locker.paidAt,
                   notes: locker.notes,
                   hasCode: Boolean(locker.codeEncrypted),

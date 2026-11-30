@@ -279,7 +279,8 @@ model Locker {
   number            String?
   location          String?
   /// Wofür das Fach genutzt wird, z. B. "Moonshine / Muffins"
-  purpose           String?
+  /// Besitzer: auf wen das Fach läuft (Spalte heißt aus historischen Gründen "purpose")
+  owner             String?  @map("purpose")
   /// Wann die Miete zuletzt bezahlt wurde
   paidAt            DateTime?
   /// Zahlenschloss-Code, AES-256-GCM verschlüsselt

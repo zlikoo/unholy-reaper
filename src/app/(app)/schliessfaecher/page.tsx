@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarCheck, KeyRound, MapPin, Plus, Tag } from "lucide-react";
+import { CalendarCheck, KeyRound, MapPin, Plus, UserRound } from "lucide-react";
 import type { Prisma } from "@/generated/prisma/client";
 import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
@@ -37,7 +37,7 @@ export default async function LockersPage({ searchParams }: PageProps<"/schliess
   const rentKey = pickEnum(getParam(params, "miete"), RENT_FILTERS.map((f) => f.key));
   const contentKey = pickEnum(getParam(params, "inhalt"), ["belegt", "leer"] as const);
 
-  // Alle sichtbaren Fächer (für Zähler, Hinweise und die Verwendungs-Auswahl) …
+  // Alle sichtbaren Fächer (für Zähler, Hinweise und die Besitzer-Auswahl) …
   const visible = (
     await db.locker.findMany({
       where: lockerWhere(user),
@@ -48,8 +48,8 @@ export default async function LockersPage({ searchParams }: PageProps<"/schliess
     })
   ).sort((a, b) => compareRent(a.paidAt, b.paidAt) || (a.number ?? "").localeCompare(b.number ?? "", "de", { numeric: true }));
 
-  const purposes = [...new Set(visible.map((l) => l.purpose).filter((p): p is string => Boolean(p)))].sort((a, b) => a.localeCompare(b, "de"));
-  const purpose = pickEnum(getParam(params, "verwendung"), purposes);
+  const owners = [...new Set(visible.map((l) => l.owner).filter((o): o is string => Boolean(o)))].sort((a, b) => a.localeCompare(b, "de"));
+  const owner = pickEnum(getParam(params, "besitzer"), owners);
 
   // … und davon die Treffer der Suche und Filter.
   const searchWhere: Prisma.LockerWhereInput | null = q
@@ -60,7 +60,7 @@ export default async function LockersPage({ searchParams }: PageProps<"/schliess
             OR: [
               { name: textContains(q) },
               { number: textContains(q) },
-              { purpose: textContains(q) },
+              { owner: textContains(q) },
               { location: textContains(q) },
               { notes: textContains(q) },
             ],
@@ -74,10 +74,10 @@ export default async function LockersPage({ searchParams }: PageProps<"/schliess
     (l) =>
       (!matchingIds || matchingIds.has(l.id)) &&
       (!rentState || rentStatus(l.paidAt).state === rentState) &&
-      (!purpose || l.purpose === purpose) &&
+      (!owner || l.owner === owner) &&
       (!contentKey || (contentKey === "belegt" ? l.weapons.length > 0 : l.weapons.length === 0)),
   );
-  const filtered = Boolean(q || rentKey || purpose || contentKey);
+  const filtered = Boolean(q || rentKey || owner || contentKey);
 
   const states = visible.map((l) => rentStatus(l.paidAt).state);
   const countBy = (state: string) => states.filter((s) => s === state).length;
@@ -85,7 +85,7 @@ export default async function LockersPage({ searchParams }: PageProps<"/schliess
   const soon = countBy("soon");
   const canPay = can(user, "lockers.pay");
   const filterHref = (key: string | null) => {
-    const search = new URLSearchParams({ q, miete: key ?? "", verwendung: purpose ?? "", inhalt: contentKey ?? "" });
+    const search = new URLSearchParams({ q, miete: key ?? "", besitzer: owner ?? "", inhalt: contentKey ?? "" });
     for (const [k, v] of [...search.entries()]) if (!v) search.delete(k);
     const query = search.toString();
     return query ? `/schliessfaecher?${query}` : "/schliessfaecher";
@@ -129,10 +129,10 @@ export default async function LockersPage({ searchParams }: PageProps<"/schliess
             })}
           </div>
           <FilterForm action="/schliessfaecher" className="mb-5">
-            <SearchInput defaultValue={q} placeholder="Name, Nummer, Verwendung, Standort" />
+            <SearchInput defaultValue={q} placeholder="Name, Nummer, Besitzer, Standort" />
             <FilterSelect name="miete" label="Miete" defaultValue={rentKey} options={RENT_FILTERS.map((f) => ({ value: f.key, label: f.label }))} />
-            {purposes.length > 0 && (
-              <FilterSelect name="verwendung" label="Verwendung" defaultValue={purpose} options={purposes.map((p) => ({ value: p, label: p }))} />
+            {owners.length > 0 && (
+              <FilterSelect name="besitzer" label="Besitzer" defaultValue={owner} options={owners.map((o) => ({ value: o, label: o }))} />
             )}
             <FilterSelect
               name="inhalt"
@@ -188,9 +188,9 @@ export default async function LockersPage({ searchParams }: PageProps<"/schliess
                 </div>
                 <div className="flex flex-1 flex-col gap-4 px-5 py-4">
                   <div className="space-y-2">
-                    {locker.purpose && (
+                    {locker.owner && (
                       <p className="flex items-center gap-2 text-sm text-bone">
-                        <Tag className="size-3.5 shrink-0 text-ash" aria-hidden /> {locker.purpose}
+                        <UserRound className="size-3.5 shrink-0 text-ash" aria-label="Besitzer" /> {locker.owner}
                       </p>
                     )}
                     <div className="flex flex-wrap items-center gap-2">

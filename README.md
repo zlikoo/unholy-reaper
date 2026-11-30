@@ -210,9 +210,9 @@ Unter „Verwarnungen“ dokumentieren Sergeant at Arms, Enforcer, Vice Presiden
 
 ## Schließfächer und Waffenlager
 
-Jedes Schließfach hat eine Schließfachnummer und eine PIN (Ziffern und/oder Buchstaben), dazu optional Name, Verwendung, Standort und Notizen sowie eine Liste der Ränge, die es sehen dürfen. President, Vice President und Admins sehen immer alle Fächer. Die PIN liegt AES-256-GCM-verschlüsselt in der Datenbank und wird erst auf Klick angezeigt; jeder Abruf steht im Log.
+Jedes Schließfach hat eine Schließfachnummer und eine PIN (Ziffern und/oder Buchstaben), dazu optional Name (z. B. was drin ist), Besitzer (auf wen das Fach läuft), Standort und Notizen sowie eine Liste der Ränge, die es sehen dürfen. President, Vice President und Admins sehen immer alle Fächer. Die PIN liegt AES-256-GCM-verschlüsselt in der Datenbank und wird erst auf Klick angezeigt; jeder Abruf steht im Log.
 
-Suche und Filter: Oben stehen die Zähler „Bezahlt“, „Läuft bald ab“, „Muss erneuert werden“ (und „Zahlung unbekannt“); ein Klick filtert danach. Dazu gibt es ein Suchfeld (Name, Nummer, Verwendung, Standort, Notiz) und Filter für Miete, Verwendung und Inhalt. Neue Fächer anlegen darf jeder außer Hangarounds (der eigene Rang muss Zugriff behalten); bearbeiten, löschen und Zugriff ändern bleiben bei President, Vice und Sergeant at Arms.
+Suche und Filter: Oben stehen die Zähler „Bezahlt“, „Läuft bald ab“, „Muss erneuert werden“ (und „Zahlung unbekannt“); ein Klick filtert danach. Dazu gibt es ein Suchfeld (Name, Nummer, Besitzer, Standort, Notiz) und Filter für Miete, Besitzer und Inhalt. Neue Fächer anlegen darf jeder außer Hangarounds (der eigene Rang muss Zugriff behalten); bearbeiten, löschen und Zugriff ändern bleiben bei President, Vice und Sergeant at Arms.
 
 Miete: Jedes Fach muss alle 14 Tage bezahlt werden, sonst ist es nicht zugänglich. Aus „bezahlt am“ berechnet die App die Frist und zeigt sie als Ampel (bezahlt bis …, fällig in X Tagen, überfällig). Überfällige Fächer stehen oben und erscheinen auf dem Dashboard. Mit „Heute bezahlt“ trägt jedes Mitglied ab Fullpatch die Zahlung ein. Die Frist steht in `src/features/lockers/rent.ts` (`RENT_PERIOD_DAYS`).
 
