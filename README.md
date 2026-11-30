@@ -6,7 +6,7 @@ Funktionen:
 
 - Login mit Benutzername und Passwort (bcrypt-Hash), Sitzungen in der Datenbank, Sperre nach 5 Fehlversuchen
 - Rechte nach Rang: President, Vice President, Sergeant at Arms, Secretary/Treasurer, Road Captain, Enforcer, Fullpatch, Prospect, Hangaround, dazu das Häkchen „Admin (IT)“ für alle Rechte
-- Dashboard mit Kontostand, Fahrzeugen, Waffenbestand, Mitgliedern, Terminen, fälligen Schließfächern und eigenem Beitragsstand
+- Dashboard mit Funkkanälen (Primary, Secondary, Auto), Kontostand, Fahrzeugen, Waffenbestand, Mitgliedern, Terminen, fälligen Schließfächern und eigenem Beitragsstand
 - Schwarzes Brett mit Kategorien, Terminen, Anpinnen und Sichtbarkeit nach Rang, Zusagen zu Terminen („Bin dabei“, „Vielleicht“, „Kann nicht“)
 - Fahrzeuge mit Suche, Filtern, Karten- und Tabellenansicht, Ein-/Auslagern mit einem Klick
 - Kasse mit Kontostand, 30-Tage-Diagramm, Verlauf und Freigabe großer Auszahlungen
@@ -126,6 +126,7 @@ Lesen dürfen alle ab Prospect. Hangarounds sind keine Mitglieder und sehen nur 
 | Schließfächer anlegen und Zugriff festlegen | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
 | Alle Schließfächer sehen (unabhängig von der Freigabe) | – | – | – | – | – | – | – | ✓ | ✓ | ✓ |
 | Preisliste sehen und Bestellung ausrechnen | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Funkkanäle ändern (Dashboard) | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Preisliste pflegen (Preise, Einträge, Kategorien) | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Kasse buchen und Buchungen löschen | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
 | Große Auszahlungen freigeben, Freigabegrenze ändern | – | – | – | – | – | ✓ | – | – | ✓ | ✓ |
@@ -155,6 +156,10 @@ Der Kontostand ergibt sich aus allen gebuchten Ein- und Auszahlungen. Auszahlung
 ## Zusagen zu Terminen
 
 Jeder Aushang mit Termin bekommt Knöpfe für „Bin dabei“, „Vielleicht“ und „Kann nicht“. Antworten kann jeder, der den Aushang sieht (auch Hangarounds bei Aushängen „für alle“). Ein zweiter Klick auf die eigene Antwort zieht sie zurück. Unter dem Aushang stehen Zähler und Namen; auf dem Dashboard zeigen die „Nächsten Termine“ die Zähler und Schnellknöpfe. Nach Beginn des Termins sind keine Antworten mehr möglich. Zusagen landen bewusst nicht im Aktivitätslog.
+
+## Funk
+
+Auf dem Dashboard steht für alle ab Prospect die Karte „Funk“ mit den Kanälen Primary, Secondary und Auto, jeweils mit Kopier-Symbol, dazu wann und von wem sie zuletzt geändert wurden. Ändern dürfen President, Vice, Sergeant at Arms, Secretary/Treasurer und Admins über „Kanäle ändern“ direkt in der Karte; jede Änderung steht im Log.
 
 ## Preisliste und Bestellrechner
 

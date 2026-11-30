@@ -13,6 +13,8 @@ import { RsvpButtons, RsvpCounts } from "@/features/board/components/rsvp-panel"
 import { DuesBadge } from "@/features/dues/components/dues-badge";
 import { getCoveredUntil, getDuesOverview, isDuesMember } from "@/features/dues/queries";
 import { getDuesAmount } from "@/features/dues/settings";
+import { RadioCard } from "@/features/radio/components/radio-card";
+import { getRadio } from "@/features/radio/settings";
 import { lockerWhere, weaponWhere } from "@/features/lockers/access";
 import { RentBadge } from "@/features/lockers/components/rent-badge";
 import { compareRent, rentStatus } from "@/features/lockers/rent";
@@ -56,7 +58,7 @@ export default async function DashboardPage() {
     ]);
 
   const owesDues = isDuesMember({ role: user.role, active: true });
-  const [myCoveredUntil, weeklyAmount, duesRows, nextChurch, myOpenWarnings] = await Promise.all([
+  const [myCoveredUntil, weeklyAmount, duesRows, nextChurch, myOpenWarnings, radio] = await Promise.all([
     owesDues ? getCoveredUntil(user.id) : null,
     getDuesAmount(),
     can(user, "dues.view") ? getDuesOverview(now) : Promise.resolve([]),
@@ -64,6 +66,7 @@ export default async function DashboardPage() {
       ? db.meeting.findFirst({ where: { date: { gte: now } }, orderBy: { date: "asc" }, select: { id: true, title: true, date: true, location: true } })
       : null,
     db.warning.count({ where: { memberId: user.id, status: "OPEN" } }),
+    getRadio(),
   ]);
   const duesBehind = duesRows.filter((r) => r.status.state === "overdue" || r.status.state === "never").length;
 
@@ -175,6 +178,8 @@ export default async function DashboardPage() {
         </div>
 
         <div className="space-y-6">
+          <RadioCard {...radio} canEdit={can(user, "radio.manage")} />
+
           {dueLockers.length > 0 && (
             <Card className="border-blood/40">
               <CardHeader
