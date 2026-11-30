@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react";
 import {
   Church,
   Crosshair,
+  FlaskConical,
   Gavel,
   HandCoins,
   KeyRound,
@@ -34,6 +35,7 @@ const ICONS = {
   treasury: Wallet,
   weapons: Crosshair,
   prices: Tags,
+  recipes: FlaskConical,
   lockers: KeyRound,
   members: Users,
   dues: HandCoins,

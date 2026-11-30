@@ -13,6 +13,7 @@ import { addCalendarDays, zonedTimeToDate } from "../src/lib/dates";
 import type { Role } from "../src/generated/prisma/enums";
 import { DEFAULT_RULES } from "../src/features/rules/default-rules";
 import { DEFAULT_PRICE_LIST } from "../src/features/prices/default-prices";
+import { DEFAULT_RECIPES } from "../src/features/recipes/default-recipes";
 
 const DEMO_PASSWORD = "reaper123";
 const db = createPrismaClient();
@@ -38,6 +39,7 @@ async function wipe() {
   await db.activityLog.deleteMany();
   await db.priceItem.deleteMany();
   await db.priceCategory.deleteMany();
+  await db.recipe.deleteMany();
   await db.duesPayment.deleteMany();
   await db.meetingAttendance.deleteMany();
   await db.meetingResolution.deleteMany();
@@ -228,6 +230,10 @@ async function main() {
       },
     });
   }
+
+  // ---------------------------------------------------------------- Rezepte (legt auch die Migration an)
+  await db.recipe.deleteMany();
+  await db.recipe.createMany({ data: DEFAULT_RECIPES.map((r, i) => ({ ...r, sortOrder: i })) });
 
   // ---------------------------------------------------------------- Clubbeiträge (wöchentlich 500 $)
   // [vor wie vielen Tagen bezahlt, Wochen]. Rust hat noch nie gezahlt, Bones und Wheels sind im Rückstand.

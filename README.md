@@ -15,6 +15,7 @@ Funktionen:
 - Verwarnungen und Strikes mit Vorfall, Stellungnahme und Konsequenz
 - Waffenlager mit Aus- und Rückgabe (auch Teilmengen), „Wer hat was“ und Bestandsübersicht
 - Preisliste für Waffen und Munition (Munition, Schuss, Joule, Reichweite) mit Bestellrechner
+- Rezepte (z. B. Moonshine, Hashmuffins): Schritte mit Teilen, was dabei herauskommt, Erlös und Abnehmer
 - Schließfächer mit Nummer und PIN (verschlüsselt), 14-Tage-Miete mit Fälligkeitsanzeige, sichtbar nur für freigegebene Ränge
 - Mitgliederverwaltung mit Rang, Sponsor, Beitrittsdatum, Notizen, Aktiv/Inaktiv
 - Clubregeln, Hierarchie, Regeln für Hangarounds und Prospects (in der App pflegbar)
@@ -126,6 +127,7 @@ Lesen dürfen alle ab Prospect. Hangarounds sind keine Mitglieder und sehen nur 
 | Schließfächer anlegen und Zugriff festlegen | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
 | Alle Schließfächer sehen (unabhängig von der Freigabe) | – | – | – | – | – | – | – | ✓ | ✓ | ✓ |
 | Preisliste sehen und Bestellung ausrechnen | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Rezepte anlegen, bearbeiten, löschen | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Funkkanäle ändern (Dashboard) | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Preisliste pflegen (Preise, Einträge, Kategorien) | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Kasse buchen und Buchungen löschen | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
@@ -160,6 +162,19 @@ Jeder Aushang mit Termin bekommt Knöpfe für „Bin dabei“, „Vielleicht“ 
 ## Funk
 
 Auf dem Dashboard steht für alle ab Prospect die Karte „Funk“ mit den Kanälen Primary, Secondary und Auto, jeweils mit Kopier-Symbol, dazu wann und von wem sie zuletzt geändert wurden. Ändern darf jeder außer Hangarounds über den Stift neben „Funk“ direkt in der Karte; jede Änderung steht im Log.
+
+## Rezepte
+
+Unter „Rezepte“ (ab Prospect) steht, wie Moonshine, Hashmuffins und Co. hergestellt werden: je Schritt die benötigten Teile, dazu was pro Durchgang herauskommt (z. B. „ergibt 10× Moonshine“), optional Erlös pro Stück (die App rechnet den Erlös pro Durchgang aus) und Abnehmer. Preise einzelner Teile werden bewusst nicht geführt. Rezepte anlegen, bearbeiten und löschen darf jeder außer Hangarounds; jede Änderung steht im Log.
+
+Die Schritte stehen als Text im Formular, je Zeile ein Schritt:
+
+```
+Destille: Tapeziertisch, Glaskolben, Kupferkessel, Klopffass, Kochtopf
+Glasflaschen: Kupferkessel, 6x Pisswasser Bier
+```
+
+Mengen wie „6x“ werden hervorgehoben, Zeilen ohne Doppelpunkt erscheinen als Hinweis. Moonshine und Hashmuffins aus der Excel-Tabelle legt die Datenbank-Migration an.
 
 ## Preisliste und Bestellrechner
 
@@ -304,6 +319,7 @@ src/
     dues/              Clubbeiträge (wöchentlich)
     lockers/           Schließfächer und Sichtbarkeitsregeln
     prices/            Preisliste und Bestellrechner
+    recipes/           Rezepte
     members/           Mitglieder
     rules/             Clubregeln
     treasury/          Kasse, Diagramm, Freigaben

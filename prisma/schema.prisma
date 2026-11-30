@@ -493,3 +493,22 @@ model PriceItem {
 
   @@index([categoryId, sortOrder])
 }
+
+/// Herstellungsrezept, z. B. Moonshine. Schritte als Text: je Zeile "Schritt: Teil, Teil".
+model Recipe {
+  id         String   @id @default(cuid())
+  name       String   @unique
+  /// Was dabei herauskommt (Menge pro Durchgang)
+  output     Int?
+  /// Einheit der Menge, leer = Name des Rezepts
+  outputUnit String?
+  /// Erlös pro Stück in $
+  salePrice  Int?
+  /// Abnehmer, z. B. "Dealer 3057"
+  buyer      String?
+  steps      String
+  notes      String?
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}

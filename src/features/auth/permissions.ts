@@ -35,6 +35,8 @@ export const PERMISSIONS = {
   "weapons.delete": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS],
   /** Preisliste pflegen: Preise, Waffen-Details, Einträge und Kategorien (nur Vorstand; sehen dürfen alle) */
   "prices.manage": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER],
+  /** Rezepte (Moonshine, Hashmuffins, ...) anlegen, bearbeiten, löschen: alle außer Hangarounds */
+  "recipes.manage": [...FULL_MEMBERS, PROSPECT],
   /** Funkkanäle (Primary, Secondary, Auto) sehen und ändern: alle außer Hangarounds */
   "radio.manage": [...FULL_MEMBERS, PROSPECT],
   /** Miete eines sichtbaren Schließfachs als bezahlt eintragen */

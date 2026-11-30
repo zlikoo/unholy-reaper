@@ -51,7 +51,7 @@ export const ROLE_TONES: Record<Role, BadgeTone> = {
   SERGEANT_AT_ARMS: "brass",
   TREASURER: "brass",
   ROAD_CAPTAIN: "brass",
-  ENFORCER: "amber",
+  ENFORCER: "brass",
   MEMBER: "bone",
   PROSPECT: "blue",
   HANGAROUND: "zinc",
@@ -195,7 +195,7 @@ export const RULE_SECTION_LABELS: Record<RuleSection, string> = {
   PROSPECT: "Regeln für Prospects",
 };
 
-export const LOG_ENTITIES = ["TRANSACTION", "DUES", "VEHICLE", "WEAPON", "PRICES", "LOCKER", "MEMBER", "CHURCH", "WARNING", "POST", "RULES", "SETTINGS"] as const;
+export const LOG_ENTITIES = ["TRANSACTION", "DUES", "VEHICLE", "WEAPON", "PRICES", "RECIPES", "LOCKER", "MEMBER", "CHURCH", "WARNING", "POST", "RULES", "SETTINGS"] as const;
 export type LogEntity = (typeof LOG_ENTITIES)[number];
 
 export const LOG_ENTITY_LABELS: Record<LogEntity, string> = {
@@ -204,6 +204,7 @@ export const LOG_ENTITY_LABELS: Record<LogEntity, string> = {
   VEHICLE: "Fahrzeuge",
   WEAPON: "Waffenlager",
   PRICES: "Preisliste",
+  RECIPES: "Rezepte",
   LOCKER: "Schließfächer",
   MEMBER: "Mitglieder",
   CHURCH: "Church",
