@@ -64,10 +64,10 @@ export function LockerForm({
         </Field>
       </div>
 
-      <Field name="roles" label="Wer darf das Fach sehen?" hint="President und Admins sehen immer alle Fächer. Hangarounds nie.">
+      <Field name="roles" label="Wer darf das Fach sehen?" hint="President, Vice President und Admins sehen immer alle Fächer. Hangarounds nie.">
         <div className="grid gap-2 rounded-md border border-line bg-ink/40 p-3 sm:grid-cols-2">
           {selectable.map((role) =>
-            role === "PRESIDENT" ? (
+            role === "PRESIDENT" || role === "VICE_PRESIDENT" ? (
               <Checkbox key={role} name="roles-display" label={ROLE_LABELS[role]} defaultChecked disabled description="immer" />
             ) : (
               <Checkbox key={role} name="roles" value={role} label={ROLE_LABELS[role]} defaultChecked={defaultRoles.includes(role)} />

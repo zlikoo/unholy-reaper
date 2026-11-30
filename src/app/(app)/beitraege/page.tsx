@@ -24,14 +24,17 @@ export const metadata: Metadata = { title: "Beiträge" };
 
 export default async function DuesPage() {
   const user = await requireUser();
-  if (!can(user, "dues.manage")) {
-    return <AccessDenied message="Die Beitragsliste sehen nur President und Secretary/Treasurer. Deinen eigenen Stand findest du im Profil." />;
+  if (!can(user, "dues.view")) {
+    return (
+      <AccessDenied message="Die Beitragsliste sehen nur President, Vice President und Secretary/Treasurer. Deinen eigenen Stand findest du im Profil." />
+    );
   }
+  const canManage = can(user, "dues.manage");
 
   const [rows, weeklyAmount, members] = await Promise.all([
     getDuesOverview(),
     getDuesAmount(),
-    getMemberOptions({ roles: DUES_ROLES }),
+    canManage ? getMemberOptions({ roles: DUES_ROLES }) : Promise.resolve([]),
   ]);
 
   const paid = rows.filter((r) => r.status.state === "ok" || r.status.state === "soon").length;
@@ -43,7 +46,7 @@ export default async function DuesPage() {
     <>
       <PageHeader
         title="Beiträge"
-        description={`Wöchentlicher Clubbeitrag von ${formatMoney(weeklyAmount)}. Jede Zahlung wird automatisch als Einzahlung in der Kasse gebucht. Diese Liste sehen nur President und Secretary/Treasurer.`}
+        description={`Wöchentlicher Clubbeitrag von ${formatMoney(weeklyAmount)}. Jede Zahlung wird automatisch als Einzahlung in der Kasse gebucht. Diese Liste sehen nur President, Vice President und Secretary/Treasurer${canManage ? "" : "; buchen dürfen President und Secretary/Treasurer"}.`}
       />
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -68,9 +71,12 @@ export default async function DuesPage() {
         />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className={canManage ? "grid gap-6 xl:grid-cols-3" : undefined}>
         <Card className="xl:col-span-2">
-          <CardHeader title="Mitglieder" description="Überfällige zuerst. „+1 Woche“ bucht eine Woche mit heutigem Datum." />
+          <CardHeader
+            title="Mitglieder"
+            description={canManage ? "Überfällige zuerst. „+1 Woche“ bucht eine Woche mit heutigem Datum." : "Überfällige zuerst."}
+          />
           {rows.length === 0 ? (
             <CardBody>
               <EmptyState title="Keine beitragspflichtigen Mitglieder" />
@@ -89,7 +95,7 @@ export default async function DuesPage() {
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <DuesBadge coversUntil={r.status.coversUntil} weeklyAmount={weeklyAmount} />
-                      <OneWeekButton memberId={r.id} name={memberDisplayName(r)} amount={weeklyAmount} />
+                      {canManage && <OneWeekButton memberId={r.id} name={memberDisplayName(r)} amount={weeklyAmount} />}
                     </div>
                   </li>
                 ))}
@@ -104,7 +110,7 @@ export default async function DuesPage() {
                       <TH>Rang</TH>
                       <TH>Status</TH>
                       <TH>Letzte Zahlung</TH>
-                      <TH className="w-28" />
+                      {canManage && <TH className="w-28" />}
                     </tr>
                   </thead>
                   <tbody>
@@ -122,9 +128,11 @@ export default async function DuesPage() {
                           <DuesBadge coversUntil={r.status.coversUntil} weeklyAmount={weeklyAmount} />
                         </TD>
                         <TD className="whitespace-nowrap text-ash">{r.lastPaidAt ? formatDate(r.lastPaidAt) : "–"}</TD>
-                        <TD className="text-right">
-                          <OneWeekButton memberId={r.id} name={memberDisplayName(r)} amount={weeklyAmount} />
-                        </TD>
+                        {canManage && (
+                          <TD className="text-right">
+                            <OneWeekButton memberId={r.id} name={memberDisplayName(r)} amount={weeklyAmount} />
+                          </TD>
+                        )}
                       </TR>
                     ))}
                   </tbody>
@@ -134,28 +142,30 @@ export default async function DuesPage() {
           )}
         </Card>
 
-        <div className="space-y-6">
-          <Card>
-            <CardHeader title="Beitrag buchen" description="Mehrere Wochen, Nachzahlung oder anderes Datum." />
-            <CardBody>
-              <DuesPaymentForm action={recordDuesPaymentAction} members={members} weeklyAmount={weeklyAmount} />
-            </CardBody>
-          </Card>
+        {canManage && (
+          <div className="space-y-6">
+            <Card>
+              <CardHeader title="Beitrag buchen" description="Mehrere Wochen, Nachzahlung oder anderes Datum." />
+              <CardBody>
+                <DuesPaymentForm action={recordDuesPaymentAction} members={members} weeklyAmount={weeklyAmount} />
+              </CardBody>
+            </Card>
 
-          <Card>
-            <CardHeader title="Wochenbeitrag" description="Gilt für neue Buchungen. Bereits gebuchte Beiträge bleiben unverändert." />
-            <CardBody>
-              <ActionForm action={updateDuesAmountAction} className="flex flex-wrap items-start gap-3">
-                <Field name="amount" label="Betrag in $" className="min-w-36 flex-1">
-                  <Input name="amount" inputMode="numeric" defaultValue={weeklyAmount} required />
-                </Field>
-                <SubmitButton variant="secondary" className="sm:mt-5">
-                  Speichern
-                </SubmitButton>
-              </ActionForm>
-            </CardBody>
-          </Card>
-        </div>
+            <Card>
+              <CardHeader title="Wochenbeitrag" description="Gilt für neue Buchungen. Bereits gebuchte Beiträge bleiben unverändert." />
+              <CardBody>
+                <ActionForm action={updateDuesAmountAction} className="flex flex-wrap items-start gap-3">
+                  <Field name="amount" label="Betrag in $" className="min-w-36 flex-1">
+                    <Input name="amount" inputMode="numeric" defaultValue={weeklyAmount} required />
+                  </Field>
+                  <SubmitButton variant="secondary" className="sm:mt-5">
+                    Speichern
+                  </SubmitButton>
+                </ActionForm>
+              </CardBody>
+            </Card>
+          </div>
+        )}
       </div>
     </>
   );

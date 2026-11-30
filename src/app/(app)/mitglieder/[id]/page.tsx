@@ -46,8 +46,8 @@ export default async function MemberPage({ params }: PageProps<"/mitglieder/[id]
   const user = await requireUser();
   if (!can(user, "club.view")) return <AccessDenied />;
   const { id } = await params;
-  // Wer wann Beitrag gezahlt hat, sehen nur President und Treasurer.
-  const seesDues = can(user, "dues.manage");
+  // Wer wann Beitrag gezahlt hat, sehen nur President, Vice und Treasurer.
+  const seesDues = can(user, "dues.view");
 
   const member = await db.user.findUnique({
     where: { id },

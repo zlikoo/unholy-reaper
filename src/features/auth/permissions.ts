@@ -8,6 +8,7 @@
 // Road Captain: Officer für Ausfahrten und Fahrzeuge.
 // Enforcer: kein Vorstand. Fullpatch-Rechte plus Verwarnungen (Sicherheit, Disziplin,
 //   Durchsetzung der Clubregeln, handelt auf Anweisung des Vorstands).
+// Vice President: sieht alles, was der President sieht (auch Beiträge und alle Schließfächer).
 // Admin (IT): kein Rang, sondern ein Häkchen am Mitglied. Gibt alle Rechte, unabhängig vom
 //   Club-Rang (z. B. Fullpatch + Admin). Admin-Konten bearbeiten und das Häkchen vergeben
 //   dürfen nur Admins und der President.
@@ -48,7 +49,9 @@ export const PERMISSIONS = {
   "treasury.approve": [PRESIDENT, TREASURER],
   /** Freigabegrenze ändern */
   "treasury.settings": [PRESIDENT, TREASURER],
-  /** Clubbeiträge einsehen und erfassen */
+  /** Beitragsliste sehen: wer bis wann bezahlt hat */
+  "dues.view": [PRESIDENT, VICE_PRESIDENT, TREASURER],
+  /** Beiträge buchen, löschen, Wochenbeitrag ändern */
   "dues.manage": [PRESIDENT, TREASURER],
   /** Church-Protokolle lesen */
   "church.view": FULL_MEMBERS,
@@ -77,9 +80,9 @@ export function can(actor: Actor, permission: Permission) {
   return (PERMISSIONS[permission] as readonly Role[]).includes(actor.role);
 }
 
-/** President und Admins sehen alle Schließfächer, unabhängig von deren Freigaben. */
+/** President, Vice President und Admins sehen alle Schließfächer, unabhängig von deren Freigaben. */
 export function seesAllLockers(actor: Actor) {
-  return actor.role === PRESIDENT || isAdmin(actor);
+  return actor.role === PRESIDENT || actor.role === VICE_PRESIDENT || isAdmin(actor);
 }
 
 /** Officers des Clubs (für Aushänge "nur Officers"). */

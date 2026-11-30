@@ -123,14 +123,15 @@ Lesen dürfen alle ab Prospect. Hangarounds sind keine Mitglieder und sehen nur 
 | Waffen einlagern, ausgeben, zurücknehmen | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Waffen-Posten löschen | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
 | Schließfächer anlegen und Zugriff festlegen | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
-| Alle Schließfächer sehen (unabhängig von der Freigabe) | – | – | – | – | – | – | – | – | ✓ | ✓ |
+| Alle Schließfächer sehen (unabhängig von der Freigabe) | – | – | – | – | – | – | – | ✓ | ✓ | ✓ |
 | Kasse buchen und Buchungen löschen | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
 | Große Auszahlungen freigeben, Freigabegrenze ändern | – | – | – | – | – | ✓ | – | – | ✓ | ✓ |
 | Church-Protokolle lesen | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Church anlegen, Anwesenheit und Beschlüsse eintragen | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
 | Verwarnungen und Strikes aller Mitglieder sehen | – | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Verwarnungen und Strikes eintragen, bearbeiten, erledigen | – | – | – | ✓ | – | – | ✓ | ✓ | ✓ | ✓ |
-| Beitragsliste sehen, Beiträge buchen, Wochenbeitrag ändern | – | – | – | – | – | ✓ | – | – | ✓ | ✓ |
+| Beitragsliste sehen (wer bis wann bezahlt hat) | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
+| Beiträge buchen, Wochenbeitrag ändern | – | – | – | – | – | ✓ | – | – | ✓ | ✓ |
 | Mitglieder aufnehmen, Ränge vergeben, Passwörter zurücksetzen | – | – | – | – | – | – | – | ✓¹ | ✓ | ✓ |
 | Aushänge veröffentlichen (eigene bearbeiten) | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Alle Aushänge bearbeiten, anpinnen | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ | ✓ |
@@ -138,7 +139,7 @@ Lesen dürfen alle ab Prospect. Hangarounds sind keine Mitglieder und sehen nur 
 | Clubregeln pflegen | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
 | Aktivitätslog einsehen | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
 
-**Admin (IT)** ist kein Rang, sondern ein Häkchen am Mitglied: Es gibt alle Rechte, unabhängig vom Club-Rang (z. B. „Fullpatch + Admin“). Admins dürfen auch ihren eigenen Rang ändern; das eigene Admin-Häkchen entziehen kann man sich nicht selbst. ¹ Der Vice vergibt weder den Rang President noch das Admin-Häkchen und kann President- und Admin-Konten nicht bearbeiten (auch kein Passwort-Reset).
+**Admin (IT)** ist kein Rang, sondern ein Häkchen am Mitglied: Es gibt alle Rechte, unabhängig vom Club-Rang (z. B. „Fullpatch + Admin“). Admins dürfen auch ihren eigenen Rang ändern; das eigene Admin-Häkchen entziehen kann man sich nicht selbst. Der Vice President sieht alles, was der President sieht (auch Beitragsliste und alle Schließfächer). ¹ Der Vice vergibt weder den Rang President noch das Admin-Häkchen und kann President- und Admin-Konten nicht bearbeiten (auch kein Passwort-Reset).
 
 Zusätzliche Regeln bei Mitgliedern: Nur der President vergibt den Rang President und bearbeitet President-Konten. Niemand kann den eigenen Rang ändern oder sich selbst deaktivieren. Deaktivierte Mitglieder werden sofort abgemeldet.
 
@@ -156,11 +157,11 @@ Jeder Aushang mit Termin bekommt Knöpfe für „Bin dabei“, „Vielleicht“ 
 
 Der Clubbeitrag ist wöchentlich fällig (Standard 500 $, einstellbar unter „Beiträge“). Beitragspflichtig sind alle aktiven Mitglieder ab Prospect, Hangarounds nicht.
 
-- **Beiträge** (`/beitraege`) zeigt President, Secretary/Treasurer und Admins alle Mitglieder mit Status: „Bezahlt bis …“, „Morgen fällig“, „X Wochen offen · Betrag“ oder „Noch nie bezahlt“. Rückstände stehen oben.
+- **Beiträge** (`/beitraege`) zeigt President, Vice President, Secretary/Treasurer und Admins alle Mitglieder mit Status: „Bezahlt bis …“, „Morgen fällig“, „X Wochen offen · Betrag“ oder „Noch nie bezahlt“. Rückstände stehen oben. Buchen dürfen President, Secretary/Treasurer und Admins; der Vice sieht die Liste ohne Buchungsknöpfe.
 - **„+1 Woche“** bucht eine Woche mit heutigem Datum. Das Formular daneben bucht mehrere Wochen, einen anderen Betrag oder ein anderes Zahlungsdatum.
 - Eine Zahlung deckt zuerst offene Wochen ab und verlängert dann den Zeitraum. Mit „Offene Wochen erlassen“ beginnt der neue Zeitraum am Zahlungstag (z. B. nach einer Pause).
 - Jede Zahlung wird automatisch als Einzahlung (Kategorie „Mitgliedsbeitrag“) in der Kasse gebucht. Gelöscht wird sie unter „Beiträge“ (nur die letzte Zahlung eines Mitglieds), dabei verschwindet auch die Kassenbuchung.
-- Wer gezahlt hat, sehen nur President, Secretary/Treasurer und Admins. Alle anderen sehen in der Kasse nur Betrag und Beschreibung, im Log fehlen die Beitragseinträge. Jedes Mitglied sieht den eigenen Stand im Dashboard und im Profil.
+- Wer gezahlt hat, sehen nur President, Vice President, Secretary/Treasurer und Admins. Alle anderen sehen in der Kasse nur Betrag und Beschreibung, im Log fehlen die Beitragseinträge. Jedes Mitglied sieht den eigenen Stand im Dashboard und im Profil.
 
 ## Church-Protokoll
 
@@ -175,7 +176,7 @@ Unter „Verwarnungen“ dokumentieren Sergeant at Arms, Enforcer, Vice Presiden
 
 ## Schließfächer und Waffenlager
 
-Jedes Schließfach hat eine Schließfachnummer und eine PIN (Ziffern und/oder Buchstaben), dazu optional Name, Verwendung, Standort und Notizen sowie eine Liste der Ränge, die es sehen dürfen. President und Admins sehen immer alle Fächer. Die PIN liegt AES-256-GCM-verschlüsselt in der Datenbank und wird erst auf Klick angezeigt; jeder Abruf steht im Log.
+Jedes Schließfach hat eine Schließfachnummer und eine PIN (Ziffern und/oder Buchstaben), dazu optional Name, Verwendung, Standort und Notizen sowie eine Liste der Ränge, die es sehen dürfen. President, Vice President und Admins sehen immer alle Fächer. Die PIN liegt AES-256-GCM-verschlüsselt in der Datenbank und wird erst auf Klick angezeigt; jeder Abruf steht im Log.
 
 Miete: Jedes Fach muss alle 14 Tage bezahlt werden, sonst ist es nicht zugänglich. Aus „bezahlt am“ berechnet die App die Frist und zeigt sie als Ampel (bezahlt bis …, fällig in X Tagen, überfällig). Überfällige Fächer stehen oben und erscheinen auf dem Dashboard. Mit „Heute bezahlt“ trägt jedes Mitglied ab Fullpatch die Zahlung ein. Die Frist steht in `src/features/lockers/rent.ts` (`RENT_PERIOD_DAYS`).
 

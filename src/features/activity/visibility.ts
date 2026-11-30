@@ -3,7 +3,7 @@ import { LOG_ENTITIES, type LogEntity } from "@/lib/labels";
 
 /** Log-Bereiche, die jemand trotz Log-Zugriff nicht sieht (Beiträge nur für President/Treasurer). */
 export function hiddenLogEntities(actor: Actor): LogEntity[] {
-  return can(actor, "dues.manage") ? [] : ["DUES"];
+  return can(actor, "dues.view") ? [] : ["DUES"];
 }
 
 export function visibleLogEntities(actor: Actor): LogEntity[] {

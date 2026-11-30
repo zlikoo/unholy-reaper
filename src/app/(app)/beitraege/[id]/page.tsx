@@ -22,7 +22,8 @@ export const metadata: Metadata = { title: "Beiträge" };
 
 export default async function MemberDuesPage({ params }: PageProps<"/beitraege/[id]">) {
   const user = await requireUser();
-  if (!can(user, "dues.manage")) return <AccessDenied />;
+  if (!can(user, "dues.view")) return <AccessDenied />;
+  const canManage = can(user, "dues.manage");
   const { id } = await params;
 
   const [member, weeklyAmount] = await Promise.all([
@@ -66,9 +67,12 @@ export default async function MemberDuesPage({ params }: PageProps<"/beitraege/[
         }
       />
 
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className={canManage ? "grid gap-6 xl:grid-cols-3" : "max-w-4xl"}>
         <Card className="xl:col-span-2">
-          <CardHeader title="Zahlungen" description="Nur die letzte Zahlung lässt sich löschen; die Kassenbuchung wird mit gelöscht." />
+          <CardHeader
+            title="Zahlungen"
+            description={canManage ? "Nur die letzte Zahlung lässt sich löschen; die Kassenbuchung wird mit gelöscht." : undefined}
+          />
           {payments.length === 0 ? (
             <CardBody>
               <EmptyState title="Noch keine Zahlungen" />
@@ -100,7 +104,7 @@ export default async function MemberDuesPage({ params }: PageProps<"/beitraege/[
                     <TD className="whitespace-nowrap text-right text-emerald-300">+ {formatMoney(p.amount)}</TD>
                     <TD className="text-xs text-ash">{p.recordedBy ? memberDisplayName(p.recordedBy) : "–"}</TD>
                     <TD>
-                      {index === 0 && (
+                      {index === 0 && canManage && (
                         <ActionButton
                           action={deleteDuesPaymentAction.bind(null, p.id)}
                           confirmMessage={`Zahlung über ${formatMoney(p.amount)} von ${name} löschen? Die Kassenbuchung wird ebenfalls gelöscht.`}
@@ -119,18 +123,20 @@ export default async function MemberDuesPage({ params }: PageProps<"/beitraege/[
           )}
         </Card>
 
-        <Card>
-          <CardHeader title="Beitrag buchen" description={`Für ${name}.`} />
-          <CardBody>
-            {owesDues ? (
-              <DuesPaymentForm action={recordDuesPaymentAction} members={[]} weeklyAmount={weeklyAmount} memberId={member.id} />
-            ) : (
-              <Alert tone="info">
-                {member.active ? "Hangarounds zahlen keinen Clubbeitrag." : "Das Mitglied ist inaktiv, es werden keine Beiträge gebucht."}
-              </Alert>
-            )}
-          </CardBody>
-        </Card>
+        {canManage && (
+          <Card>
+            <CardHeader title="Beitrag buchen" description={`Für ${name}.`} />
+            <CardBody>
+              {owesDues ? (
+                <DuesPaymentForm action={recordDuesPaymentAction} members={[]} weeklyAmount={weeklyAmount} memberId={member.id} />
+              ) : (
+                <Alert tone="info">
+                  {member.active ? "Hangarounds zahlen keinen Clubbeitrag." : "Das Mitglied ist inaktiv, es werden keine Beiträge gebucht."}
+                </Alert>
+              )}
+            </CardBody>
+          </Card>
+        )}
       </div>
     </>
   );

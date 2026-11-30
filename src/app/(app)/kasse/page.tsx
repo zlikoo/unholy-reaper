@@ -52,8 +52,8 @@ export default async function TreasuryPage({ searchParams }: PageProps<"/kasse">
   const statusKey = pickEnum(getParam(params, "status"), ["gebucht", "offen", "abgelehnt"] as const);
   const category = pickEnum(getParam(params, "kategorie"), TRANSACTION_CATEGORIES);
   const page = getPage(params);
-  // Wer Clubbeitrag gezahlt hat, sehen nur President und Treasurer (Buchung und Betrag sehen alle).
-  const seesDues = can(user, "dues.manage");
+  // Wer Clubbeitrag gezahlt hat, sehen nur President, Vice und Treasurer (Buchung und Betrag sehen alle).
+  const seesDues = can(user, "dues.view");
 
   const where: Prisma.TransactionWhereInput = {
     ...(typeKey ? { type: TYPE_FILTER[typeKey] } : {}),

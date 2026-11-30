@@ -71,7 +71,7 @@ export default async function DashboardPage() {
   const [myCoveredUntil, weeklyAmount, duesRows, nextChurch, myOpenWarnings] = await Promise.all([
     owesDues ? getCoveredUntil(user.id) : null,
     getDuesAmount(),
-    can(user, "dues.manage") ? getDuesOverview(now) : Promise.resolve([]),
+    can(user, "dues.view") ? getDuesOverview(now) : Promise.resolve([]),
     can(user, "church.view")
       ? db.meeting.findFirst({ where: { date: { gte: now } }, orderBy: { date: "asc" }, select: { id: true, title: true, date: true, location: true } })
       : null,
