@@ -12,6 +12,7 @@ import { collectChanges, describeChanges, logActivity } from "@/features/activit
 import { can, seesAllLockers } from "@/features/auth/permissions";
 import { requireUser } from "@/features/auth/session";
 import { canAccessLocker } from "./access";
+import { rentStatus } from "./rent";
 import { lockerFormInput, lockerSchema } from "./schemas";
 
 const rolesText = (roles: readonly string[]) =>
@@ -35,6 +36,7 @@ export async function createLockerAction(_prev: ActionState, formData: FormData)
   if (!seesAllLockers(user) && !(data.roles as Role[]).includes(user.role)) {
     return actionError("Dein eigener Rang muss Zugriff behalten.", { roles: ["Eigenen Rang anhaken."] });
   }
+  if (!data.code) return actionError("Bitte die PIN eintragen.", { code: ["Die PIN ist ein Pflichtfeld."] });
 
   const locker = await db.locker.create({
     data: {
@@ -44,8 +46,7 @@ export async function createLockerAction(_prev: ActionState, formData: FormData)
       purpose: data.purpose,
       paidAt: data.paidAt,
       notes: data.notes,
-      codeEncrypted: data.code ? encryptSecret(data.code) : null,
-      passwordEncrypted: data.password ? encryptSecret(data.password) : null,
+      codeEncrypted: encryptSecret(data.code),
       access: { create: data.roles.map((role) => ({ role })) },
     },
   });
@@ -74,12 +75,8 @@ export async function updateLockerAction(lockerId: string, _prev: ActionState, f
     return actionError("Du kannst deinem eigenen Rang den Zugriff nicht entziehen.", { roles: ["Eigenen Rang anhaken."] });
   }
 
-  const codeEncrypted = data.clearCode ? null : data.code ? encryptSecret(data.code) : locker.codeEncrypted;
-  const passwordEncrypted = data.clearPassword
-    ? null
-    : data.password
-      ? encryptSecret(data.password)
-      : locker.passwordEncrypted;
+  // PIN: leer = unverändert
+  const codeEncrypted = data.code ? encryptSecret(data.code) : locker.codeEncrypted;
 
   await db.$transaction([
     db.locker.update({
@@ -92,14 +89,13 @@ export async function updateLockerAction(lockerId: string, _prev: ActionState, f
         paidAt: data.paidAt,
         notes: data.notes,
         codeEncrypted,
-        passwordEncrypted,
       },
     }),
     db.lockerAccess.deleteMany({ where: { lockerId: locker.id } }),
     db.lockerAccess.createMany({ data: data.roles.map((role) => ({ lockerId: locker.id, role })) }),
   ]);
 
-  // Code und Passwort selbst landen nie im Log, nur die Tatsache der Änderung.
+  // Die PIN selbst landet nie im Log, nur die Tatsache der Änderung.
   const changes = collectChanges({
     Name: [locker.name, data.name],
     Schließfachnummer: [locker.number, data.number],
@@ -109,8 +105,7 @@ export async function updateLockerAction(lockerId: string, _prev: ActionState, f
     Notizen: [locker.notes, data.notes],
     Zugriff: [rolesText(locker.access.map((a) => a.role)), rolesText(data.roles)],
   });
-  if (codeEncrypted !== locker.codeEncrypted) changes.PIN = [locker.codeEncrypted ? "gesetzt" : "–", codeEncrypted ? "geändert" : "entfernt"];
-  if (passwordEncrypted !== locker.passwordEncrypted) changes.Passwort = [locker.passwordEncrypted ? "gesetzt" : "–", passwordEncrypted ? "geändert" : "entfernt"];
+  if (codeEncrypted !== locker.codeEncrypted) changes.PIN = [locker.codeEncrypted ? "gesetzt" : "–", "geändert"];
 
   if (Object.keys(changes).length > 0) {
     await logActivity({
@@ -148,24 +143,22 @@ export async function deleteLockerAction(lockerId: string): Promise<ActionState>
   redirect("/schliessfaecher");
 }
 
-export type RevealResult = { ok: true; code: string | null; password: string | null } | { ok: false; error: string };
+export type RevealResult = { ok: true; code: string | null } | { ok: false; error: string };
 
-/** Entschlüsselt Code und Passwort für berechtigte Mitglieder. Jeder Abruf wird protokolliert. */
+/** Entschlüsselt die PIN für berechtigte Mitglieder. Jeder Abruf wird protokolliert. */
 export async function revealLockerSecretsAction(lockerId: string): Promise<RevealResult> {
   const user = await requireUser();
   if (!(await canAccessLocker(user, lockerId))) return { ok: false, error: "Kein Zugriff auf dieses Schließfach." };
 
   const locker = await db.locker.findUniqueOrThrow({ where: { id: lockerId } });
   let code: string | null;
-  let password: string | null;
   try {
     code = decryptSecret(locker.codeEncrypted);
-    password = decryptSecret(locker.passwordEncrypted);
   } catch {
     return { ok: false, error: "Entschlüsselung nicht möglich. Ist SECRET_KEY gesetzt?" };
   }
-  if ((locker.codeEncrypted && !code) || (locker.passwordEncrypted && !password)) {
-    return { ok: false, error: "Entschlüsselung fehlgeschlagen. Wurde SECRET_KEY geändert? Dann PIN und Passwort neu eintragen." };
+  if (locker.codeEncrypted && !code) {
+    return { ok: false, error: "Entschlüsselung fehlgeschlagen. Wurde SECRET_KEY geändert? Dann die PIN neu eintragen." };
   }
 
   await logActivity({
@@ -173,7 +166,31 @@ export async function revealLockerSecretsAction(lockerId: string): Promise<Revea
     action: "locker.reveal",
     entityType: "LOCKER",
     entityId: locker.id,
-    summary: `Zugangsdaten von Schließfach „${locker.name}“ abgerufen`,
+    summary: `PIN von Schließfach „${locker.name}“${locker.number ? ` (Nr. ${locker.number})` : ""} abgerufen`,
   });
-  return { ok: true, code, password };
+  return { ok: true, code };
+}
+
+/** Miete als heute bezahlt eintragen: Das Fach ist dann wieder 14 Tage zugänglich. */
+export async function markLockerPaidAction(lockerId: string): Promise<ActionState> {
+  const user = await requireUser();
+  if (!can(user, "lockers.pay")) return noPermission();
+  if (!(await canAccessLocker(user, lockerId))) return actionError("Kein Zugriff auf dieses Schließfach.");
+
+  const locker = await db.locker.findUniqueOrThrow({ where: { id: lockerId } });
+  const paidAt = new Date();
+  await db.locker.update({ where: { id: locker.id }, data: { paidAt } });
+  const { dueAt } = rentStatus(paidAt);
+  await logActivity({
+    userId: user.id,
+    action: "locker.paid",
+    entityType: "LOCKER",
+    entityId: locker.id,
+    summary: `Miete für Schließfach „${locker.name}“${locker.number ? ` (Nr. ${locker.number})` : ""} bezahlt, zugänglich bis ${dueAt ? formatDate(dueAt) : "–"}`,
+    changes: { "Bezahlt am": [locker.paidAt ? formatDate(locker.paidAt) : "–", formatDate(paidAt)] },
+  });
+
+  revalidateLockers(locker.id);
+  revalidatePath("/");
+  return actionSuccess("Als bezahlt eingetragen.");
 }

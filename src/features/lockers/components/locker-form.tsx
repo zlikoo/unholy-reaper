@@ -12,7 +12,6 @@ type LockerDefaults = {
   paidAt: Date | null;
   notes: string | null;
   hasCode: boolean;
-  hasPassword: boolean;
   roles: Role[];
 };
 
@@ -37,12 +36,12 @@ export function LockerForm({
           <Input name="name" defaultValue={locker?.name} placeholder="z. B. Ezekiel" maxLength={60} required />
         </Field>
         <Field name="number" label="Schließfachnummer">
-          <Input name="number" defaultValue={locker?.number ?? ""} placeholder="z. B. 84043155" inputMode="numeric" maxLength={20} />
+          <Input name="number" defaultValue={locker?.number ?? ""} placeholder="z. B. 84043155" maxLength={20} required />
         </Field>
         <Field name="purpose" label="Verwendung">
           <Input name="purpose" defaultValue={locker?.purpose ?? ""} placeholder="z. B. Moonshine / Muffins" maxLength={120} />
         </Field>
-        <Field name="paidAt" label="Bezahlt am" hint="Leer lassen, wenn unbekannt.">
+        <Field name="paidAt" label="Bezahlt am" hint="Die Miete gilt 14 Tage. Leer lassen, wenn unbekannt.">
           <Input name="paidAt" type="date" defaultValue={locker?.paidAt ? toDateInputValue(locker.paidAt) : ""} />
         </Field>
         <Field name="location" label="Standort" className="sm:col-span-2">
@@ -50,15 +49,18 @@ export function LockerForm({
         </Field>
         <Field
           name="code"
-          label="PIN (Zahlenschloss)"
-          hint={locker?.hasCode ? "Leer lassen = unverändert." : "3 bis 12 Ziffern."}
+          label="PIN"
+          hint={locker?.hasCode ? "Leer lassen = unverändert." : "Ziffern und/oder Buchstaben, z. B. 0000."}
         >
-          <Input name="code" inputMode="numeric" autoComplete="off" maxLength={12} placeholder={locker?.hasCode ? "••••" : ""} />
-          {locker?.hasCode && <Checkbox name="clearCode" label="PIN entfernen" />}
-        </Field>
-        <Field name="password" label="Passwort" hint={locker?.hasPassword ? "Leer lassen = unverändert." : undefined}>
-          <Input name="password" autoComplete="off" maxLength={64} placeholder={locker?.hasPassword ? "••••••" : ""} />
-          {locker?.hasPassword && <Checkbox name="clearPassword" label="Passwort entfernen" />}
+          <Input
+            name="code"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            maxLength={20}
+            placeholder={locker?.hasCode ? "••••" : ""}
+            required={!locker?.hasCode}
+          />
         </Field>
       </div>
 

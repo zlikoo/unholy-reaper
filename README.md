@@ -141,9 +141,11 @@ Der Kontostand ergibt sich aus allen gebuchten Ein- und Auszahlungen. Auszahlung
 
 ## Schließfächer und Waffenlager
 
-Jedes Schließfach hat Nummer, Standort, Zahlenschloss-Code, Passwort und eine Liste der Ränge, die es sehen dürfen. Der President sieht immer alle Fächer. Code und Passwort liegen AES-256-GCM-verschlüsselt in der Datenbank und werden erst auf Klick angezeigt; jeder Abruf steht im Log.
+Jedes Schließfach hat eine Schließfachnummer und eine PIN (Ziffern und/oder Buchstaben), dazu optional Name, Verwendung, Standort und Notizen sowie eine Liste der Ränge, die es sehen dürfen. President und Admins sehen immer alle Fächer. Die PIN liegt AES-256-GCM-verschlüsselt in der Datenbank und wird erst auf Klick angezeigt; jeder Abruf steht im Log.
 
-Wichtig: Wird `SECRET_KEY` geändert, lassen sich vorhandene Codes nicht mehr entschlüsseln und müssen neu eingetragen werden.
+Miete: Jedes Fach muss alle 14 Tage bezahlt werden, sonst ist es nicht zugänglich. Aus „bezahlt am“ berechnet die App die Frist und zeigt sie als Ampel (bezahlt bis …, fällig in X Tagen, überfällig). Überfällige Fächer stehen oben und erscheinen auf dem Dashboard. Mit „Heute bezahlt“ trägt jedes Mitglied ab Fullpatch die Zahlung ein. Die Frist steht in `src/features/lockers/rent.ts` (`RENT_PERIOD_DAYS`).
+
+Wichtig: Wird `SECRET_KEY` geändert, lassen sich vorhandene PINs nicht mehr entschlüsseln und müssen neu eingetragen werden.
 
 Waffen im Lager liegen in einem Schließfach. Wer ein Fach nicht sehen darf, sieht auch dessen Inhalt nicht. Ausgegebene Waffen sind bei der Person und für alle Mitglieder sichtbar. Wird nur ein Teil eines Postens ausgegeben (z. B. 5 von 30 Schachteln Munition), teilt die App den Posten auf; bei der Rückgabe wird er wieder mit dem gleichen Posten im Fach zusammengeführt. Die Historie bleibt dabei vollständig erhalten.
 

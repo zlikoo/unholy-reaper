@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Trash2 } from "lucide-react";
+import { CalendarCheck, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { ActionButton } from "@/components/ui/form";
@@ -10,7 +10,9 @@ import { PageHeader } from "@/components/ui/page-header";
 import { can } from "@/features/auth/permissions";
 import { requireUser } from "@/features/auth/session";
 import { lockerWhere } from "@/features/lockers/access";
-import { deleteLockerAction, updateLockerAction } from "@/features/lockers/actions";
+import { deleteLockerAction, markLockerPaidAction, updateLockerAction } from "@/features/lockers/actions";
+import { RentBadge } from "@/features/lockers/components/rent-badge";
+import { RENT_PERIOD_DAYS } from "@/features/lockers/rent";
 import { LockerForm } from "@/features/lockers/components/locker-form";
 import { LockerSecrets } from "@/features/lockers/components/locker-secrets";
 import { db } from "@/lib/db";
@@ -55,7 +57,19 @@ export default async function LockerPage({ params }: PageProps<"/schliessfaecher
           <Card>
             <CardHeader title="Zugang" />
             <CardBody className="space-y-4">
-              <LockerSecrets lockerId={locker.id} hasCode={Boolean(locker.codeEncrypted)} hasPassword={Boolean(locker.passwordEncrypted)} />
+              <div className="flex flex-wrap items-center gap-2">
+                <RentBadge paidAt={locker.paidAt} />
+                {can(user, "lockers.pay") && (
+                  <ActionButton
+                    action={markLockerPaidAction.bind(null, locker.id)}
+                    confirmMessage={`Miete für Fach ${locker.number ?? locker.name} heute bezahlt?`}
+                    title={`Bezahlt am heute eintragen (gilt ${RENT_PERIOD_DAYS} Tage)`}
+                  >
+                    <CalendarCheck className="size-3.5" /> Heute bezahlt
+                  </ActionButton>
+                )}
+              </div>
+              <LockerSecrets lockerId={locker.id} hasCode={Boolean(locker.codeEncrypted)} />
               <dl className="grid grid-cols-2 gap-4">
                 <DetailItem label="Schließfachnummer">{locker.number ?? "–"}</DetailItem>
                 <DetailItem label="Verwendung">{locker.purpose ?? "–"}</DetailItem>
@@ -149,7 +163,6 @@ export default async function LockerPage({ params }: PageProps<"/schliessfaecher
                   paidAt: locker.paidAt,
                   notes: locker.notes,
                   hasCode: Boolean(locker.codeEncrypted),
-                  hasPassword: Boolean(locker.passwordEncrypted),
                   roles,
                 }}
                 submitLabel="Speichern"

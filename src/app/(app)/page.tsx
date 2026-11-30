@@ -10,7 +10,9 @@ import { ActivityList } from "@/features/activity/components/activity-list";
 import { can, visibleAudiences } from "@/features/auth/permissions";
 import { requireUser, type SessionUser } from "@/features/auth/session";
 import { PostCard } from "@/features/board/components/post-card";
-import { weaponWhere } from "@/features/lockers/access";
+import { lockerWhere, weaponWhere } from "@/features/lockers/access";
+import { RentBadge } from "@/features/lockers/components/rent-badge";
+import { compareRent, rentStatus } from "@/features/lockers/rent";
 import { getBalance } from "@/features/treasury/queries";
 import { db } from "@/lib/db";
 import { formatDateTime, formatMoney, formatNumber } from "@/lib/format";
@@ -28,7 +30,7 @@ export default async function DashboardPage() {
   const audiences = visibleAudiences(user);
   const canSeeLog = can(user, "log.view");
 
-  const [balance, vehicleGroups, weaponGroups, memberGroups, pendingCount, posts, events, activities, myWeapons, myVehicles] =
+  const [balance, vehicleGroups, weaponGroups, memberGroups, pendingCount, posts, events, activities, myWeapons, myVehicles, lockers] =
     await Promise.all([
       getBalance(),
       db.vehicle.groupBy({ by: ["status"], _count: true }),
@@ -51,8 +53,12 @@ export default async function DashboardPage() {
         : Promise.resolve([]),
       db.weapon.findMany({ where: { holderId: user.id, status: "ISSUED" }, orderBy: { issuedAt: "desc" } }),
       db.vehicle.findMany({ where: { ownerId: user.id }, orderBy: { model: "asc" } }),
+      db.locker.findMany({ where: lockerWhere(user), select: { id: true, name: true, number: true, paidAt: true } }),
     ]);
 
+  const dueLockers = lockers
+    .filter((l) => ["overdue", "soon"].includes(rentStatus(l.paidAt).state))
+    .sort((a, b) => compareRent(a.paidAt, b.paidAt));
   const vehicleCount = vehicleGroups.reduce((sum, g) => sum + g._count, 0);
   const vehiclesBy = (status: string) => vehicleGroups.find((g) => g.status === status)?._count ?? 0;
   const weaponsBy = (status: string) => weaponGroups.find((g) => g.status === status)?._sum.quantity ?? 0;
@@ -154,6 +160,31 @@ export default async function DashboardPage() {
         </div>
 
         <div className="space-y-6">
+          {dueLockers.length > 0 && (
+            <Card className="border-blood/40">
+              <CardHeader
+                title="Schließfächer fällig"
+                actions={
+                  <Link href="/schliessfaecher" className="inline-flex items-center gap-1 text-xs text-ash hover:text-bone">
+                    Alle Fächer <ArrowRight className="size-3.5" />
+                  </Link>
+                }
+              />
+              <ul className="divide-y divide-line/60">
+                {dueLockers.map((l) => (
+                  <li key={l.id}>
+                    <Link href={`/schliessfaecher/${l.id}`} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 hover:bg-panel-2/40">
+                      <span className="text-sm text-bone">
+                        {l.number ? `Fach ${l.number}` : "Fach"} · {l.name}
+                      </span>
+                      <RentBadge paidAt={l.paidAt} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+
           <Card>
             <CardHeader title="Nächste Termine" />
             <ul className="divide-y divide-line/60">

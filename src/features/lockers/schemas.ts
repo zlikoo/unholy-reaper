@@ -1,13 +1,13 @@
 import { z } from "zod";
 import { ROLES } from "@/lib/labels";
-import { checkbox, optionalText, requiredText } from "@/lib/validation";
+import { optionalText, requiredText } from "@/lib/validation";
 import { parseDateInput } from "@/lib/dates";
 
 const asString = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
 export const lockerSchema = z.object({
   name: requiredText("Name", 60),
-  number: optionalText("Schließfachnummer", 20),
+  number: requiredText("Schließfachnummer", 20),
   location: optionalText("Standort", 120),
   purpose: optionalText("Verwendung", 120),
   /** Leer = nicht bezahlt / unbekannt */
@@ -21,17 +21,14 @@ export const lockerSchema = z.object({
     return date;
   }),
   notes: optionalText("Notizen", 1000),
-  /** Leer = unverändert (beim Bearbeiten) bzw. kein Code (beim Anlegen) */
+  /** PIN aus Ziffern und/oder Buchstaben. Beim Bearbeiten: leer = unverändert. */
   code: z.preprocess(
     asString,
     z
       .string()
-      .max(12, "Die PIN darf höchstens 12 Ziffern haben.")
-      .refine((v) => v === "" || /^\d{3,12}$/.test(v), "Die PIN besteht aus 3 bis 12 Ziffern."),
+      .max(20, "Die PIN darf höchstens 20 Zeichen haben.")
+      .refine((v) => v === "" || /^[\p{L}\p{N}]+$/u.test(v), "Die PIN besteht nur aus Ziffern und/oder Buchstaben (ohne Leerzeichen)."),
   ),
-  password: z.preprocess(asString, z.string().max(64, "Das Passwort darf höchstens 64 Zeichen haben.")),
-  clearCode: checkbox,
-  clearPassword: checkbox,
   roles: z
     .array(z.enum(ROLES as [(typeof ROLES)[number], ...(typeof ROLES)[number][]]))
     // Der President hat immer Zugriff (IT sieht ohnehin alles), Hangarounds nie.
