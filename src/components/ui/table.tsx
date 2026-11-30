@@ -3,10 +3,11 @@ import type { ComponentProps } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export function Table({ className, ...props }: ComponentProps<"table">) {
+/** `fit`: ohne Mindestbreite, für schmale Tabellen in Karten. */
+export function Table({ className, fit = false, ...props }: ComponentProps<"table"> & { fit?: boolean }) {
   return (
     <div className="overflow-x-auto scrollbar-thin">
-      <table className={cn("w-full min-w-[640px] border-collapse text-left text-sm", className)} {...props} />
+      <table className={cn("w-full border-collapse text-left text-sm", !fit && "min-w-[640px]", className)} {...props} />
     </div>
   );
 }

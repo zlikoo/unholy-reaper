@@ -31,7 +31,7 @@ export default async function LockerPage({ params }: PageProps<"/schliessfaecher
     where: { AND: [{ id }, lockerWhere(user)] },
     include: {
       access: true,
-      weapons: { where: { status: "IN_STOCK" }, orderBy: [{ name: "asc" }, { serialNumber: "asc" }] },
+      weapons: { where: { status: "IN_STOCK" }, orderBy: { name: "asc" } },
       movements: {
         orderBy: { date: "desc" },
         take: 15,
@@ -108,7 +108,6 @@ export default async function LockerPage({ params }: PageProps<"/schliessfaecher
                   <Link href={`/waffenlager/${w.id}`} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-panel-2/40">
                     <span className="min-w-0 text-sm text-bone">
                       {w.name}
-                      {w.serialNumber && <span className="block text-xs text-ash">SN {w.serialNumber}</span>}
                     </span>
                     <span className="font-display text-lg text-bone">{w.quantity}×</span>
                   </Link>

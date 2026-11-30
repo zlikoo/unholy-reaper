@@ -136,7 +136,6 @@ export default async function MemberPage({ params }: PageProps<"/mitglieder/[id]
                 <li key={w.id} className="flex items-center justify-between gap-2 px-5 py-3">
                   <Link href={`/waffenlager/${w.id}`} className="min-w-0 text-sm text-bone hover:text-red-300">
                     {w.quantity}× {w.name}
-                    {w.serialNumber && <span className="block text-xs text-ash">SN {w.serialNumber}</span>}
                   </Link>
                   <Badge tone={WEAPON_STATUS_TONES[w.status]}>{WEAPON_STATUS_LABELS[w.status]}</Badge>
                 </li>

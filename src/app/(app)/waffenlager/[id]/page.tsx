@@ -41,9 +41,9 @@ export default async function WeaponPage({ params }: PageProps<"/waffenlager/[id
 
   const canEdit = can(user, "weapons.edit");
   const [history, lockers, members, lastIssue] = await Promise.all([
-    // Historie über alle Posten mit gleicher Waffe und Seriennummer (Posten werden geteilt/zusammengeführt)
+    // Historie über alle Posten mit gleicher Waffe (Posten werden geteilt/zusammengeführt)
     db.weaponMovement.findMany({
-      where: { AND: [{ weaponName: weapon.name, serialNumber: weapon.serialNumber }, movementWhere(user)] },
+      where: { AND: [{ weaponName: weapon.name }, movementWhere(user)] },
       include: { member: person, performedBy: person },
       orderBy: [{ date: "desc" }, { createdAt: "desc" }],
       take: 40,
@@ -62,7 +62,7 @@ export default async function WeaponPage({ params }: PageProps<"/waffenlager/[id
     <>
       <PageHeader
         title={weapon.name}
-        description={weapon.serialNumber ? `Seriennummer ${weapon.serialNumber}` : "Ohne Seriennummer"}
+        description={`${weapon.quantity} Stück`}
         back={<BackLink href="/waffenlager">Zum Waffenlager</BackLink>}
         actions={<Badge tone={WEAPON_STATUS_TONES[weapon.status]}>{WEAPON_STATUS_LABELS[weapon.status]}</Badge>}
       />

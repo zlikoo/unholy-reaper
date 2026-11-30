@@ -15,8 +15,7 @@ import { canAccessLocker, weaponWhere } from "@/features/lockers/access";
 import { InventoryConflictError, mergeIntoStock, moveQuantity } from "./inventory";
 import { issueSchema, lostSchema, returnSchema, weaponCreateSchema, weaponUpdateSchema } from "./schemas";
 
-const itemLabel = (quantity: number, weapon: { name: string; serialNumber: string | null }) =>
-  `${quantity}× ${weapon.name}${weapon.serialNumber ? ` (SN ${weapon.serialNumber})` : ""}`;
+const itemLabel = (quantity: number, weapon: { name: string }) => `${quantity}× ${weapon.name}`;
 
 async function lockerName(lockerId: string | null) {
   if (!lockerId) return null;
@@ -95,7 +94,7 @@ export async function createWeaponAction(_prev: ActionState, formData: FormData)
     const created = await tx.weapon.create({
       data: {
         name: data.name,
-        serialNumber: data.serialNumber,
+        serialNumber: null,
         quantity: data.quantity,
         lockerId: data.lockerId,
         notes: data.notes,
@@ -150,7 +149,6 @@ export async function updateWeaponAction(weaponId: string, _prev: ActionState, f
 
   const changes = collectChanges({
     Waffe: [weapon.name, data.name],
-    Seriennummer: [weapon.serialNumber, data.serialNumber],
     Menge: [weapon.quantity, data.quantity],
     Schließfach: [await lockerName(weapon.lockerId), await lockerName(lockerId)],
     Notizen: [weapon.notes, data.notes],
@@ -159,7 +157,8 @@ export async function updateWeaponAction(weaponId: string, _prev: ActionState, f
   const row = await db.$transaction(async (tx) => {
     const updated = await tx.weapon.update({
       where: { id: weapon.id },
-      data: { name: data.name, serialNumber: data.serialNumber, quantity: data.quantity, notes: data.notes, lockerId },
+      // Seriennummern gibt es im Spiel nicht; alte Werte werden beim Bearbeiten entfernt.
+      data: { name: data.name, serialNumber: null, quantity: data.quantity, notes: data.notes, lockerId },
     });
     if (Object.keys(changes).length > 0) {
       await logActivity(

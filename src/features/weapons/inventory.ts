@@ -20,7 +20,7 @@ type Target = {
 
 /**
  * Führt einen Lagerposten mit einem gleichartigen Posten im selben Fach zusammen
- * (gleiche Waffe, gleiche Seriennummer, Status "im Lager"). Die Historie wandert mit.
+ * (gleiche Waffe, Status "im Lager"). Die Historie wandert mit.
  */
 async function mergeIntoStock(tx: Tx, row: Weapon): Promise<Weapon> {
   if (row.status !== "IN_STOCK") return row;
@@ -29,7 +29,6 @@ async function mergeIntoStock(tx: Tx, row: Weapon): Promise<Weapon> {
       id: { not: row.id },
       status: "IN_STOCK",
       name: row.name,
-      serialNumber: row.serialNumber,
       lockerId: row.lockerId,
     },
   });

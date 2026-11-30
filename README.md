@@ -147,7 +147,7 @@ Miete: Jedes Fach muss alle 14 Tage bezahlt werden, sonst ist es nicht zugängli
 
 Wichtig: Wird `SECRET_KEY` geändert, lassen sich vorhandene PINs nicht mehr entschlüsseln und müssen neu eingetragen werden.
 
-Waffen im Lager liegen in einem Schließfach. Wer ein Fach nicht sehen darf, sieht auch dessen Inhalt nicht. Ausgegebene Waffen sind bei der Person und für alle Mitglieder sichtbar. Wird nur ein Teil eines Postens ausgegeben (z. B. 5 von 30 Schachteln Munition), teilt die App den Posten auf; bei der Rückgabe wird er wieder mit dem gleichen Posten im Fach zusammengeführt. Die Historie bleibt dabei vollständig erhalten.
+Waffen im Lager liegen in einem Schließfach. Wer ein Fach nicht sehen darf, sieht auch dessen Inhalt nicht. Ausgegebene Waffen sind bei der Person und für alle Mitglieder sichtbar. Wird nur ein Teil eines Postens ausgegeben (z. B. 5 von 30 Schachteln Munition), teilt die App den Posten auf; bei der Rückgabe wird er wieder mit dem gleichen Posten im Fach zusammengeführt. Seriennummern gibt es im Spiel nicht, die App fragt daher keine ab. Die Historie bleibt dabei vollständig erhalten.
 
 ## Logo austauschen
 

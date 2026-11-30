@@ -39,7 +39,6 @@ export default async function WeaponsPage({ searchParams }: PageProps<"/waffenla
       ? {
           OR: [
             { name: textContains(q) },
-            { serialNumber: textContains(q) },
             { holder: { is: { OR: [{ name: textContains(q) }, { roadName: textContains(q) }] } } },
           ],
         }
@@ -50,7 +49,7 @@ export default async function WeaponsPage({ searchParams }: PageProps<"/waffenla
     holder: { select: { id: true, name: true, roadName: true } },
     locker: { select: { id: true, name: true, number: true } },
   } as const;
-  const orderBy = [{ name: "asc" as const }, { serialNumber: "asc" as const }];
+  const orderBy = [{ name: "asc" as const }, { quantity: "desc" as const }];
   const hasFilter = Boolean(q || status || lockerFilter);
   // Ohne Filter reicht eine Abfrage für Übersicht und Liste.
   const [all, filtered] = await Promise.all([
@@ -102,7 +101,7 @@ export default async function WeaponsPage({ searchParams }: PageProps<"/waffenla
           {stock.length === 0 ? (
             <p className="px-5 py-4 text-sm text-ash">Noch nichts eingelagert.</p>
           ) : (
-            <Table className="min-w-0">
+            <Table fit>
               <thead>
                 <tr>
                   <TH>Waffe</TH>
@@ -148,7 +147,6 @@ export default async function WeaponsPage({ searchParams }: PageProps<"/waffenla
                           className="inline-block rounded border border-line bg-ink/60 px-2 py-0.5 text-xs text-ash hover:border-brass/50 hover:text-bone"
                         >
                           {w.quantity}× {w.name}
-                          {w.serialNumber && ` · ${w.serialNumber}`}
                         </Link>
                       </li>
                     ))}
@@ -164,7 +162,7 @@ export default async function WeaponsPage({ searchParams }: PageProps<"/waffenla
         <CardHeader title="Alle Posten" description={`${rows.length} Posten${q || status || lockerFilter ? " (gefiltert)" : ""}`} />
         <div className="border-b border-line px-4 py-3 sm:px-5">
           <FilterForm action="/waffenlager">
-            <SearchInput defaultValue={q} placeholder="Waffe, Seriennummer oder Mitglied" />
+            <SearchInput defaultValue={q} placeholder="Waffe oder Mitglied" />
             <FilterSelect name="status" label="Status" defaultValue={status} options={WEAPON_STATUSES.map((s) => ({ value: s, label: WEAPON_STATUS_LABELS[s] }))} />
             <FilterSelect name="fach" label="Fach" defaultValue={lockerFilter} options={lockers.map((l) => ({ value: l.id, label: l.label }))} />
           </FilterForm>
@@ -187,8 +185,7 @@ export default async function WeaponsPage({ searchParams }: PageProps<"/waffenla
                       <Badge tone={WEAPON_STATUS_TONES[w.status]}>{WEAPON_STATUS_LABELS[w.status]}</Badge>
                     </div>
                     <p className="text-xs text-ash">
-                      {w.serialNumber ? `SN ${w.serialNumber}` : "ohne Seriennummer"}
-                      {w.locker && ` · ${w.locker.name}`}
+                      {w.locker ? w.locker.name : w.status === "IN_STOCK" ? "ohne Fach" : ""}
                       {w.holder && ` · ${w.status === "LOST" ? "zuletzt bei" : "bei"} ${memberDisplayName(w.holder)}`}
                     </p>
                   </Link>
@@ -200,7 +197,6 @@ export default async function WeaponsPage({ searchParams }: PageProps<"/waffenla
                 <thead>
                   <tr>
                     <TH>Waffe</TH>
-                    <TH>Seriennummer</TH>
                     <TH className="text-right">Menge</TH>
                     <TH>Status</TH>
                     <TH>Fach / ausgegeben an</TH>
@@ -215,7 +211,6 @@ export default async function WeaponsPage({ searchParams }: PageProps<"/waffenla
                           {w.name}
                         </Link>
                       </TD>
-                      <TD className="font-mono text-xs text-ash">{w.serialNumber ?? "–"}</TD>
                       <TD className="text-right font-display text-base">{w.quantity}</TD>
                       <TD>
                         <Badge tone={WEAPON_STATUS_TONES[w.status]}>{WEAPON_STATUS_LABELS[w.status]}</Badge>

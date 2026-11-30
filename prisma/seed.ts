@@ -241,20 +241,20 @@ async function main() {
     notes?: string;
   };
   const weaponData: WeaponSeed[] = [
-    { name: "Pistole .50", serialNumber: "UR-P-001", quantity: 1, status: "IN_STOCK", locker: "keller" },
-    { name: "Pistole .50", serialNumber: "UR-P-002", quantity: 1, status: "ISSUED", holder: "bones", issuedDaysAgo: 12, fromLocker: "keller" },
-    { name: "Combat Pistol", serialNumber: "UR-P-003", quantity: 1, status: "ISSUED", holder: "grim", issuedDaysAgo: 30, fromLocker: "kammer" },
-    { name: "Micro SMG", serialNumber: "UR-S-011", quantity: 1, status: "IN_STOCK", locker: "kammer" },
-    { name: "Pump Shotgun", serialNumber: "UR-SG-07", quantity: 1, status: "ISSUED", holder: "spoke", issuedDaysAgo: 5, fromLocker: "keller" },
-    { name: "Pump Shotgun", serialNumber: "UR-SG-08", quantity: 1, status: "IN_STOCK", locker: "kammer" },
-    { name: "Sawed-Off Shotgun", serialNumber: "UR-SG-02", quantity: 1, status: "LOST", holder: "smoke", notes: "Bei Polizeikontrolle verloren." },
+    { name: "Pistole .50", quantity: 1, status: "IN_STOCK", locker: "keller" },
+    { name: "Pistole .50", quantity: 1, status: "ISSUED", holder: "bones", issuedDaysAgo: 12, fromLocker: "keller" },
+    { name: "Combat Pistol", quantity: 1, status: "ISSUED", holder: "grim", issuedDaysAgo: 30, fromLocker: "kammer" },
+    { name: "Micro SMG", quantity: 1, status: "IN_STOCK", locker: "kammer" },
+    { name: "Pump Shotgun", quantity: 1, status: "ISSUED", holder: "spoke", issuedDaysAgo: 5, fromLocker: "keller" },
+    { name: "Pump Shotgun", quantity: 1, status: "IN_STOCK", locker: "kammer" },
+    { name: "Sawed-Off Shotgun", quantity: 1, status: "LOST", holder: "smoke", notes: "Bei Polizeikontrolle verloren." },
     { name: "Messer", quantity: 6, status: "IN_STOCK", locker: "werkstatt" },
     { name: "Schlagstock", quantity: 4, status: "IN_STOCK", locker: "werkstatt" },
     { name: "Munition 9mm (Schachtel)", quantity: 30, status: "IN_STOCK", locker: "keller" },
     { name: "Munition 9mm (Schachtel)", quantity: 10, status: "ISSUED", holder: "rust", issuedDaysAgo: 2, fromLocker: "keller" },
     { name: "Schutzweste", quantity: 5, status: "IN_STOCK", locker: "keller" },
     { name: "Schutzweste", quantity: 2, status: "ISSUED", holder: "hatchet", issuedDaysAgo: 3, fromLocker: "keller" },
-    { name: "Assault Rifle", serialNumber: "UR-AR-001", quantity: 2, status: "IN_STOCK", locker: "reserve", notes: "Nur auf Anweisung des Presidents." },
+    { name: "Assault Rifle", quantity: 2, status: "IN_STOCK", locker: "reserve", notes: "Nur auf Anweisung des Presidents." },
   ];
 
   for (const w of weaponData) {

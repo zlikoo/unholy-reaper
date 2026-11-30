@@ -214,7 +214,6 @@ export default async function DashboardPage() {
                   <span className="text-bone">
                     {w.quantity}× {w.name}
                   </span>
-                  {w.serialNumber && <span className="font-mono text-xs text-ash">{w.serialNumber}</span>}
                 </Link>
               ))}
               {myVehicles.map((v) => (

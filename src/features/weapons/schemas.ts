@@ -5,7 +5,6 @@ const MAX_QUANTITY = 100_000;
 
 export const weaponCreateSchema = z.object({
   name: requiredText("Waffe", 80),
-  serialNumber: optionalText("Seriennummer", 40),
   quantity: positiveInt("Menge", MAX_QUANTITY),
   lockerId: optionalId,
   date: dateTimeField("Datum"),
@@ -14,7 +13,6 @@ export const weaponCreateSchema = z.object({
 
 export const weaponUpdateSchema = z.object({
   name: requiredText("Waffe", 80),
-  serialNumber: optionalText("Seriennummer", 40),
   quantity: positiveInt("Menge", MAX_QUANTITY),
   lockerId: optionalId,
   notes: optionalText("Notizen", 1000),

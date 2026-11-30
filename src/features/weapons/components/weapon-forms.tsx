@@ -44,9 +44,6 @@ export function WeaponCreateForm({ action, lockers }: { action: Action; lockers:
         <Field name="name" label="Waffe / Gegenstand">
           <Input name="name" placeholder="z. B. Pistole .50" maxLength={80} required />
         </Field>
-        <Field name="serialNumber" label="Seriennummer" hint="Frei wählbar, optional.">
-          <Input name="serialNumber" placeholder="z. B. UR-P-004" maxLength={40} />
-        </Field>
         <Field name="quantity" label="Menge">
           <Input name="quantity" type="number" min={1} defaultValue={1} required />
         </Field>
@@ -67,7 +64,7 @@ export function WeaponEditForm({
   lockers,
 }: {
   action: Action;
-  weapon: { name: string; serialNumber: string | null; quantity: number; notes: string | null; lockerId: string | null; status: string };
+  weapon: { name: string; quantity: number; notes: string | null; lockerId: string | null; status: string };
   lockers: LockerOption[];
 }) {
   return (
@@ -75,9 +72,6 @@ export function WeaponEditForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <Field name="name" label="Waffe / Gegenstand">
           <Input name="name" defaultValue={weapon.name} maxLength={80} required />
-        </Field>
-        <Field name="serialNumber" label="Seriennummer">
-          <Input name="serialNumber" defaultValue={weapon.serialNumber ?? ""} maxLength={40} />
         </Field>
         <Field name="quantity" label="Menge" hint="Nur zur Korrektur, z. B. nach einer Inventur.">
           <Input name="quantity" type="number" min={1} defaultValue={weapon.quantity} required />
