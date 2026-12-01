@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Pencil, X } from "lucide-react";
+import { Pencil, RefreshCw, X } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
 import { initialActionState } from "@/lib/action-state";
 import { inputBaseClasses } from "@/components/ui/styles";
 import { cn } from "@/lib/utils";
-import { updateRadioAction } from "../actions";
+import { rotateRadioAction, updateRadioAction } from "../actions";
 import { RADIO_CHANNELS, type RadioChannels } from "../channels";
 
 export function RadioPanel({
@@ -16,12 +16,21 @@ export function RadioPanel({
   canEdit,
 }: {
   channels: RadioChannels;
-  updated: { text: string; exact: string } | null;
+  updated: { text: string; exact: string; next: string | null; nextExact?: string } | null;
   canEdit: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+
+  function rotate() {
+    if (!window.confirm("Funk aufgeflogen? Primary, Secondary und Auto werden sofort neu erzeugt.")) return;
+    startTransition(async () => {
+      const result = await rotateRadioAction();
+      setError(result.status === "error" ? (result.message ?? "Fehler") : null);
+      setEditing(false);
+    });
+  }
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -53,6 +62,19 @@ export function RadioPanel({
             title={editing ? "Abbrechen" : "Bearbeiten"}
           >
             {editing ? <X className="size-3.5" /> : <Pencil className="size-3.5" />}
+          </button>
+        )}
+        {canEdit && !editing && (
+          <button
+            type="button"
+            onClick={rotate}
+            disabled={pending}
+            className="ml-auto inline-flex items-center gap-1.5 rounded px-2 py-1 text-xs text-ash transition-colors hover:bg-panel-2 hover:text-bone disabled:opacity-50"
+            aria-label="Funk aufgeflogen: neue Kanäle erzeugen"
+            title="Funk aufgeflogen? Neue Kanäle erzeugen"
+          >
+            <RefreshCw className={cn("size-3.5", pending && "animate-spin motion-reduce:animate-none")} aria-hidden />
+            Aufgeflogen
           </button>
         )}
       </div>
@@ -96,9 +118,11 @@ export function RadioPanel({
             </button>
           </div>
         ) : (
-          <p className="text-xs text-ash" title={updated?.exact}>
-            {updated ? updated.text : "Noch keine Kanäle eingetragen."}
-          </p>
+          <div className="space-y-0.5 text-xs text-ash">
+            <p title={updated?.exact}>{updated ? updated.text : "Noch keine Kanäle eingetragen."}</p>
+            {updated?.next && <p title={updated.nextExact}>{updated.next}</p>}
+            {error && <p className="text-red-300">{error}</p>}
+          </div>
         )}
       </div>
     </form>

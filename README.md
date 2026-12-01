@@ -163,7 +163,7 @@ Jeder Aushang mit Termin bekommt Knöpfe für „Bin dabei“, „Vielleicht“ 
 
 ## Funk
 
-Auf dem Dashboard steht für alle ab Prospect die Karte „Funk“ mit den Kanälen Primary, Secondary und Auto, jeweils mit Kopier-Symbol, dazu wann und von wem sie zuletzt geändert wurden. Ändern darf jeder außer Hangarounds über den Stift neben „Funk“ direkt in der Karte; jede Änderung steht im Log.
+Auf dem Dashboard steht für alle ab Prospect die Karte „Funk“ mit den Kanälen Primary, Secondary und Auto, jeweils mit Kopier-Symbol, dazu wann und von wem sie zuletzt geändert wurden. Ändern darf jeder außer Hangarounds über den Stift neben „Funk“ direkt in der Karte. Alle 24 Stunden erzeugt die App automatisch neue Zufallskanäle (beim nächsten Öffnen des Dashboards, nur einmal auch bei gleichzeitigen Aufrufen); eine manuelle Änderung startet die 24 Stunden neu. Ist der Funk aufgeflogen, erzeugt der Knopf „Aufgeflogen“ sofort neue Kanäle. Neue Werte übernehmen das bisherige Format (z. B. „112.4“ oder „5“) und liegen zwischen 20 und 499, weil niedrige Kanäle auf vielen Servern für Polizei und Rettungsdienst reserviert sind. Jede Änderung steht im Log.
 
 ## Rezepte
 

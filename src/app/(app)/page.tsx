@@ -66,7 +66,7 @@ export default async function DashboardPage() {
       ? db.meeting.findFirst({ where: { date: { gte: now } }, orderBy: { date: "asc" }, select: { id: true, title: true, date: true, location: true } })
       : null,
     db.warning.count({ where: { memberId: user.id, status: "OPEN" } }),
-    getRadio(),
+    getRadio({ autoRotate: true }),
   ]);
   const duesBehind = duesRows.filter((r) => r.status.state === "overdue" || r.status.state === "never").length;
 

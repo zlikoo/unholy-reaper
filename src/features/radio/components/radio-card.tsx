@@ -3,16 +3,20 @@ import { formatDateTime, formatRelative } from "@/lib/format";
 import type { RadioChannels } from "../channels";
 import { RadioPanel } from "./radio-panel";
 
-/** Funkkanäle auf dem Dashboard: Primary, Secondary, Auto, mit letzter Änderung. */
+/** Funkkanäle auf dem Dashboard: Primary, Secondary, Auto, mit letzter Änderung und nächstem Wechsel. */
 export function RadioCard({
   channels,
   updatedAt,
   updatedBy,
+  automatic,
+  nextRotation,
   canEdit,
 }: {
   channels: RadioChannels;
   updatedAt: Date | null;
   updatedBy: { name: string; roadName: string | null } | null;
+  automatic: boolean;
+  nextRotation: Date | null;
   canEdit: boolean;
 }) {
   const hasValues = Object.values(channels).some(Boolean);
@@ -20,8 +24,12 @@ export function RadioCard({
   const updated =
     updatedAt && hasValues
       ? {
-          text: `Zuletzt geändert ${formatRelative(updatedAt)}${updatedBy ? ` von ${updatedBy.roadName ?? updatedBy.name}` : ""}`,
+          text: automatic
+            ? `Automatisch neu erzeugt ${formatRelative(updatedAt)}`
+            : `Zuletzt geändert ${formatRelative(updatedAt)}${updatedBy ? ` von ${updatedBy.roadName ?? updatedBy.name}` : ""}`,
           exact: formatDateTime(updatedAt),
+          next: nextRotation ? `Nächster Wechsel ${formatRelative(nextRotation)}` : null,
+          nextExact: nextRotation ? formatDateTime(nextRotation) : undefined,
         }
       : null;
   return (
