@@ -135,7 +135,7 @@ async function main() {
   await db.setting.create({ data: { key: "treasury.approvalThreshold", value: "10000" } });
   await db.setting.create({ data: { key: "dues.weeklyAmount", value: "500" } });
   await db.setting.create({
-    data: { key: "radio.channels", value: JSON.stringify({ primary: "112.4", secondary: "113.8", auto: "5", updatedById: u("bones") }) },
+    data: { key: "radio.channels", value: JSON.stringify({ primary: "312", secondary: "487", auto: "205", updatedById: u("bones") }) },
   });
 
   // ---------------------------------------------------------------- Fahrzeuge

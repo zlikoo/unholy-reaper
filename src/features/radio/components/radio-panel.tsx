@@ -92,7 +92,10 @@ export function RadioPanel({
                   id={`radio-input-${c.key}`}
                   name={c.key}
                   defaultValue={value ?? ""}
-                  maxLength={20}
+                  maxLength={3}
+                  inputMode="numeric"
+                  pattern="[1-9][0-9]{2}"
+                  title="Dreistellige Zahl (100 bis 999)"
                   autoComplete="off"
                   className={cn(inputBaseClasses, "h-8 w-32 text-right font-mono")}
                 />
