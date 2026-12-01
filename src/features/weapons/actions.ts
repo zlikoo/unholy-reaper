@@ -6,7 +6,7 @@ import type { Weapon } from "@/generated/prisma/client";
 import type { WeaponMovementType } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import { actionError, actionSuccess, noPermission, validationError, type ActionState } from "@/lib/action-state";
-import { memberDisplayName } from "@/lib/labels";
+import { memberDisplayName, WEAPON_KIND_LABELS } from "@/lib/labels";
 import { formToObject } from "@/lib/validation";
 import { collectChanges, describeChanges, logActivity } from "@/features/activity/log";
 import { can } from "@/features/auth/permissions";
@@ -94,6 +94,7 @@ export async function createWeaponAction(_prev: ActionState, formData: FormData)
     const created = await tx.weapon.create({
       data: {
         name: data.name,
+        kind: data.kind,
         serialNumber: null,
         quantity: data.quantity,
         lockerId: data.lockerId,
@@ -118,7 +119,7 @@ export async function createWeaponAction(_prev: ActionState, formData: FormData)
         action: "weapon.create",
         entityType: "WEAPON",
         entityId: merged.id,
-        summary: `${itemLabel(data.quantity, data)} eingelagert${targetLocker ? ` in ${targetLocker}` : ""}`,
+        summary: `${itemLabel(data.quantity, data)} (${WEAPON_KIND_LABELS[data.kind]}) eingelagert${targetLocker ? ` in ${targetLocker}` : ""}`,
       },
       tx,
     );
@@ -148,7 +149,8 @@ export async function updateWeaponAction(weaponId: string, _prev: ActionState, f
   }
 
   const changes = collectChanges({
-    Waffe: [weapon.name, data.name],
+    Art: [WEAPON_KIND_LABELS[weapon.kind], WEAPON_KIND_LABELS[data.kind]],
+    Bezeichnung: [weapon.name, data.name],
     Menge: [weapon.quantity, data.quantity],
     Schließfach: [await lockerName(weapon.lockerId), await lockerName(lockerId)],
     Notizen: [weapon.notes, data.notes],
@@ -158,7 +160,7 @@ export async function updateWeaponAction(weaponId: string, _prev: ActionState, f
     const updated = await tx.weapon.update({
       where: { id: weapon.id },
       // Seriennummern gibt es im Spiel nicht; alte Werte werden beim Bearbeiten entfernt.
-      data: { name: data.name, serialNumber: null, quantity: data.quantity, notes: data.notes, lockerId },
+      data: { name: data.name, kind: data.kind, serialNumber: null, quantity: data.quantity, notes: data.notes, lockerId },
     });
     if (Object.keys(changes).length > 0) {
       await logActivity(

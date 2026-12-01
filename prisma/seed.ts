@@ -14,6 +14,7 @@ import type { Role } from "../src/generated/prisma/enums";
 import { DEFAULT_RULES } from "../src/features/rules/default-rules";
 import { DEFAULT_PRICE_LIST } from "../src/features/prices/default-prices";
 import { DEFAULT_RECIPES } from "../src/features/recipes/default-recipes";
+import { guessWeaponKind } from "../src/features/weapons/kind";
 
 const DEMO_PASSWORD = "reaper123";
 const db = createPrismaClient();
@@ -440,6 +441,11 @@ async function main() {
     { name: "Schutzweste", quantity: 5, status: "IN_STOCK", locker: "keller" },
     { name: "Schutzweste", quantity: 2, status: "ISSUED", holder: "hatchet", issuedDaysAgo: 3, fromLocker: "keller" },
     { name: "Assault Rifle", quantity: 2, status: "IN_STOCK", locker: "reserve", notes: "Nur auf Anweisung des Presidents." },
+    { name: "45 ACP", quantity: 120, status: "IN_STOCK", locker: "kammer" },
+    { name: "556 NATO", quantity: 200, status: "IN_STOCK", locker: "kammer" },
+    { name: "65 SCHROT", quantity: 48, status: "IN_STOCK", locker: "kammer" },
+    { name: "Molotov", quantity: 6, status: "IN_STOCK", locker: "keller" },
+    { name: "Nagelband", quantity: 2, status: "IN_STOCK", locker: "werkstatt" },
   ];
 
   for (const w of weaponData) {
@@ -447,6 +453,7 @@ async function main() {
     const weapon = await db.weapon.create({
       data: {
         name: w.name,
+        kind: guessWeaponKind(w.name) ?? "WEAPON",
         serialNumber: w.serialNumber ?? null,
         quantity: w.quantity,
         status: w.status,

@@ -1,10 +1,13 @@
 import { z } from "zod";
-import { dateTimeField, optionalId, optionalText, positiveInt, requiredText } from "@/lib/validation";
+import { dateTimeField, enumField, optionalId, optionalText, positiveInt, requiredText } from "@/lib/validation";
+
+const kind = enumField(["WEAPON", "AMMO", "GEAR"] as const, "Waffe, Munition oder Ausrüstung");
 
 const MAX_QUANTITY = 100_000;
 
 export const weaponCreateSchema = z.object({
-  name: requiredText("Waffe", 80),
+  kind,
+  name: requiredText("Bezeichnung", 80),
   quantity: positiveInt("Menge", MAX_QUANTITY),
   lockerId: optionalId,
   date: dateTimeField("Datum"),
@@ -12,7 +15,8 @@ export const weaponCreateSchema = z.object({
 });
 
 export const weaponUpdateSchema = z.object({
-  name: requiredText("Waffe", 80),
+  kind,
+  name: requiredText("Bezeichnung", 80),
   quantity: positiveInt("Menge", MAX_QUANTITY),
   lockerId: optionalId,
   notes: optionalText("Notizen", 1000),

@@ -58,6 +58,12 @@ enum TransactionStatus {
   REJECTED
 }
 
+enum WeaponKind {
+  WEAPON
+  AMMO
+  GEAR
+}
+
 enum WeaponStatus {
   IN_STOCK
   ISSUED
@@ -220,6 +226,8 @@ model Transaction {
 model Weapon {
   id           String       @id @default(cuid())
   name         String
+  /// Waffe, Munition oder Ausrüstung (wird beim Einlagern angegeben)
+  kind         WeaponKind   @default(WEAPON)
   serialNumber String?
   quantity     Int
   status       WeaponStatus @default(IN_STOCK)
@@ -277,7 +285,7 @@ model Locker {
   location          String?
   /// Wofür das Fach genutzt wird, z. B. "Moonshine / Muffins"
   /// Besitzer: auf wen das Fach läuft (Spalte heißt aus historischen Gründen "purpose")
-  owner             String?  @map("purpose")
+  owner             String?   @map("purpose")
   /// Wann die Miete zuletzt bezahlt wurde
   paidAt            DateTime?
   /// Zahlenschloss-Code, AES-256-GCM verschlüsselt

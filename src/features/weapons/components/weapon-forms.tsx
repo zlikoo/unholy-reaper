@@ -3,6 +3,9 @@ import type { ActionState } from "@/lib/action-state";
 import { toDateTimeInputValue } from "@/lib/dates";
 import type { LockerOption } from "@/features/lockers/access";
 import type { MemberOption } from "@/features/members/queries";
+import type { WeaponKind } from "@/generated/prisma/enums";
+import { WEAPON_KIND_LABELS, WEAPON_KINDS } from "@/lib/labels";
+import { KindNameFields, type NameSuggestions } from "./kind-name-fields";
 
 type Action = (state: ActionState, formData: FormData) => Promise<ActionState>;
 
@@ -37,13 +40,11 @@ function QuantityField({ max, defaultValue }: { max: number; defaultValue?: numb
   );
 }
 
-export function WeaponCreateForm({ action, lockers }: { action: Action; lockers: LockerOption[] }) {
+export function WeaponCreateForm({ action, lockers, suggestions }: { action: Action; lockers: LockerOption[]; suggestions: NameSuggestions }) {
   return (
     <ActionForm action={action} className="space-y-4">
+      <KindNameFields suggestions={suggestions} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field name="name" label="Waffe / Gegenstand">
-          <Input name="name" placeholder="z. B. Pistole .50" maxLength={80} required />
-        </Field>
         <Field name="quantity" label="Menge">
           <Input name="quantity" type="number" min={1} defaultValue={1} required />
         </Field>
@@ -64,13 +65,22 @@ export function WeaponEditForm({
   lockers,
 }: {
   action: Action;
-  weapon: { name: string; quantity: number; notes: string | null; lockerId: string | null; status: string };
+  weapon: { name: string; kind: WeaponKind; quantity: number; notes: string | null; lockerId: string | null; status: string };
   lockers: LockerOption[];
 }) {
   return (
     <ActionForm action={action} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field name="name" label="Waffe / Gegenstand">
+        <Field name="kind" label="Art">
+          <Select name="kind" defaultValue={weapon.kind}>
+            {WEAPON_KINDS.map((k) => (
+              <option key={k} value={k}>
+                {WEAPON_KIND_LABELS[k]}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field name="name" label="Bezeichnung">
           <Input name="name" defaultValue={weapon.name} maxLength={80} required />
         </Field>
         <Field name="quantity" label="Menge" hint="Nur zur Korrektur, z. B. nach einer Inventur.">

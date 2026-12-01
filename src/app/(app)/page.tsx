@@ -37,7 +37,7 @@ export default async function DashboardPage() {
     await Promise.all([
       getBalance(),
       db.vehicle.groupBy({ by: ["status"], _count: true }),
-      db.weapon.groupBy({ by: ["status"], where: weaponWhere(user), _sum: { quantity: true } }),
+      db.weapon.groupBy({ by: ["status", "kind"], where: weaponWhere(user), _sum: { quantity: true } }),
       db.user.groupBy({ by: ["role"], where: { active: true }, _count: true }),
       db.transaction.count({ where: { status: "PENDING" } }),
       db.post.findMany({
@@ -75,7 +75,8 @@ export default async function DashboardPage() {
     .sort((a, b) => compareRent(a.paidAt, b.paidAt));
   const vehicleCount = vehicleGroups.reduce((sum, g) => sum + g._count, 0);
   const vehiclesBy = (status: string) => vehicleGroups.find((g) => g.status === status)?._count ?? 0;
-  const weaponsBy = (status: string) => weaponGroups.find((g) => g.status === status)?._sum.quantity ?? 0;
+  const weaponsBy = (status: string, kind?: string) =>
+    weaponGroups.filter((g) => g.status === status && (!kind || g.kind === kind)).reduce((sum, g) => sum + (g._sum.quantity ?? 0), 0);
   const activeMembers = memberGroups.filter((g) => g.role !== "HANGAROUND").reduce((sum, g) => sum + g._count, 0);
   const prospects = memberGroups.find((g) => g.role === "PROSPECT")?._count ?? 0;
   const hangarounds = memberGroups.find((g) => g.role === "HANGAROUND")?._count ?? 0;
@@ -139,10 +140,10 @@ export default async function DashboardPage() {
         </Link>
         <Link href="/waffenlager" className="block rounded-lg focus-visible:outline-2 focus-visible:outline-blood-bright">
           <Stat
-            label="Waffenbestand"
-            value={formatNumber(weaponsBy("IN_STOCK"))}
+            label="Waffen im Lager"
+            value={formatNumber(weaponsBy("IN_STOCK", "WEAPON"))}
             icon={<Crosshair className="size-5" />}
-            sub={`Stück im Lager · ${formatNumber(weaponsBy("ISSUED"))} ausgegeben`}
+            sub={`${formatNumber(weaponsBy("IN_STOCK", "AMMO"))} Schuss Munition, ${formatNumber(weaponsBy("ISSUED"))} ausgegeben`}
             className="h-full"
           />
         </Link>

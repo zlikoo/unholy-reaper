@@ -63,6 +63,7 @@ export async function moveQuantity(tx: Tx, snapshot: Weapon, quantity: number, t
   const created = await tx.weapon.create({
     data: {
       name: weapon.name,
+      kind: weapon.kind,
       serialNumber: weapon.serialNumber,
       notes: weapon.notes,
       quantity,

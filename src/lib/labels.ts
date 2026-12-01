@@ -14,6 +14,7 @@ import {
   VehicleType,
   WarningStatus,
   WarningType,
+  WeaponKind,
   WeaponMovementType,
   WeaponStatus,
 } from "@/generated/prisma/enums";
@@ -119,6 +120,21 @@ export const TRANSACTION_STATUS_TONES: Record<TransactionStatus, BadgeTone> = {
   APPROVED: "green",
   PENDING: "amber",
   REJECTED: "zinc",
+};
+
+export const WEAPON_KINDS: WeaponKind[] = [WeaponKind.WEAPON, WeaponKind.AMMO, WeaponKind.GEAR];
+
+export const WEAPON_KIND_LABELS: Record<WeaponKind, string> = {
+  WEAPON: "Waffe",
+  AMMO: "Munition",
+  GEAR: "Ausrüstung",
+};
+
+/** Überschriften der Abschnitte im Lagerbestand */
+export const WEAPON_KIND_SECTIONS: Record<WeaponKind, string> = {
+  WEAPON: "Waffen",
+  AMMO: "Munition",
+  GEAR: "Ausrüstung",
 };
 
 export const WEAPON_STATUSES: WeaponStatus[] = [WeaponStatus.IN_STOCK, WeaponStatus.ISSUED, WeaponStatus.LOST];
