@@ -9,7 +9,9 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const hasSession = request.cookies.has(SESSION_COOKIE);
 
-  if (!hasSession && pathname !== "/login" && pathname !== "/setup") {
+  // /api/cron/… ruft Vercel ohne Sitzung auf, die Route prüft selbst CRON_SECRET.
+  const isPublic = pathname === "/login" || pathname === "/setup" || pathname.startsWith("/api/cron/");
+  if (!hasSession && !isPublic) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
   return NextResponse.next();

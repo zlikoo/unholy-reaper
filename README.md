@@ -271,6 +271,8 @@ Neon (über Vercel → Storage) funktioniert ebenso: Die Integration setzt `DATA
 
 Die Funktionen laufen in Dublin (`dub1` in `vercel.json`), nah an der Supabase-Datenbank in `eu-west-1`. Liegt die Datenbank woanders, die Region dort anpassen. Der Build-Befehl `npm run vercel-build` steht ebenfalls in `vercel.json` und wird beim Import automatisch übernommen. Er prüft zuerst, ob `DATABASE_URL`, `SECRET_KEY` und `SETUP_CODE` gesetzt sind, dann das Postgres-Schema, erzeugt den Client, wendet die Migrationen an und baut die App.
 
+Supabase pausiert kostenlose Projekte nach etwa einer Woche ohne Datenbankzugriffe. Damit das nicht passiert, ruft Vercel einmal am Tag (gegen 3:17 Uhr UTC, siehe `crons` in `vercel.json`) die Route `/api/cron/keepalive` auf, die eine kleine Abfrage macht. Das läuft automatisch und kostet im kostenlosen Tarif nichts. Optional kann man in Vercel die Variable `CRON_SECRET` (beliebige lange Zeichenkette) setzen; dann nimmt die Route nur noch Aufrufe von Vercel an. Ob der Ping läuft, steht in Vercel unter Settings → Cron Jobs.
+
 Erster Login: Beim ersten Aufruf leitet die App auf `/setup` um. Dort mit dem `SETUP_CODE` den ersten Account anlegen (mit Admin-Rechten und frei wählbarem Club-Rang); dabei werden auch die Clubregeln angelegt. Danach ist `/setup` gesperrt.
 
 Bei einer Schemaänderung: `prisma/schema.prisma` anpassen, lokal `npm run db:migrate` (SQLite), dann `npm run db:pg-schema` und eine Postgres-Migration erzeugen, zum Beispiel gegen eine lokale Postgres-Instanz aus `npx prisma dev`:
