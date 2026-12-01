@@ -19,6 +19,9 @@ import { lockerWhere, weaponWhere } from "@/features/lockers/access";
 import { RentBadge } from "@/features/lockers/components/rent-badge";
 import { compareRent, rentStatus } from "@/features/lockers/rent";
 import { getBalance } from "@/features/treasury/queries";
+import { casinoAccess } from "@/features/casino/access";
+import { countPendingCashouts } from "@/features/casino/queries";
+import { getCasinoSettings } from "@/features/casino/settings";
 import { db } from "@/lib/db";
 import { formatDateTime, formatMoney, formatNumber } from "@/lib/format";
 import { POST_CATEGORY_LABELS, ROLE_LABELS, VEHICLE_STATUS_LABELS, VEHICLE_STATUS_TONES } from "@/lib/labels";
@@ -58,7 +61,8 @@ export default async function DashboardPage() {
     ]);
 
   const owesDues = isDuesMember({ role: user.role, active: true });
-  const [myCoveredUntil, weeklyAmount, duesRows, nextChurch, myOpenWarnings, radio] = await Promise.all([
+  const casino = casinoAccess(user, (await getCasinoSettings()).released);
+  const [myCoveredUntil, weeklyAmount, duesRows, nextChurch, myOpenWarnings, radio, casinoCashouts] = await Promise.all([
     owesDues ? getCoveredUntil(user.id) : null,
     getDuesAmount(),
     can(user, "dues.view") ? getDuesOverview(now) : Promise.resolve([]),
@@ -67,6 +71,7 @@ export default async function DashboardPage() {
       : null,
     db.warning.count({ where: { memberId: user.id, status: "OPEN" } }),
     getRadio({ autoRotate: true }),
+    casino.manage ? countPendingCashouts() : 0,
   ]);
   const duesBehind = duesRows.filter((r) => r.status.state === "overdue" || r.status.state === "never").length;
 
@@ -91,6 +96,17 @@ export default async function DashboardPage() {
             {pendingCount === 1 ? "Eine Auszahlung wartet" : `${pendingCount} Auszahlungen warten`} auf Freigabe.{" "}
             <Link href="/kasse" className="font-semibold underline underline-offset-4">
               Zur Kasse
+            </Link>
+          </Alert>
+        </div>
+      )}
+
+      {casinoCashouts > 0 && (
+        <div className="mb-5">
+          <Alert tone="info">
+            {casinoCashouts === 1 ? "Ein Spieler wartet" : `${casinoCashouts} Spieler warten`} in der Spielhalle auf die Auszahlung.{" "}
+            <Link href="/spielhalle/verwaltung" className="font-semibold underline underline-offset-4">
+              Zur Verwaltung
             </Link>
           </Alert>
         </div>

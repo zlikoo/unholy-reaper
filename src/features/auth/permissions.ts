@@ -71,6 +71,10 @@ export const PERMISSIONS = {
   "warnings.view": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER, ROAD_CAPTAIN, ENFORCER],
   /** Verwarnungen anlegen und bearbeiten (Sergeant at Arms untersucht Regelverstöße, Enforcer setzt sie durch) */
   "warnings.manage": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, ENFORCER],
+  /** Spielhalle: mit freigeschaltetem Guthaben an der Slot-Maschine spielen (erst nach der Freigabe, siehe casino/access.ts) */
+  "casino.play": [...FULL_MEMBERS, PROSPECT],
+  /** Spielhalle: Sessions freischalten (Geld angenommen), Gewinne auszahlen, Statistik, Einstellungen */
+  "casino.manage": [PRESIDENT, VICE_PRESIDENT, TREASURER],
   /** Ränge vergeben und ändern */
   "members.manage": [PRESIDENT, VICE_PRESIDENT],
   /** Konten verwalten: anlegen, Passwort zurücksetzen, (de)aktivieren */

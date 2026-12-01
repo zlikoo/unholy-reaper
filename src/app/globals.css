@@ -17,6 +17,31 @@
   --color-blood-bright: #e0262f;
   --color-blood-dark: #5c0a0e;
   --color-brass: #c49a48;
+
+  /* Spielhalle: laufende Walze und kurzes Nachfedern beim Anhalten */
+  --animate-reel-spin: reel-spin 0.45s linear infinite;
+  --animate-reel-stop: reel-stop 0.28s ease-out;
+
+  @keyframes reel-spin {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-50%);
+    }
+  }
+
+  @keyframes reel-stop {
+    0% {
+      transform: translateY(-22%);
+    }
+    65% {
+      transform: translateY(5%);
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
 }
 
 @layer base {

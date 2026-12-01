@@ -16,6 +16,7 @@ Funktionen:
 - Waffenlager mit Aus- und Rückgabe (auch Teilmengen), „Wer hat was“ und Bestand getrennt nach Waffen, Munition und Ausrüstung
 - Preisliste für Waffen und Munition (Munition, Schuss, Joule, Reichweite) mit Bestellrechner
 - Rezepte (z. B. Moonshine, Hashmuffins): Schritte mit Teilen, was dabei herauskommt, Erlös und Abnehmer
+- Spielhalle: Slot-Maschine gegen die Clubkasse, Guthaben schalten Treasurer, President und Vice frei, Ein- und Auszahlungen landen automatisch in der Kasse
 - Schließfächer mit Nummer und PIN (verschlüsselt), 14-Tage-Miete mit Fälligkeitsanzeige, sichtbar nur für freigegebene Ränge
 - Mitgliederverwaltung mit Rang, Sponsor, Beitrittsdatum, Notizen, Aktiv/Inaktiv
 - Clubregeln, Hierarchie, Regeln für Hangarounds und Prospects (in der App pflegbar)
@@ -140,6 +141,8 @@ Lesen dürfen alle ab Prospect. Hangarounds sind keine Mitglieder und sehen nur 
 | Verwarnungen und Strikes eintragen, bearbeiten, erledigen | – | – | – | ✓ | – | – | ✓ | ✓ | ✓ | ✓ |
 | Beitragsliste sehen (wer bis wann bezahlt hat) | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
 | Beiträge buchen, Wochenbeitrag ändern | – | – | – | – | – | ✓ | – | – | ✓ | ✓ |
+| Spielhalle: spielen (mit freigeschaltetem Guthaben)² | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Spielhalle: Guthaben freischalten, auszahlen, Einstellungen² | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
 | Mitglieder aufnehmen, Ränge vergeben, Passwörter zurücksetzen | – | – | – | – | – | – | – | ✓¹ | ✓ | ✓ |
 | Aushänge veröffentlichen (eigene bearbeiten) | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Alle Aushänge bearbeiten, anpinnen | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ | ✓ |
@@ -147,7 +150,7 @@ Lesen dürfen alle ab Prospect. Hangarounds sind keine Mitglieder und sehen nur 
 | Clubregeln pflegen | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
 | Aktivitätslog einsehen | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
 
-**Admin (IT)** ist kein Rang, sondern ein Häkchen am Mitglied: Es gibt alle Rechte, unabhängig vom Club-Rang (z. B. „Fullpatch + Admin“). Admins dürfen auch ihren eigenen Rang ändern; das eigene Admin-Häkchen entziehen kann man sich nicht selbst. Der Vice President sieht alles, was der President sieht (auch Beitragsliste und alle Schließfächer). ¹ Der Vice vergibt weder den Rang President noch das Admin-Häkchen und kann President- und Admin-Konten nicht bearbeiten (auch kein Passwort-Reset).
+**Admin (IT)** ist kein Rang, sondern ein Häkchen am Mitglied: Es gibt alle Rechte, unabhängig vom Club-Rang (z. B. „Fullpatch + Admin“). Admins dürfen auch ihren eigenen Rang ändern; das eigene Admin-Häkchen entziehen kann man sich nicht selbst. Der Vice President sieht alles, was der President sieht (auch Beitragsliste und alle Schließfächer). ¹ Der Vice vergibt weder den Rang President noch das Admin-Häkchen und kann President- und Admin-Konten nicht bearbeiten (auch kein Passwort-Reset). ² Erst nach der Freigabe der Spielhalle; vorher sieht sie nur der Treasurer (und Admins).
 
 Zusätzliche Regeln bei Mitgliedern: Nur der President vergibt den Rang President und bearbeitet President-Konten. Niemand kann den eigenen Rang ändern oder sich selbst deaktivieren. Deaktivierte Mitglieder werden sofort abgemeldet.
 
@@ -208,6 +211,22 @@ Unter „Church“ (ab Fullpatch sichtbar) steht jede Clubversammlung mit Datum,
 ## Verwarnungen und Strikes
 
 Unter „Verwarnungen“ dokumentieren Sergeant at Arms, Enforcer, Vice President und President Regelverstöße: Mitglied, Art (Verwarnung oder Strike), Datum, verletzte Regel (Vorschläge aus den Clubregeln), Vorfall, Stellungnahme des Mitglieds und Konsequenz. Einträge sind „offen“, bis sie als „erledigt“ markiert werden. Officers und Enforcer sehen alle Einträge und auf der Mitgliedsseite die offenen; jedes Mitglied sieht nur die eigenen im Profil und bekommt bei offenen Einträgen einen Hinweis im Dashboard. Gegen sich selbst kann niemand etwas eintragen. Ein festes Strike-Limit gibt es nicht, die Konsequenz entscheidet der Club.
+
+## Spielhalle
+
+Unter „Spielhalle“ spielen Mitglieder an einer Slot-Maschine gegen die Clubkasse. Gespielt wird nur mit Guthaben, das vorher bezahlt wurde:
+
+1. Das Mitglied gibt Treasurer, President oder Vice das Geld im Spiel. Die schalten unter „Spielhalle → Verwaltung“ eine Session mit diesem Betrag frei. Das bucht eine Einzahlung in die Kasse (Kategorie „Spielhalle“). Läuft schon eine Session, wird sie aufgeladen.
+2. Das Mitglied dreht mit einem der Einsätze (Standard: 100, 250, 500, 1.000 $). Gewinne und Verluste ändern nur das Guthaben der Session; jeder Dreh wird gespeichert.
+3. Zum Aufhören fordert das Mitglied die Auszahlung an. Treasurer, President oder Vice geben das Geld im Spiel und klicken „ausgezahlt“. Das bucht die Auszahlung aus der Kasse (ohne Freigabeschritt). Ist das Guthaben bei 0, endet die Session ohne Buchung.
+
+Die Maschine hat drei Walzen mit Patch, Totenkopf, 13, Bike, Bier und Pik. Gewinne (inklusive Einsatz): 3 Patches 50×, 3 Totenköpfe 25×, 3× 13 12×, 3 Bikes 10×, 2 Patches 6×, 3 Bier 5×, 3 Pik 3×, 1 Patch 2×. Mit den Walzengewichten in `src/features/casino/slot.ts` zahlt die Maschine im Schnitt exakt 90 % der Einsätze zurück; etwa 30 % der Drehs gewinnen, der Jackpot fällt rechnerisch einmal in 1.158 Drehs. Das Ergebnis würfelt der Server mit dem kryptografischen Zufallsgenerator, der Browser zeigt nur die Animation.
+
+Damit die Kasse nicht ins Minus rutscht, ist ein Dreh nur erlaubt, wenn sie den Höchstgewinn (50× Einsatz) zahlen könnte. Als belegt zählen dabei die Guthaben aller offenen Sessions, die gehören schon den Spielern. Größere Einsätze sind dann gesperrt. Jeder Spieler sieht seine Bilanz (gewonnen oder an den Club verloren), die Verwaltung sieht Einsätze, Gewinn des Clubs und die tatsächliche Quote.
+
+Echte Sessions darf man sich nicht selbst freischalten oder auszahlen; das macht jemand anderes aus dem Vorstand. Testsessions (Häkchen beim Freischalten) darf man sich selbst geben; sie buchen nichts in der Kasse, stehen nicht im Log und zählen nicht in der Statistik.
+
+Bis zur Freigabe sieht die Spielhalle nur der Treasurer (und Admins). In dieser Testphase gibt es nur Testsessions, und im Log und in der Kasse taucht nichts auf. Mit „Für alle freigeben“ in der Verwaltung erscheint sie für alle ab Prospect; „Wieder verstecken“ dreht das zurück.
 
 ## Schließfächer und Waffenlager
 
@@ -328,6 +347,7 @@ src/
     lockers/           Schließfächer und Sichtbarkeitsregeln
     prices/            Preisliste und Bestellrechner
     recipes/           Rezepte
+    casino/            Spielhalle: Slot-Maschine, Sessions, Kassendeckung
     members/           Mitglieder
     rules/             Clubregeln
     treasury/          Kasse, Diagramm, Freigaben

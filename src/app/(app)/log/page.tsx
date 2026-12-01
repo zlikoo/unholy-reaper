@@ -8,6 +8,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/table";
 import { ActivityList } from "@/features/activity/components/activity-list";
 import { visibleLogEntities } from "@/features/activity/visibility";
+import { casinoAccess } from "@/features/casino/access";
+import { getCasinoSettings } from "@/features/casino/settings";
 import { can } from "@/features/auth/permissions";
 import { requireUser } from "@/features/auth/session";
 import { db } from "@/lib/db";
@@ -27,7 +29,8 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
 
   const params = await searchParams;
   const q = getParam(params, "q");
-  const entities = visibleLogEntities(user);
+  const casinoVisible = casinoAccess(user, (await getCasinoSettings()).released).visible;
+  const entities = visibleLogEntities(user, { casinoVisible });
   const area = pickEnum(getParam(params, "bereich"), entities);
   const page = getPage(params);
   const members = await db.user.findMany({ select: { id: true, name: true, roadName: true }, orderBy: { name: "asc" } });

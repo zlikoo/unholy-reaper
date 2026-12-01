@@ -98,6 +98,7 @@ export const TRANSACTION_CATEGORIES: TransactionCategory[] = [
   TransactionCategory.WEAPONS,
   TransactionCategory.VEHICLES,
   TransactionCategory.DUES,
+  TransactionCategory.CASINO,
   TransactionCategory.OTHER,
 ];
 
@@ -107,6 +108,7 @@ export const TRANSACTION_CATEGORY_LABELS: Record<TransactionCategory, string> = 
   WEAPONS: "Waffen",
   VEHICLES: "Fahrzeuge",
   DUES: "Mitgliedsbeitrag",
+  CASINO: "Spielhalle",
   OTHER: "Sonstiges",
 };
 
@@ -211,7 +213,7 @@ export const RULE_SECTION_LABELS: Record<RuleSection, string> = {
   PROSPECT: "Regeln für Prospects",
 };
 
-export const LOG_ENTITIES = ["TRANSACTION", "DUES", "VEHICLE", "WEAPON", "PRICES", "RECIPES", "LOCKER", "MEMBER", "CHURCH", "WARNING", "POST", "RULES", "SETTINGS"] as const;
+export const LOG_ENTITIES = ["TRANSACTION", "DUES", "VEHICLE", "WEAPON", "PRICES", "RECIPES", "LOCKER", "MEMBER", "CHURCH", "WARNING", "CASINO", "POST", "RULES", "SETTINGS"] as const;
 export type LogEntity = (typeof LOG_ENTITIES)[number];
 
 export const LOG_ENTITY_LABELS: Record<LogEntity, string> = {
@@ -225,6 +227,7 @@ export const LOG_ENTITY_LABELS: Record<LogEntity, string> = {
   MEMBER: "Mitglieder",
   CHURCH: "Church",
   WARNING: "Verwarnungen",
+  CASINO: "Spielhalle",
   POST: "Schwarzes Brett",
   RULES: "Clubregeln",
   SETTINGS: "Einstellungen",
@@ -290,3 +293,15 @@ export const RSVP_SHORT: Record<RsvpStatus, string> = {
 export function memberDisplayName(member: { name: string; roadName?: string | null }) {
   return member.roadName ? `${member.name} „${member.roadName}“` : member.name;
 }
+
+export const CASINO_SESSION_STATUS_LABELS: Record<"ACTIVE" | "CASHOUT" | "CLOSED", string> = {
+  ACTIVE: "Läuft",
+  CASHOUT: "Wartet auf Auszahlung",
+  CLOSED: "Abgeschlossen",
+};
+
+export const CASINO_SESSION_STATUS_TONES: Record<"ACTIVE" | "CASHOUT" | "CLOSED", BadgeTone> = {
+  ACTIVE: "green",
+  CASHOUT: "amber",
+  CLOSED: "zinc",
+};

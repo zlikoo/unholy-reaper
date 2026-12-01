@@ -2,8 +2,8 @@ import { z } from "zod";
 import { TRANSACTION_CATEGORIES } from "@/lib/labels";
 import { checkbox, dateField, dateTimeField, enumField, optionalId, positiveInt, requiredText } from "@/lib/validation";
 
-/** Clubbeiträge werden unter "Beiträge" erfasst, damit der bezahlte Zeitraum stimmt. */
-export const MANUAL_TRANSACTION_CATEGORIES = TRANSACTION_CATEGORIES.filter((c) => c !== "DUES");
+/** Clubbeiträge werden unter "Beiträge" erfasst (damit der bezahlte Zeitraum stimmt), Spielhallen-Buchungen in der Spielhalle. */
+export const MANUAL_TRANSACTION_CATEGORIES = TRANSACTION_CATEGORIES.filter((c) => c !== "DUES" && c !== "CASINO");
 
 const categories = MANUAL_TRANSACTION_CATEGORIES as [
   (typeof TRANSACTION_CATEGORIES)[number],

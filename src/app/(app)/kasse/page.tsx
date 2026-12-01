@@ -23,6 +23,7 @@ import { getBalance, getDailySeries } from "@/features/treasury/queries";
 import { getApprovalThreshold } from "@/features/treasury/settings";
 import { db } from "@/lib/db";
 import { textContains } from "@/lib/search";
+import { getCasinoSettings } from "@/features/casino/settings";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import {
   memberDisplayName,
@@ -54,6 +55,8 @@ export default async function TreasuryPage({ searchParams }: PageProps<"/kasse">
   const page = getPage(params);
   // Wer Clubbeitrag gezahlt hat, sehen nur President, Vice und Treasurer (Buchung und Betrag sehen alle).
   const seesDues = can(user, "dues.view");
+  // Die Kategorie Spielhalle erst nach deren Freigabe im Filter anbieten
+  const casinoReleased = (await getCasinoSettings()).released;
 
   const where: Prisma.TransactionWhereInput = {
     ...(typeKey ? { type: TYPE_FILTER[typeKey] } : {}),
@@ -244,7 +247,7 @@ export default async function TreasuryPage({ searchParams }: PageProps<"/kasse">
               name="kategorie"
               label="Kategorie"
               defaultValue={category}
-              options={TRANSACTION_CATEGORIES.map((c) => ({ value: c, label: TRANSACTION_CATEGORY_LABELS[c] }))}
+              options={TRANSACTION_CATEGORIES.filter((c) => c !== "CASINO" || casinoReleased || category === "CASINO").map((c) => ({ value: c, label: TRANSACTION_CATEGORY_LABELS[c] }))}
             />
             <FilterSelect
               name="status"

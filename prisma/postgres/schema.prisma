@@ -52,6 +52,7 @@ enum TransactionCategory {
   WEAPONS
   VEHICLES
   DUES
+  CASINO
   OTHER
 }
 
@@ -169,6 +170,9 @@ model User {
   warnings                 Warning[]           @relation("WarningMember")
   warningsCreated          Warning[]           @relation("WarningCreatedBy")
   rsvps                    PostRsvp[]
+  casinoSessions           CasinoSession[]     @relation("CasinoMember")
+  casinoSessionsOpened     CasinoSession[]     @relation("CasinoOpenedBy")
+  casinoSessionsClosed     CasinoSession[]     @relation("CasinoClosedBy")
 }
 
 /// Login-Sitzung. Die ID ist der SHA-256-Hash des Tokens aus dem Cookie.
@@ -202,26 +206,30 @@ model Vehicle {
 }
 
 model Transaction {
-  id           String              @id @default(cuid())
-  type         TransactionType
+  id              String              @id @default(cuid())
+  type            TransactionType
   /// Betrag in ganzen Dollar, immer positiv
-  amount       Int
-  category     TransactionCategory
-  description  String
-  memberId     String?
-  member       User?               @relation("TransactionMember", fields: [memberId], references: [id], onDelete: SetNull)
-  date         DateTime
-  status       TransactionStatus   @default(APPROVED)
-  createdById  String?
-  createdBy    User?               @relation("TransactionCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
-  reviewedById String?
-  reviewedBy   User?               @relation("TransactionReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
-  reviewedAt   DateTime?
-  createdAt    DateTime            @default(now())
-  duesPayment  DuesPayment?
+  amount          Int
+  category        TransactionCategory
+  description     String
+  memberId        String?
+  member          User?               @relation("TransactionMember", fields: [memberId], references: [id], onDelete: SetNull)
+  date            DateTime
+  status          TransactionStatus   @default(APPROVED)
+  createdById     String?
+  createdBy       User?               @relation("TransactionCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  reviewedById    String?
+  reviewedBy      User?               @relation("TransactionReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt      DateTime?
+  createdAt       DateTime            @default(now())
+  duesPayment     DuesPayment?
+  /// Einzahlung oder Auszahlung einer Spielhallen-Session
+  casinoSessionId String?
+  casinoSession   CasinoSession?      @relation(fields: [casinoSessionId], references: [id], onDelete: SetNull)
 
   @@index([date])
   @@index([status])
+  @@index([casinoSessionId])
 }
 
 /// Ein Lagerposten. Bei Teil-Ausgaben wird der Posten aufgeteilt,
@@ -523,4 +531,56 @@ model Recipe {
   sortOrder  Int      @default(0)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
+}
+
+enum CasinoSessionStatus {
+  ACTIVE
+  CASHOUT
+  CLOSED
+}
+
+/// Spielhalle: Guthaben, das Treasurer, President oder Vice für ein Mitglied freischalten,
+/// nachdem es das Geld im Spiel bezahlt hat. Gespielt wird gegen die Clubkasse.
+model CasinoSession {
+  id           String              @id @default(cuid())
+  memberId     String
+  member       User                @relation("CasinoMember", fields: [memberId], references: [id], onDelete: Cascade)
+  /// Testsession: keine Buchung in der Kasse, zählt nicht in der Statistik
+  test         Boolean             @default(false)
+  /// Eingezahlt, inklusive Nachkäufe
+  stake        Int
+  /// Aktuelles Guthaben
+  balance      Int
+  status       CasinoSessionStatus @default(ACTIVE)
+  /// Beim Abschluss ausgezahlter Betrag
+  payout       Int?
+  openedById   String?
+  openedBy     User?               @relation("CasinoOpenedBy", fields: [openedById], references: [id], onDelete: SetNull)
+  closedById   String?
+  closedBy     User?               @relation("CasinoClosedBy", fields: [closedById], references: [id], onDelete: SetNull)
+  cashoutAt    DateTime?
+  closedAt     DateTime?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  spins        CasinoSpin[]
+  transactions Transaction[]
+
+  @@index([memberId, status])
+  @@index([status])
+}
+
+/// Ein Dreh an der Slot-Maschine.
+model CasinoSpin {
+  id           String        @id @default(cuid())
+  sessionId    String
+  session      CasinoSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  bet          Int
+  /// Symbole der drei Walzen, z. B. "PATCH,SKULL,BEER"
+  reels        String
+  payout       Int
+  balanceAfter Int
+  createdAt    DateTime      @default(now())
+
+  @@index([sessionId, createdAt])
+  @@index([createdAt])
 }

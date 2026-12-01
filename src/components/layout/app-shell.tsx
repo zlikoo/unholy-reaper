@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react";
 import {
   Church,
   Crosshair,
+  Dices,
   FlaskConical,
   Gavel,
   HandCoins,
@@ -43,6 +44,7 @@ const ICONS = {
   church: Church,
   warnings: ShieldAlert,
   rules: Gavel,
+  casino: Dices,
   log: ScrollText,
 } as const;
 

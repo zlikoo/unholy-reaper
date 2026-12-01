@@ -1,12 +1,16 @@
 import { AppShell, type NavItem } from "@/components/layout/app-shell";
 import { can } from "@/features/auth/permissions";
 import { requireUser } from "@/features/auth/session";
+import { casinoAccess } from "@/features/casino/access";
+import { getCasinoSettings } from "@/features/casino/settings";
 import { ROLE_LABELS } from "@/lib/labels";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
 
   const clubAccess = can(user, "club.view");
+  // Spielhalle: vor der Freigabe nur für den Treasurer sichtbar
+  const casino = casinoAccess(user, (await getCasinoSettings()).released);
   const nav: NavItem[] = [
     { href: "/", label: "Dashboard", icon: "dashboard" },
     { href: "/schwarzes-brett", label: "Schwarzes Brett", icon: "board" },
@@ -23,6 +27,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     ...(can(user, "church.view") ? ([{ href: "/church", label: "Church", icon: "church" }] satisfies NavItem[]) : []),
     ...(can(user, "dues.view") ? ([{ href: "/beitraege", label: "Beiträge", icon: "dues" }] satisfies NavItem[]) : []),
     ...(can(user, "warnings.view") ? ([{ href: "/verwarnungen", label: "Verwarnungen", icon: "warnings" }] satisfies NavItem[]) : []),
+    ...(casino.visible ? ([{ href: "/spielhalle", label: "Spielhalle", icon: "casino" }] satisfies NavItem[]) : []),
     // Die Preisliste sehen alle, auch Hangarounds; bearbeiten nur der Vorstand.
     { href: "/preisliste", label: "Preisliste", icon: "prices" },
     { href: "/clubregeln", label: "Clubregeln", icon: "rules" },
