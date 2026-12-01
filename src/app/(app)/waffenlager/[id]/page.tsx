@@ -39,7 +39,9 @@ export default async function WeaponPage({ params }: PageProps<"/waffenlager/[id
   });
   if (!weapon) notFound();
 
+  // Ausgeben und Verlust melden: ab Fullpatch. Einlagern (Rückgabe, Wiedergefunden, Bearbeiten): Vorstand.
   const canEdit = can(user, "weapons.edit");
+  const canStock = can(user, "weapons.stock");
   const [history, lockers, members, lastIssue] = await Promise.all([
     // Historie über alle Posten mit gleicher Waffe (Posten werden geteilt/zusammengeführt)
     db.weaponMovement.findMany({
@@ -48,7 +50,7 @@ export default async function WeaponPage({ params }: PageProps<"/waffenlager/[id
       orderBy: [{ date: "desc" }, { createdAt: "desc" }],
       take: 40,
     }),
-    canEdit ? getLockerOptions(user) : Promise.resolve([]),
+    canStock ? getLockerOptions(user) : Promise.resolve([]),
     canEdit && weapon.status === "IN_STOCK"
       ? getMemberOptions({ roles: ROLES.filter((r) => r !== "HANGAROUND") })
       : Promise.resolve([]),
@@ -134,18 +136,26 @@ export default async function WeaponPage({ params }: PageProps<"/waffenlager/[id
           </Card>
         </div>
 
-        {canEdit && (
+        {(canEdit || canStock) && (
           <div className="space-y-6 xl:col-span-3">
-            {weapon.status === "IN_STOCK" && (
-              <Card className="border-t-2 border-t-brass/60">
+            {canEdit && weapon.status === "IN_STOCK" && (
+              <Card>
                 <CardHeader title="Ausgeben" description="Bei einer Teilmenge wird der Posten aufgeteilt." />
                 <CardBody>
                   <IssueForm action={issueWeaponAction.bind(null, weapon.id)} max={weapon.quantity} members={members} />
                 </CardBody>
               </Card>
             )}
-            {weapon.status === "ISSUED" && (
-              <Card className="border-t-2 border-t-emerald-500/50">
+            {!canStock && weapon.status !== "IN_STOCK" && (
+              <Card>
+                <CardBody className="text-sm text-ash">
+                  {weapon.status === "ISSUED" ? "Die Rückgabe" : "Wiedergefundenes"} nehmen President, Vice President oder Sergeant at Arms an und
+                  tragen es hier ein.
+                </CardBody>
+              </Card>
+            )}
+            {canStock && weapon.status === "ISSUED" && (
+              <Card>
                 <CardHeader title="Rückgabe" description="Zurück ins Lager, ganz oder teilweise." />
                 <CardBody>
                   <ReturnForm
@@ -158,7 +168,7 @@ export default async function WeaponPage({ params }: PageProps<"/waffenlager/[id
                 </CardBody>
               </Card>
             )}
-            {weapon.status === "LOST" && (
+            {canStock && weapon.status === "LOST" && (
               <Card>
                 <CardHeader title="Wiedergefunden" description="Zurück ins Lager buchen." />
                 <CardBody>
@@ -171,7 +181,7 @@ export default async function WeaponPage({ params }: PageProps<"/waffenlager/[id
                 </CardBody>
               </Card>
             )}
-            {weapon.status !== "LOST" && (
+            {canEdit && weapon.status !== "LOST" && (
               <Card>
                 <CardHeader title="Verloren melden" description="Beschlagnahmt, gestohlen oder anders abhandengekommen." />
                 <CardBody>
@@ -179,25 +189,27 @@ export default async function WeaponPage({ params }: PageProps<"/waffenlager/[id
                 </CardBody>
               </Card>
             )}
-            <Card>
-              <CardHeader
-                title="Bearbeiten"
-                actions={
-                  can(user, "weapons.delete") && (
-                    <ActionButton
-                      action={deleteWeaponAction.bind(null, weapon.id)}
-                      confirmMessage={`Posten ${weapon.quantity}× ${weapon.name} endgültig löschen? Die Historie bleibt erhalten.`}
-                      variant="danger"
-                    >
-                      <Trash2 className="size-3.5" /> Löschen
-                    </ActionButton>
-                  )
-                }
-              />
-              <CardBody>
-                <WeaponEditForm action={updateWeaponAction.bind(null, weapon.id)} weapon={weapon} lockers={lockers} />
-              </CardBody>
-            </Card>
+            {canStock && (
+              <Card>
+                <CardHeader
+                  title="Bearbeiten"
+                  actions={
+                    can(user, "weapons.delete") && (
+                      <ActionButton
+                        action={deleteWeaponAction.bind(null, weapon.id)}
+                        confirmMessage={`Posten ${weapon.quantity}× ${weapon.name} endgültig löschen? Die Historie bleibt erhalten.`}
+                        variant="danger"
+                      >
+                        <Trash2 className="size-3.5" /> Löschen
+                      </ActionButton>
+                    )
+                  }
+                />
+                <CardBody>
+                  <WeaponEditForm action={updateWeaponAction.bind(null, weapon.id)} weapon={weapon} lockers={lockers} />
+                </CardBody>
+              </Card>
+            )}
           </div>
         )}
       </div>

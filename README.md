@@ -122,7 +122,8 @@ Lesen dürfen alle ab Prospect. Hangarounds sind keine Mitglieder und sehen nur 
 |---|---|---|---|---|---|---|---|---|---|---|
 | Fahrzeuge anlegen, bearbeiten, ein-/auslagern | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Fahrzeuge löschen | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ | ✓ |
-| Waffen einlagern, ausgeben, zurücknehmen | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Waffen ausgeben, als verloren melden | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Waffen einlagern, Rückgaben annehmen, Posten bearbeiten | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
 | Waffen-Posten löschen | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
 | Schließfächer anlegen | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Schließfächer bearbeiten, löschen, Zugriff ändern | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |

@@ -29,8 +29,10 @@ export const PERMISSIONS = {
   "vehicles.edit": FULL_MEMBERS,
   /** Fahrzeuge löschen */
   "vehicles.delete": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, ROAD_CAPTAIN],
-  /** Waffen einlagern, ausgeben, zurücknehmen, als verloren melden */
+  /** Waffen ausgeben und als verloren melden */
   "weapons.edit": FULL_MEMBERS,
+  /** Einlagern: neue Posten anlegen, Posten bearbeiten (Menge, Fach), Rückgaben und Wiedergefundenes annehmen */
+  "weapons.stock": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS],
   /** Lagerposten löschen */
   "weapons.delete": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS],
   /** Preisliste pflegen: Preise, Waffen-Details, Einträge und Kategorien (nur Vorstand; sehen dürfen alle) */

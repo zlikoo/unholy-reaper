@@ -80,7 +80,7 @@ async function recordMovement(
 
 export async function createWeaponAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user, "weapons.edit")) return noPermission();
+  if (!can(user, "weapons.stock")) return noPermission();
 
   const parsed = weaponCreateSchema.safeParse(formToObject(formData));
   if (!parsed.success) return validationError(parsed.error);
@@ -133,7 +133,7 @@ export async function createWeaponAction(_prev: ActionState, formData: FormData)
 
 export async function updateWeaponAction(weaponId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user, "weapons.edit")) return noPermission();
+  if (!can(user, "weapons.stock")) return noPermission();
   const weapon = await loadWeapon(user, weaponId);
   if (!weapon) return actionError("Posten nicht gefunden.");
 
@@ -252,7 +252,7 @@ export async function foundWeaponAction(weaponId: string, _prev: ActionState, fo
 
 async function returnOrFind(weaponId: string, formData: FormData, type: "RETURN" | "FOUND"): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user, "weapons.edit")) return noPermission();
+  if (!can(user, "weapons.stock")) return noPermission();
   const weapon = await loadWeapon(user, weaponId);
   if (!weapon) return actionError("Posten nicht gefunden.");
   if (type === "RETURN" && weapon.status !== "ISSUED") return actionError("Dieser Posten ist nicht ausgegeben.");

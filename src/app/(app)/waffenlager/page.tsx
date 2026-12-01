@@ -81,7 +81,7 @@ export default async function WeaponsPage({ searchParams }: PageProps<"/waffenla
         title="Waffenlager"
         description="Bestand in den Schließfächern, Ausgaben und Rückgaben. Posten in Fächern ohne Freigabe für deinen Rang sind ausgeblendet."
         actions={
-          can(user, "weapons.edit") && (
+          can(user, "weapons.stock") && (
             <LinkButton href="/waffenlager/neu">
               <PackagePlus className="size-4" /> Einlagern
             </LinkButton>
