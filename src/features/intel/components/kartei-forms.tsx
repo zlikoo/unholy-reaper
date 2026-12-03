@@ -85,30 +85,27 @@ export function PersonForm({ action, person, idPrefix }: { action: Action; perso
   );
 }
 
-export type PurchaseValues = { date: Date; item: string; quantity: number; price: number; notes: string | null; confidential: boolean };
+export type PurchaseValues = { date: Date; item: string; price: number; notes: string | null; confidential: boolean };
 
 export function PurchaseForm({ action, purchase, items, idPrefix }: { action: Action; purchase?: PurchaseValues; items: string[]; idPrefix: string }) {
   const id = (name: string) => `${idPrefix}-${name}`;
   return (
     <ActionForm action={action} className="space-y-4" resetOnSuccess={!purchase}>
       <div className="grid gap-4 sm:grid-cols-4">
-        <Field name="item" htmlFor={id("item")} label="Was" className="sm:col-span-2">
-          <Input name="item" id={id("item")} defaultValue={purchase?.item} maxLength={80} required list="intel-items" placeholder="z. B. AMK 47, 45 ACP" />
+        <Field name="item" htmlFor={id("item")} label="Material" className="sm:col-span-2">
+          <Input name="item" id={id("item")} defaultValue={purchase?.item} maxLength={60} required list="intel-items" placeholder="z. B. Plastik" />
         </Field>
-        <Field name="quantity" htmlFor={id("quantity")} label="Menge">
-          <Input name="quantity" id={id("quantity")} defaultValue={purchase?.quantity ?? 1} inputMode="numeric" required />
+        <Field name="price" htmlFor={id("price")} label="Zahlt pro Stück in $">
+          <Input name="price" id={id("price")} defaultValue={purchase?.price} inputMode="numeric" required placeholder="z. B. 100" />
         </Field>
-        <Field name="price" htmlFor={id("price")} label="Preis gesamt in $">
-          <Input name="price" id={id("price")} defaultValue={purchase?.price} inputMode="numeric" required placeholder="z. B. 25.000" />
-        </Field>
-        <Field name="date" htmlFor={id("date")} label="Datum">
+        <Field name="date" htmlFor={id("date")} label="Stand">
           <Input name="date" id={id("date")} type="date" defaultValue={toDateInputValue(purchase?.date ?? new Date())} required />
         </Field>
-        <Field name="notes" htmlFor={id("notes")} label="Notiz" hint="optional" className="sm:col-span-3">
+        <Field name="notes" htmlFor={id("notes")} label="Notiz" hint="optional, z. B. wo und wann, wie viel sie nehmen" className="sm:col-span-4">
           <Input name="notes" id={id("notes")} defaultValue={purchase?.notes ?? ""} maxLength={300} />
         </Field>
       </div>
-      <Checkbox name="confidential" id={id("confidential")} label="Vertraulich" description="Nur der Vorstand sieht diesen Ankauf." defaultChecked={purchase?.confidential} />
+      <Checkbox name="confidential" id={id("confidential")} label="Vertraulich" description="Nur der Vorstand sieht diesen Eintrag." defaultChecked={purchase?.confidential} />
       <SubmitButton>{purchase ? "Speichern" : "Eintragen"}</SubmitButton>
       <datalist id="intel-items">
         {items.map((i) => (

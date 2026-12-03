@@ -290,7 +290,7 @@ export async function savePurchaseAction(groupId: string, purchaseId: string | n
 
   if (purchaseId) {
     const existing = await db.intelPurchase.findUnique({ where: { id: purchaseId } });
-    if (!existing || existing.groupId !== groupId) return actionError("Ankauf nicht gefunden.");
+    if (!existing || existing.groupId !== groupId) return actionError("Eintrag nicht gefunden.");
     await db.intelPurchase.update({ where: { id: purchaseId }, data });
   } else {
     await db.intelPurchase.create({ data: { ...data, groupId, createdById: user.id } });
@@ -300,24 +300,24 @@ export async function savePurchaseAction(groupId: string, purchaseId: string | n
     action: purchaseId ? "intel.purchase.update" : "intel.purchase.create",
     entityType: "INTEL",
     entityId: groupId,
-    summary: `Akte: Ankauf von „${name}“ ${purchaseId ? "geändert" : "eingetragen"}: ${data.quantity}× ${data.item} für ${formatMoney(data.price)}`,
+    summary: `Akte: „${name}“ kauft ${data.item} für ${formatMoney(data.price)} pro Stück an${purchaseId ? " (geändert)" : ""}`,
   });
   revalidateIntel(groupId);
-  return actionSuccess(purchaseId ? "Gespeichert." : "Ankauf eingetragen.");
+  return actionSuccess(purchaseId ? "Gespeichert." : `${data.item} eingetragen.`);
 }
 
 export async function deletePurchaseAction(purchaseId: string): Promise<ActionState> {
   const user = await requireUser();
   if (!can(user, "intel.manage")) return noPermission();
   const purchase = await db.intelPurchase.findUnique({ where: { id: purchaseId }, include: { group: { select: { name: true } } } });
-  if (!purchase) return actionError("Ankauf nicht gefunden.");
+  if (!purchase) return actionError("Eintrag nicht gefunden.");
   await db.intelPurchase.delete({ where: { id: purchaseId } });
   await logActivity({
     userId: user.id,
     action: "intel.purchase.delete",
     entityType: "INTEL",
     entityId: purchase.groupId,
-    summary: `Akte: Ankauf von „${purchase.group.name}“ gelöscht (${purchase.quantity}× ${purchase.item})`,
+    summary: `Akte: Ankauf von ${purchase.item} bei „${purchase.group.name}“ gelöscht`,
   });
   revalidateIntel(purchase.groupId);
   return actionSuccess("Gelöscht.");

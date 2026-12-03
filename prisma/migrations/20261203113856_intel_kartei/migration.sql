@@ -23,14 +23,14 @@ CREATE TABLE "IntelPerson" (
 CREATE TABLE "IntelPurchase" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "groupId" TEXT NOT NULL,
-    "date" DATETIME NOT NULL,
     "item" TEXT NOT NULL,
-    "quantity" INTEGER NOT NULL DEFAULT 1,
     "price" INTEGER NOT NULL,
     "notes" TEXT,
+    "date" DATETIME NOT NULL,
     "confidential" BOOLEAN NOT NULL DEFAULT false,
     "createdById" TEXT,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL,
     CONSTRAINT "IntelPurchase_groupId_fkey" FOREIGN KEY ("groupId") REFERENCES "IntelGroup" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT "IntelPurchase_createdById_fkey" FOREIGN KEY ("createdById") REFERENCES "User" ("id") ON DELETE SET NULL ON UPDATE CASCADE
 );
@@ -85,7 +85,10 @@ PRAGMA defer_foreign_keys=OFF;
 CREATE INDEX "IntelPerson_groupId_idx" ON "IntelPerson"("groupId");
 
 -- CreateIndex
-CREATE INDEX "IntelPurchase_groupId_date_idx" ON "IntelPurchase"("groupId", "date");
+CREATE INDEX "IntelPurchase_groupId_idx" ON "IntelPurchase"("groupId");
+
+-- CreateIndex
+CREATE INDEX "IntelPurchase_item_idx" ON "IntelPurchase"("item");
 
 -- CreateIndex
 CREATE INDEX "IntelIncident_groupId_date_idx" ON "IntelIncident"("groupId", "date");

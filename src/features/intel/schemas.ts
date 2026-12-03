@@ -36,11 +36,11 @@ export const personSchema = z.object({
   confidential: checkbox,
 });
 
+/** Ankauf: Material, das die Gruppe kauft, und ihr Preis pro Stück */
 export const purchaseSchema = z.object({
-  date: dateField("Datum"),
-  item: requiredText("Was", 80),
-  quantity: positiveInt("Menge", 1_000_000),
-  price: positiveInt("Preis", 1_000_000_000),
+  item: requiredText("Material", 60),
+  price: positiveInt("Preis pro Stück", 100_000_000),
+  date: dateField("Stand"),
   notes: optionalText("Notiz", 300),
   confidential: checkbox,
 });

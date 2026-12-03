@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CalendarClock, Map as MapIcon, Pencil, ShoppingCart, Trash2, Users } from "lucide-react";
+import { CalendarClock, ChevronRight, Map as MapIcon, Pencil, ShoppingCart, Trash2, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
@@ -46,6 +46,8 @@ import {
 export const metadata: Metadata = { title: "Kartei" };
 
 const STATUS_ORDER: IntelPersonStatusValue[] = ["ACTIVE", "JAILED", "UNKNOWN", "DEAD"];
+/** Auf dem Server haben Gangs und Clubs höchstens so viele Mitglieder */
+const MAX_MEMBERS = 20;
 const LEADER_ROLES = ["anführer", "boss", "präsident", "president", "vize", "vice"];
 
 export default async function KarteiPage({ params }: PageProps<"/akte/gruppen/[id]">) {
@@ -60,7 +62,7 @@ export default async function KarteiPage({ params }: PageProps<"/akte/gruppen/[i
     where: { id },
     include: {
       persons: { where: visible },
-      purchases: { where: visible, orderBy: [{ date: "desc" }, { createdAt: "desc" }] },
+      purchases: { where: visible, orderBy: [{ item: "asc" }] },
       incidents: {
         where: visible,
         orderBy: [{ date: "desc" }, { createdAt: "desc" }],
@@ -71,14 +73,8 @@ export default async function KarteiPage({ params }: PageProps<"/akte/gruppen/[i
   });
   if (!group) notFound();
 
-  const items = manage
-    ? [
-        ...new Set([
-          ...(await db.priceItem.findMany({ select: { name: true }, orderBy: { name: "asc" } })).map((i) => i.name),
-          ...(await db.intelPurchase.findMany({ distinct: ["item"], select: { item: true } })).map((p) => p.item),
-        ]),
-      ]
-    : [];
+  // Vorschläge für das Material: was schon bei irgendeiner Gruppe eingetragen ist
+  const items = manage ? (await db.intelPurchase.findMany({ distinct: ["item"], select: { item: true }, orderBy: { item: "asc" } })).map((p) => p.item) : [];
 
   const persons = [...group.persons].sort((a, b) => {
     const rank = (r: string | null) => (r && LEADER_ROLES.some((l) => r.toLowerCase().includes(l)) ? 0 : 1);
@@ -89,7 +85,6 @@ export default async function KarteiPage({ params }: PageProps<"/akte/gruppen/[i
     );
   });
   const alive = persons.filter((p) => p.status !== "DEAD").length;
-  const spent = group.purchases.reduce((sum, p) => sum + p.price, 0);
   const lastIncident = group.incidents[0]?.date ?? null;
   const rings = INTEL_RINGS.filter((r) => group[r.key]);
   const relation = group.relation as IntelRelationValue;
@@ -115,12 +110,17 @@ export default async function KarteiPage({ params }: PageProps<"/akte/gruppen/[i
       />
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Mitglieder" value={formatNumber(persons.length)} icon={<Users className="size-5" />} sub={persons.length ? `${alive} nicht tot` : "noch keine eingetragen"} />
         <Stat
-          label="Ankäufe"
-          value={formatMoney(spent)}
+          label="Mitglieder"
+          value={`${alive} / ${MAX_MEMBERS}`}
+          icon={<Users className="size-5" />}
+          sub={persons.length > alive ? `dazu ${persons.length - alive} tot` : `höchstens ${MAX_MEMBERS} pro Gruppe`}
+        />
+        <Stat
+          label="Kauft an"
+          value={formatNumber(group.purchases.length)}
           icon={<ShoppingCart className="size-5" />}
-          sub={`${group.purchases.length} ${group.purchases.length === 1 ? "Kauf" : "Käufe"}`}
+          sub={group.purchases.length === 1 ? "Material" : "Materialien"}
         />
         <Stat
           label="Vorfälle"
@@ -139,80 +139,115 @@ export default async function KarteiPage({ params }: PageProps<"/akte/gruppen/[i
             <CardBody className="space-y-5">
               {manage && (
                 <Disclosure summary="Mitglied eintragen">
+                  {alive >= MAX_MEMBERS && (
+                    <p className="mb-4 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-200">
+                      Die Gruppe hat schon {alive} Mitglieder eingetragen, auf dem Server sind höchstens {MAX_MEMBERS} möglich. Ist jemand raus? Dann
+                      auf „tot“ setzen oder löschen.
+                    </p>
+                  )}
                   <PersonForm action={savePersonAction.bind(null, group.id, null)} idPrefix="new-person" />
                 </Disclosure>
               )}
               {persons.length === 0 ? (
                 <p className="text-sm text-ash">Noch keine Mitglieder eingetragen.</p>
               ) : (
-                <ul className="grid gap-3 sm:grid-cols-2" data-testid="intel-persons">
-                  {persons.map((p) => (
-                    <li key={p.id} className="rounded-lg border border-line bg-panel-2/40 p-3">
-                      <div className="flex gap-3">
-                        <PersonPhoto src={p.imageUrl} alt={p.name} className="w-20 shrink-0" />
-                        <div className="min-w-0 flex-1 space-y-1 text-sm">
-                          <p className="font-medium text-bone">
-                            {p.name}
-                            {p.nickname && <span className="text-ash"> „{p.nickname}“</span>}
-                          </p>
-                          {p.role && <p className="text-xs text-ash">{p.role}</p>}
-                          <div className="flex flex-wrap gap-1">
-                            <Badge tone={INTEL_PERSON_STATUS_TONES[p.status as IntelPersonStatusValue]}>{INTEL_PERSON_STATUS_LABELS[p.status as IntelPersonStatusValue]}</Badge>
-                            <Badge tone={INTEL_DANGER_TONES[p.danger as IntelDangerValue]}>{INTEL_DANGER_LABELS[p.danger as IntelDangerValue]}</Badge>
-                            {p.confidential && <Badge tone="violet">vertraulich</Badge>}
+                <ul className="divide-y divide-line/60 overflow-hidden rounded-md border border-line" data-testid="intel-persons">
+                  {persons.map((p) => {
+                    const status = p.status as IntelPersonStatusValue;
+                    const danger = p.danger as IntelDangerValue;
+                    return (
+                      <li key={p.id} className={p.status === "DEAD" ? "opacity-60" : undefined}>
+                        <details className="group/person">
+                          <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-2 hover:bg-panel-2 [&::-webkit-details-marker]:hidden">
+                            <PersonPhoto src={p.imageUrl} alt={p.name} className="w-10 shrink-0 rounded" />
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-sm font-medium text-bone">
+                                {p.name}
+                                {p.nickname && <span className="font-normal text-ash"> „{p.nickname}“</span>}
+                              </span>
+                              <span className="block truncate text-xs text-ash">
+                                {[p.role, p.phone && `Tel. ${p.phone}`, p.vehicles].filter(Boolean).join(" · ") || "–"}
+                              </span>
+                            </span>
+                            <span className="flex shrink-0 flex-wrap justify-end gap-1">
+                              {p.confidential && <Badge tone="violet">vertraulich</Badge>}
+                              {status !== "ACTIVE" && <Badge tone={INTEL_PERSON_STATUS_TONES[status]}>{INTEL_PERSON_STATUS_LABELS[status]}</Badge>}
+                              {danger === "HIGH" && <Badge tone={INTEL_DANGER_TONES[danger]}>{INTEL_DANGER_LABELS[danger]}</Badge>}
+                            </span>
+                            <ChevronRight className="size-4 shrink-0 text-ash transition-transform group-open/person:rotate-90" aria-hidden />
+                          </summary>
+                          <div className="flex flex-col gap-4 border-t border-line/60 bg-panel-2/30 p-3 sm:flex-row">
+                            <PersonPhoto src={p.imageUrl} alt={p.name} className="w-32 shrink-0" />
+                            <div className="min-w-0 flex-1 space-y-2 text-sm">
+                              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+                                <dt className="text-ash">Rolle</dt>
+                                <dd className="text-bone">{p.role ?? "–"}</dd>
+                                <dt className="text-ash">Status</dt>
+                                <dd className="text-bone">{INTEL_PERSON_STATUS_LABELS[status]}</dd>
+                                <dt className="text-ash">Gefahr</dt>
+                                <dd className="text-bone">{INTEL_DANGER_LABELS[danger]}</dd>
+                                <dt className="text-ash">Telefon</dt>
+                                <dd className="text-bone">{p.phone ?? "–"}</dd>
+                                <dt className="text-ash">Fahrzeuge</dt>
+                                <dd className="text-bone">{p.vehicles ?? "–"}</dd>
+                              </dl>
+                              {p.notes && <p className="whitespace-pre-line text-ash">{p.notes}</p>}
+                              {manage && (
+                                <div className="flex flex-wrap items-start justify-between gap-2 border-t border-line/60 pt-2">
+                                  <Disclosure summary="Bearbeiten" className="min-w-0 flex-1">
+                                    <PersonForm action={savePersonAction.bind(null, group.id, p.id)} person={p} idPrefix={`person-${p.id}`} />
+                                  </Disclosure>
+                                  <ActionButton action={deletePersonAction.bind(null, p.id)} confirmMessage={`${p.name} aus der Kartei entfernen?`} variant="ghost" title="Entfernen">
+                                    <Trash2 className="size-3.5" />
+                                  </ActionButton>
+                                </div>
+                              )}
+                            </div>
                           </div>
-                          {p.phone && <p className="text-xs text-ash">Tel. {p.phone}</p>}
-                          {p.vehicles && <p className="text-xs text-ash">{p.vehicles}</p>}
-                        </div>
-                      </div>
-                      {p.notes && <p className="mt-2 line-clamp-4 whitespace-pre-line text-xs text-ash">{p.notes}</p>}
-                      {manage && (
-                        <div className="mt-2 flex flex-wrap items-start justify-between gap-2 border-t border-line/60 pt-2">
-                          <Disclosure summary="Bearbeiten" className="min-w-0 flex-1">
-                            <PersonForm action={savePersonAction.bind(null, group.id, p.id)} person={p} idPrefix={`person-${p.id}`} />
-                          </Disclosure>
-                          <ActionButton action={deletePersonAction.bind(null, p.id)} confirmMessage={`${p.name} aus der Kartei entfernen?`} variant="ghost" title="Entfernen">
-                            <Trash2 className="size-3.5" />
-                          </ActionButton>
-                        </div>
-                      )}
-                    </li>
-                  ))}
+                        </details>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </CardBody>
           </Card>
 
-          {/* Ankäufe */}
+          {/* Ankauf */}
           <Card>
-            <CardHeader title="Ankäufe" description="Was die Gruppe ankauft und was sie dafür zahlt." />
+            <CardHeader
+              title="Ankauf"
+              description="Materialien, die die Gruppe ankauft, und was sie pro Stück zahlt."
+              actions={
+                <LinkButton href="/akte/ankauf" variant="ghost" size="sm">
+                  Alle Ankaufspreise
+                </LinkButton>
+              }
+            />
             {manage && (
               <CardBody className="border-b border-line">
-                <Disclosure summary="Ankauf eintragen">
+                <Disclosure summary="Material eintragen">
                   <PurchaseForm action={savePurchaseAction.bind(null, group.id, null)} items={items} idPrefix="new-purchase" />
                 </Disclosure>
               </CardBody>
             )}
             {group.purchases.length === 0 ? (
               <CardBody>
-                <p className="text-sm text-ash">Noch keine Ankäufe eingetragen.</p>
+                <p className="text-sm text-ash">Noch nichts eingetragen.</p>
               </CardBody>
             ) : (
               <Table fit>
                 <thead>
                   <tr>
-                    <TH>Datum</TH>
-                    <TH>Was</TH>
-                    <TH className="text-right">Menge</TH>
-                    <TH className="text-right">Preis</TH>
-                    <TH className="text-right">pro Stück</TH>
+                    <TH>Material</TH>
+                    <TH className="text-right">zahlt pro Stück</TH>
+                    <TH>Stand</TH>
                     {manage && <TH className="w-10" />}
                   </tr>
                 </thead>
                 <tbody data-testid="intel-purchases">
                   {group.purchases.map((p) => (
                     <TR key={p.id}>
-                      <TD className="whitespace-nowrap text-ash">{formatDate(p.date)}</TD>
                       <TD>
                         <span className="text-bone">{p.item}</span>
                         {p.confidential && (
@@ -227,26 +262,17 @@ export default async function KarteiPage({ params }: PageProps<"/akte/gruppen/[i
                           </Disclosure>
                         )}
                       </TD>
-                      <TD className="text-right tabular-nums">{formatNumber(p.quantity)}</TD>
-                      <TD className="text-right tabular-nums text-bone">{formatMoney(p.price)}</TD>
-                      <TD className="text-right tabular-nums text-ash">{formatMoney(Math.round(p.price / p.quantity))}</TD>
+                      <TD className="text-right font-medium tabular-nums text-bone">{formatMoney(p.price)}</TD>
+                      <TD className="whitespace-nowrap text-ash">{formatDate(p.date)}</TD>
                       {manage && (
                         <TD className="text-right">
-                          <ActionButton action={deletePurchaseAction.bind(null, p.id)} confirmMessage={`Ankauf ${p.quantity}× ${p.item} löschen?`} variant="ghost" title="Löschen">
+                          <ActionButton action={deletePurchaseAction.bind(null, p.id)} confirmMessage={`${p.item} aus dem Ankauf löschen?`} variant="ghost" title="Löschen">
                             <Trash2 className="size-3.5" />
                           </ActionButton>
                         </TD>
                       )}
                     </TR>
                   ))}
-                  <TR>
-                    <TD />
-                    <TD className="font-medium text-bone">Zusammen</TD>
-                    <TD />
-                    <TD className="text-right font-medium tabular-nums text-bone">{formatMoney(spent)}</TD>
-                    <TD />
-                    {manage && <TD />}
-                  </TR>
                 </tbody>
               </Table>
             )}

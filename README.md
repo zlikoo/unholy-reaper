@@ -230,8 +230,8 @@ Die Karte lädt man unter „Akte → Karte“ einmal hoch (ein großes Bild der
 Jede Gruppe hat eine Kartei (in der Liste „Kartei“ oder direkt `/akte/gruppen/…`):
 
 - **Steckbrief:** Farbe, Verhältnis, Ringe (Waffenring, Drogenring, Hehlerring; auch als Filter in der Liste), Anführer, Gebiet, Notizen.
-- **Mitglieder:** Name, Spitzname, Rolle, Telefon, Fahrzeuge und Kennzeichen, Status (aktiv, im Knast, tot, unbekannt), Gefahr und ein Foto als Link wie bei den Fahrzeugen. Ohne Foto oder wenn der Link nicht lädt, erscheint das Fahndungsfoto „Unbekannt“ (`public/fahndungsfoto-unbekannt.svg`).
-- **Ankäufe:** was die Gruppe ankauft, Menge, Gesamtpreis und Preis pro Stück, mit Summe. Das Feld „Was“ schlägt die Einträge der Preisliste vor.
+- **Mitglieder:** Name, Spitzname, Rolle, Telefon, Fahrzeuge und Kennzeichen, Status (aktiv, im Knast, tot, unbekannt), Gefahr und ein Foto als Link wie bei den Fahrzeugen. Ohne Foto oder wenn der Link nicht lädt, erscheint das Fahndungsfoto „Unbekannt“ (`public/fahndungsfoto-unbekannt.svg`). Die Liste ist kompakt (eine Zeile pro Person, Anführer zuerst, Tote zuletzt), ein Klick zeigt Foto, Notizen und Bearbeiten. Der Zähler zeigt „x / 20“, weil Gruppen auf dem Server höchstens 20 Mitglieder haben; beim Eintragen über 20 erscheint ein Hinweis.
+- **Ankauf:** welche Materialien die Gruppe ankauft und was sie pro Stück zahlt (z. B. Plastik für 100 $), mit Stand und Notiz (wo, wann, wie viel). Unter „Akte → Ankaufspreise“ stehen alle Gruppen nebeneinander: je Material der beste Preis oben.
 - **Vorfälle:** Datum, Art (Schießerei, Überfall, Beef, Treffen, Deal, Sonstiges), was passiert ist, Beteiligte, Folgen. Ändert der Vorstand das Verhältnis einer Gruppe, entsteht automatisch ein Eintrag „Verhältnis: neutral → feindlich“ mit dem angegebenen Grund.
 
 Mitglieder, Ankäufe und den Steckbrief pflegt der Vorstand; Vorfälle melden darf jedes Vollmitglied (eigene Meldungen auch ändern und löschen). Einträge mit dem Häkchen „vertraulich“ sieht nur der Vorstand, auch nicht in der Suche. Die Suche in der Akte findet Gruppen auch über ihre Mitglieder: Name, Spitzname, Telefonnummer oder Kennzeichen.

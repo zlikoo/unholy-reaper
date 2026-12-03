@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Map as MapIcon, Plus } from "lucide-react";
+import { Map as MapIcon, Plus, ShoppingCart } from "lucide-react";
 import { LinkButton } from "@/components/ui/button";
 import { AccessDenied } from "@/components/ui/misc";
 import { PageHeader } from "@/components/ui/page-header";
@@ -73,16 +73,21 @@ export default async function IntelPage({ searchParams }: PageProps<"/akte">) {
         title="Akte"
         description="Gangs und Clubs, ihre Turfs und was über sie bekannt ist."
         actions={
-          canEdit && (
-            <>
-              <LinkButton href="/akte/karte" variant="secondary">
-                <MapIcon className="size-4" /> Karte
-              </LinkButton>
-              <LinkButton href="/akte/gruppen/neu">
-                <Plus className="size-4" /> Gruppe
-              </LinkButton>
-            </>
-          )
+          <>
+            <LinkButton href="/akte/ankauf" variant="secondary">
+              <ShoppingCart className="size-4" /> Ankaufspreise
+            </LinkButton>
+            {canEdit && (
+              <>
+                <LinkButton href="/akte/karte" variant="secondary">
+                  <MapIcon className="size-4" /> Karte
+                </LinkButton>
+                <LinkButton href="/akte/gruppen/neu">
+                  <Plus className="size-4" /> Gruppe
+                </LinkButton>
+              </>
+            )}
+          </>
         }
       />
       <IntelBoard groups={groups} map={map ? { version: map.version, side: map.side, maxZoom: map.maxZoom } : null} canEdit={canEdit} initialSelected={initialSelected} />

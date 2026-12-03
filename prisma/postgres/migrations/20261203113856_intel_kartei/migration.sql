@@ -37,14 +37,14 @@ CREATE TABLE "IntelPerson" (
 CREATE TABLE "IntelPurchase" (
     "id" TEXT NOT NULL,
     "groupId" TEXT NOT NULL,
-    "date" TIMESTAMP(3) NOT NULL,
     "item" TEXT NOT NULL,
-    "quantity" INTEGER NOT NULL DEFAULT 1,
     "price" INTEGER NOT NULL,
     "notes" TEXT,
+    "date" TIMESTAMP(3) NOT NULL,
     "confidential" BOOLEAN NOT NULL DEFAULT false,
     "createdById" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "IntelPurchase_pkey" PRIMARY KEY ("id")
 );
@@ -71,7 +71,10 @@ CREATE TABLE "IntelIncident" (
 CREATE INDEX "IntelPerson_groupId_idx" ON "IntelPerson"("groupId");
 
 -- CreateIndex
-CREATE INDEX "IntelPurchase_groupId_date_idx" ON "IntelPurchase"("groupId", "date");
+CREATE INDEX "IntelPurchase_groupId_idx" ON "IntelPurchase"("groupId");
+
+-- CreateIndex
+CREATE INDEX "IntelPurchase_item_idx" ON "IntelPurchase"("item");
 
 -- CreateIndex
 CREATE INDEX "IntelIncident_groupId_date_idx" ON "IntelIncident"("groupId", "date");

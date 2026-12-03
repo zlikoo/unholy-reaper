@@ -712,23 +712,27 @@ model IntelPerson {
   @@index([groupId])
 }
 
-/// Kartei: was die Gruppe ankauft und was sie dafür zahlt
+/// Kartei: Material, das die Gruppe ankauft, und was sie pro Stück zahlt (z. B. Plastik für 100 $)
 model IntelPurchase {
   id           String     @id @default(cuid())
   groupId      String
   group        IntelGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  date         DateTime
+  /// Material, z. B. Plastik
   item         String
-  quantity     Int        @default(1)
-  /// Gesamtpreis in $
+  /// Preis pro Stück in $
   price        Int
+  /// z. B. wo und wann, wie viel sie nehmen
   notes        String?
+  /// Stand: seit wann der Preis bekannt ist
+  date         DateTime
   confidential Boolean    @default(false)
   createdById  String?
   createdBy    User?      @relation("IntelPurchaseCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
 
-  @@index([groupId, date])
+  @@index([groupId])
+  @@index([item])
 }
 
 /// Kartei: Vorfall mit einer Gruppe (auch automatisch bei geändertem Verhältnis)

@@ -632,13 +632,26 @@ async function main() {
       { groupId: g36, name: "Marcus Hill", nickname: "Lil M", role: "Member", vehicles: "schwarzer Baller, LS 4421", createdById: u("bones") },
       { groupId: g36, name: "Terrell Price", role: "Dealer", status: "JAILED", danger: "LOW", createdById: u("bones") },
       { groupId: g36, name: "Spitzel „Echo“", role: "Kontakt", notes: "Gibt uns Infos, niemandem erzählen.", confidential: true, createdById: u("bones") },
+      ...["Jamal Carter", "Devon Brooks", "Isaiah Reed", "Malik Johnson", "Tyrese Moore", "Andre Simmons", "Keon Davis", "Marcus Bell"].map((name, i) => ({
+        groupId: g36,
+        name,
+        role: i < 2 ? "Schütze" : "Member",
+        status: i === 7 ? ("DEAD" as const) : ("ACTIVE" as const),
+        danger: i < 2 ? ("HIGH" as const) : ("MEDIUM" as const),
+        createdById: u("bones"),
+      })),
     ],
   });
+  const gid = async (name: string) => (await db.intelGroup.findFirst({ where: { name } }))!.id;
+  const [gMob, gGrove] = [await gid("Mob"), await gid("Grove")];
   await db.intelPurchase.createMany({
     data: [
-      { groupId: g36, date: daysAgo(9), item: "AMK 47", quantity: 2, price: 52000, createdById: u("bones") },
-      { groupId: g36, date: daysAgo(9), item: "762 NATO", quantity: 200, price: 16000, createdById: u("bones") },
-      { groupId: g36, date: daysAgo(2), item: "Schutzweste", quantity: 5, price: 12500, notes: "bar bezahlt", createdById: u("bones") },
+      { groupId: g36, item: "Plastik", price: 100, date: daysAgo(3), notes: "am Hafen, nur nachts", createdById: u("bones") },
+      { groupId: g36, item: "Kupfer", price: 250, date: daysAgo(5), createdById: u("bones") },
+      { groupId: gMob, item: "Plastik", price: 120, date: daysAgo(1), notes: "nimmt höchstens 500 Stück", createdById: u("bones") },
+      { groupId: gMob, item: "Glas", price: 80, date: daysAgo(8), createdById: u("bones") },
+      { groupId: gGrove, item: "Gummi", price: 60, date: daysAgo(4), createdById: u("bones") },
+      { groupId: gGrove, item: "Kupfer", price: 230, date: daysAgo(2), confidential: true, notes: "über Spitzel", createdById: u("bones") },
     ],
   });
   await db.intelIncident.createMany({
