@@ -216,9 +216,9 @@ Unter „Verwarnungen“ dokumentieren Sergeant at Arms, Enforcer, Vice Presiden
 
 Unter „Spielhalle“ spielen Mitglieder an einer Slot-Maschine gegen die Clubkasse. Gespielt wird nur mit Guthaben, das vorher bezahlt wurde:
 
-1. Das Mitglied gibt Treasurer, President oder Vice das Geld im Spiel. Die schalten unter „Spielhalle → Verwaltung“ eine Session mit diesem Betrag frei. Das bucht eine Einzahlung in die Kasse (Kategorie „Spielhalle“). Läuft schon eine Session, wird sie aufgeladen.
+1. Das Mitglied gibt Treasurer, President oder Vice das Geld. Die schalten unter „Spielhalle → Verwaltung“ eine Session mit diesem Betrag frei. Das bucht eine Einzahlung in die Kasse (Kategorie „Spielhalle“). Läuft schon eine Session, wird sie aufgeladen.
 2. Das Mitglied dreht mit einem der Einsätze (Standard: 100, 250, 500, 1.000 $). Gewinne und Verluste ändern nur das Guthaben der Session; jeder Dreh wird gespeichert.
-3. Zum Aufhören fordert das Mitglied die Auszahlung an. Treasurer, President oder Vice geben das Geld im Spiel und klicken „ausgezahlt“. Das bucht die Auszahlung aus der Kasse (ohne Freigabeschritt). Ist das Guthaben bei 0, endet die Session ohne Buchung.
+3. Zum Aufhören fordert das Mitglied die Auszahlung an. Treasurer, President oder Vice geben das Geld und klicken „ausgezahlt“. Das bucht die Auszahlung aus der Kasse (ohne Freigabeschritt). Ist das Guthaben bei 0, endet die Session ohne Buchung.
 
 Die Maschine hat drei Walzen mit Patch, Totenkopf, 13, Bike, Bier und Pik. Gewinne (inklusive Einsatz): 3 Patches 50×, 3 Totenköpfe 25×, 3× 13 12×, 3 Bikes 10×, 2 Patches 6×, 3 Bier 5×, 3 Pik 3×, 1 Patch 2×. Mit den Walzengewichten in `src/features/casino/slot.ts` zahlt die Maschine im Schnitt exakt 90 % der Einsätze zurück; etwa 30 % der Drehs gewinnen, der Jackpot fällt rechnerisch einmal in 1.158 Drehs. Das Ergebnis würfelt der Server mit dem kryptografischen Zufallsgenerator, der Browser zeigt nur die Animation.
 

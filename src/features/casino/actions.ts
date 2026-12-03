@@ -10,7 +10,7 @@ import { logActivity } from "@/features/activity/log";
 import { requireUser, type SessionUser } from "@/features/auth/session";
 import { getBalance } from "@/features/treasury/queries";
 import { casinoAccess } from "./access";
-import { getFreeBank, getOpenSession } from "./queries";
+import { getCashierNames, getFreeBank, getOpenSession } from "./queries";
 import { casinoSettingsSchema, openSessionSchema } from "./schemas";
 import { getCasinoSettings, saveCasinoSettings } from "./settings";
 import { MAX_MULTIPLIER, multiplierFor, type Reels } from "./slot";
@@ -32,7 +32,7 @@ async function loadAccess(user: SessionUser) {
 // ---------------------------------------------------------------- Verwaltung
 
 /**
- * Session freischalten, nachdem das Mitglied das Geld im Spiel bezahlt hat. Läuft schon eine
+ * Session freischalten, nachdem das Mitglied das Geld bezahlt hat. Läuft schon eine
  * Session, wird sie aufgeladen. Echte Sessions buchen den Betrag als Einzahlung in die Kasse.
  */
 export async function openSessionAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -287,7 +287,7 @@ export async function spinAction(bet: number): Promise<SpinResult> {
   if (!session)
     return {
       ok: false,
-      error: "Du hast keine laufende Session. Der Treasurer schaltet dir Guthaben frei.",
+      error: "Du hast gerade kein Guthaben.",
     };
   if (session.status !== "ACTIVE") return { ok: false, error: "Deine Session wartet auf die Auszahlung." };
   if (session.balance < bet)
@@ -374,6 +374,6 @@ export async function requestCashoutAction(): Promise<ActionState> {
   if (session.test) return actionSuccess(`Testsession beendet. Endstand: ${formatMoney(session.balance)}.`);
   if (session.balance === 0) return actionSuccess("Session beendet. Diesmal war kein Glück dabei.");
   return actionSuccess(
-    `Auszahlung von ${formatMoney(session.balance)} angefordert. Treasurer, President oder Vice zahlen dir das im Spiel aus.`,
+    `Auszahlung von ${formatMoney(session.balance)} angefordert. ${(await getCashierNames()).nominative} zahlen dir das aus.`,
   );
 }

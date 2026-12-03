@@ -220,7 +220,7 @@ export function SlotMachine({
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
         <p className="text-xs text-ash">
-          {test ? "Testsession: nichts davon landet in der Kasse." : "Zum Aufhören: Auszahlung anfordern, dann bekommst du dein Guthaben im Spiel."}
+          {test ? "Testsession: nichts davon landet in der Kasse." : "Zum Aufhören: Auszahlung anfordern, dann bekommst du dein Guthaben ausgezahlt."}
         </p>
         {!busy && (
           <ActionButton

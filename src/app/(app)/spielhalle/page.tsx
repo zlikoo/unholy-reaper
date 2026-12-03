@@ -11,7 +11,7 @@ import { requireUser } from "@/features/auth/session";
 import { casinoAccess } from "@/features/casino/access";
 import { Paytable } from "@/features/casino/components/paytable";
 import { SlotMachine, type SpinHistoryItem } from "@/features/casino/components/slot-machine";
-import { countPendingCashouts, getFreeBank, getOpenSession, getPlayerSummary } from "@/features/casino/queries";
+import { countPendingCashouts, getCashierNames, getFreeBank, getOpenSession, getPlayerSummary } from "@/features/casino/queries";
 import { getCasinoSettings } from "@/features/casino/settings";
 import { MAX_MULTIPLIER, parseReels, type Reels } from "@/features/casino/slot";
 import { db } from "@/lib/db";
@@ -29,7 +29,7 @@ export default async function CasinoPage() {
   // Vor der Freigabe soll niemand sonst merken, dass es die Seite gibt.
   if (!access.visible) notFound();
 
-  const [session, summary, pendingCashouts, pastSessions] = await Promise.all([
+  const [session, summary, pendingCashouts, pastSessions, cashier] = await Promise.all([
     access.play ? getOpenSession(user.id) : null,
     getPlayerSummary(user.id),
     access.manage ? countPendingCashouts() : 0,
@@ -39,6 +39,7 @@ export default async function CasinoPage() {
       take: 5,
       select: { id: true, stake: true, payout: true, test: true, closedAt: true },
     }),
+    getCashierNames(),
   ]);
   const [spins, freeBank] = await Promise.all([
     session ? db.casinoSpin.findMany({ where: { sessionId: session.id }, orderBy: { createdAt: "desc" }, take: 8 }) : [],
@@ -54,7 +55,7 @@ export default async function CasinoPage() {
     <>
       <PageHeader
         title="Spielhalle"
-        description="Slot-Maschine gegen die Clubkasse. Gespielt wird mit Guthaben, das Treasurer, President oder Vice freischalten, nachdem du ihnen das Geld im Spiel gegeben hast."
+        description={`Slot-Maschine gegen die Clubkasse. Einfach ${cashier.dative} das Geld geben, dann wird dein Guthaben freigeschaltet.`}
         actions={
           access.manage && (
             <LinkButton href="/spielhalle/verwaltung" variant="secondary">
@@ -93,12 +94,11 @@ export default async function CasinoPage() {
               />
             ) : session?.status === "CASHOUT" ? (
               <EmptyState title={`Auszahlung von ${formatMoney(session.balance)} angefordert`}>
-                Treasurer, President oder Vice geben dir das Geld im Spiel und tragen die Auszahlung hier ein. Danach kannst du eine neue Session
-                bekommen.
+                {cashier.nominative} geben dir das Geld und tragen die Auszahlung hier ein. Danach kannst du wieder einsteigen.
               </EmptyState>
             ) : access.play ? (
               <EmptyState title="Kein Guthaben freigeschaltet">
-                Gib Treasurer, President oder Vice das Geld im Spiel. Sie schalten es hier für dich frei, dann kannst du loslegen.
+                Gib {cashier.dative} das Geld, dann wird es hier freigeschaltet und du kannst loslegen.
               </EmptyState>
             ) : (
               <EmptyState title="Spielen ist für deinen Rang nicht vorgesehen" />

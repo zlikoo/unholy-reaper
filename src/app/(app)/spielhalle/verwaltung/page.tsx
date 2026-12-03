@@ -58,7 +58,7 @@ export default async function CasinoAdminPage() {
     <>
       <PageHeader
         title="Spielhalle verwalten"
-        description="Guthaben freischalten, wenn das Geld im Spiel bei dir ist, und Gewinne auszahlen. Echte Sessions werden automatisch in der Kasse gebucht (Kategorie Spielhalle)."
+        description="Guthaben freischalten, sobald du das Geld bekommen hast, und Gewinne auszahlen. Echte Sessions werden automatisch in der Kasse gebucht (Kategorie Spielhalle)."
         back={<BackLink href="/spielhalle">Zur Spielhalle</BackLink>}
       />
 
@@ -110,7 +110,7 @@ export default async function CasinoAdminPage() {
       <div className="grid gap-6 xl:grid-cols-5">
         <div className="space-y-6 xl:col-span-3">
           <Card>
-            <CardHeader title="Offene Auszahlungen" description="Spieler haben aufgehört. Geld im Spiel geben, dann hier eintragen." />
+            <CardHeader title="Offene Auszahlungen" description="Spieler haben aufgehört. Geld geben, dann hier eintragen." />
             {cashouts.length === 0 ? (
               <CardBody>
                 <p className="text-sm text-ash">Niemand wartet.</p>
@@ -121,7 +121,7 @@ export default async function CasinoAdminPage() {
                   <SessionRow key={s.id} session={s} spins={s._count.spins}>
                     <ActionButton
                       action={payoutSessionAction.bind(null, s.id)}
-                      confirmMessage={`${formatMoney(s.balance)} an ${memberDisplayName(s.member)} im Spiel ausgezahlt?${s.test ? "" : " Das bucht die Auszahlung aus der Kasse."}`}
+                      confirmMessage={`${formatMoney(s.balance)} an ${memberDisplayName(s.member)} ausgezahlt?${s.test ? "" : " Das bucht die Auszahlung aus der Kasse."}`}
                       variant="primary"
                     >
                       {formatMoney(s.balance)} ausgezahlt
@@ -193,7 +193,7 @@ export default async function CasinoAdminPage() {
 
         <div className="space-y-6 xl:col-span-2">
           <Card>
-            <CardHeader title="Guthaben freischalten" description="Erst wenn das Geld im Spiel bei dir ist. Läuft schon eine Session, wird sie aufgeladen." />
+            <CardHeader title="Guthaben freischalten" description="Erst wenn du das Geld bekommen hast. Läuft schon eine Session, wird sie aufgeladen." />
             <CardBody>
               <ActionForm action={openSessionAction} className="space-y-4" resetOnSuccess>
                 <Field name="memberId" label="Mitglied">

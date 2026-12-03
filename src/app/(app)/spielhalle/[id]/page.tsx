@@ -96,7 +96,7 @@ export default async function CasinoSessionPage({ params }: PageProps<"/spielhal
                 <div className="mt-5 border-t border-line pt-4">
                   <ActionButton
                     action={payoutSessionAction.bind(null, session.id)}
-                    confirmMessage={`${formatMoney(session.balance)} an ${label} im Spiel ausgezahlt?${session.test ? "" : " Das bucht die Auszahlung aus der Kasse."}`}
+                    confirmMessage={`${formatMoney(session.balance)} an ${label} ausgezahlt?${session.test ? "" : " Das bucht die Auszahlung aus der Kasse."}`}
                     variant="primary"
                     size="md"
                   >

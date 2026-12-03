@@ -67,3 +67,22 @@ export async function getCasinoStats() {
 export function countPendingCashouts() {
   return db.casinoSession.count({ where: { status: "CASHOUT" } });
 }
+
+/**
+ * Wem man das Geld gibt, für die Texte der Spielhalle: der Vorname des Treasurers plus der Pres,
+ * z. B. "Gib Ignacio oder dem Pres das Geld". Ohne Treasurer: "dem Treasurer oder dem Pres".
+ */
+export async function getCashierNames() {
+  const treasurer = await db.user.findFirst({
+    where: { role: "TREASURER", active: true },
+    orderBy: { joinedAt: "asc" },
+    select: { name: true },
+  });
+  const first = treasurer?.name.trim().split(/\s+/)[0];
+  return {
+    /** "Gib … das Geld" */
+    dative: first ? `${first} oder dem Pres` : "dem Treasurer oder dem Pres",
+    /** "… zahlen dir das aus" */
+    nominative: first ? `${first} oder der Pres` : "Der Treasurer oder der Pres",
+  };
+}
