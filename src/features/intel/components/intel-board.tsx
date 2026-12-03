@@ -11,7 +11,7 @@ import type { BadgeTone } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { deleteTurfAction } from "../actions";
 import { Swatch } from "./swatch";
-import type { DrawRequest, FocusRequest, MapGroup, MapInfoProps } from "./turf-map";
+import type { DrawRequest, FocusRequest, MapGroup, MapInfoProps, MapPlace } from "./turf-map";
 
 const TurfMap = dynamic(() => import("./turf-map"), {
   ssr: false,
@@ -69,11 +69,13 @@ export function IntelBoard({
   map,
   canEdit,
   initialSelected,
+  places,
 }: {
   groups: BoardGroup[];
   map: MapInfoProps | null;
   canEdit: boolean;
   initialSelected: string | null;
+  places: MapPlace[];
 }) {
   const router = useRouter();
   const [selectedId, setSelectedId] = useState<string | null>(initialSelected);
@@ -282,6 +284,8 @@ export function IntelBoard({
             focus={focus}
             draw={draw}
             onDrawEnd={() => setDraw(null)}
+            places={places}
+            canEdit={canEdit}
           />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">

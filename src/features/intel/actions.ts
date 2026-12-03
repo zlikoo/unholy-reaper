@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { actionError, actionSuccess, noPermission, validationError, type ActionState } from "@/lib/action-state";
-import { INTEL_GROUP_KIND_LABELS, INTEL_INCIDENT_TYPE_LABELS, INTEL_RELATION_LABELS } from "@/lib/labels";
+import { INTEL_GROUP_KIND_LABELS, INTEL_INCIDENT_TYPE_LABELS, INTEL_RELATION_LABELS, MAP_PLACE_TYPE_LABELS, MAP_PLACE_TYPES, type MapPlaceTypeValue } from "@/lib/labels";
 import { formatMoney } from "@/lib/format";
 import { formToObject } from "@/lib/validation";
 import { collectChanges, logActivity } from "@/features/activity/log";
@@ -370,4 +370,78 @@ export async function deleteIncidentAction(incidentId: string): Promise<ActionSt
   });
   revalidateIntel(incident.groupId);
   return actionSuccess("Gelöscht.");
+}
+
+// ---------------------------------------------------------------- Orte (Pins) auf der Karte
+
+export type PlaceInput = {
+  id?: string;
+  type: string;
+  name: string;
+  x: number;
+  y: number;
+  groupId?: string | null;
+  notes?: string | null;
+  confidential?: boolean;
+};
+
+/** Ort setzen oder ändern (Vorstand). Koordinaten 0–1 wie bei den Turfs. */
+export async function savePlaceAction(input: PlaceInput): Promise<TurfResult> {
+  const user = await requireUser();
+  if (!can(user, "intel.manage")) return { ok: false, error: "Dafür fehlt dir die Berechtigung." };
+  if (!(MAP_PLACE_TYPES as readonly string[]).includes(input.type)) return { ok: false, error: "Bitte eine Art wählen." };
+  const name = typeof input.name === "string" ? input.name.trim().slice(0, 60) : "";
+  if (!name) return { ok: false, error: "Bitte einen Namen eingeben." };
+  const valid = (n: unknown) => typeof n === "number" && Number.isFinite(n) && n >= 0 && n <= 1;
+  if (!valid(input.x) || !valid(input.y)) return { ok: false, error: "Ungültige Position." };
+  const notes = typeof input.notes === "string" && input.notes.trim() ? input.notes.trim().slice(0, 300) : null;
+  let groupId: string | null = null;
+  if (input.groupId) {
+    const group = await db.intelGroup.findUnique({ where: { id: input.groupId }, select: { id: true } });
+    if (!group) return { ok: false, error: "Gruppe nicht gefunden." };
+    groupId = group.id;
+  }
+  const data = {
+    type: input.type as MapPlaceTypeValue,
+    name,
+    x: Math.round(input.x * 1e6) / 1e6,
+    y: Math.round(input.y * 1e6) / 1e6,
+    groupId,
+    notes,
+    confidential: Boolean(input.confidential),
+  };
+  let id = input.id;
+  if (id) {
+    const existing = await db.mapPlace.findUnique({ where: { id } });
+    if (!existing) return { ok: false, error: "Ort nicht gefunden." };
+    await db.mapPlace.update({ where: { id }, data });
+  } else {
+    id = (await db.mapPlace.create({ data: { ...data, createdById: user.id } })).id;
+  }
+  await logActivity({
+    userId: user.id,
+    action: input.id ? "intel.place.update" : "intel.place.create",
+    entityType: "INTEL",
+    entityId: groupId,
+    summary: `Akte: ${MAP_PLACE_TYPE_LABELS[data.type]} „${name}“ auf der Karte ${input.id ? "geändert" : "eingetragen"}`,
+  });
+  revalidateIntel(groupId ?? undefined);
+  return { ok: true, id };
+}
+
+export async function deletePlaceAction(placeId: string): Promise<TurfResult> {
+  const user = await requireUser();
+  if (!can(user, "intel.manage")) return { ok: false, error: "Dafür fehlt dir die Berechtigung." };
+  const place = await db.mapPlace.findUnique({ where: { id: placeId } });
+  if (!place) return { ok: false, error: "Ort nicht gefunden." };
+  await db.mapPlace.delete({ where: { id: placeId } });
+  await logActivity({
+    userId: user.id,
+    action: "intel.place.delete",
+    entityType: "INTEL",
+    entityId: place.groupId,
+    summary: `Akte: ${MAP_PLACE_TYPE_LABELS[place.type as MapPlaceTypeValue]} „${place.name}“ von der Karte gelöscht`,
+  });
+  revalidateIntel(place.groupId ?? undefined);
+  return { ok: true, id: placeId };
 }

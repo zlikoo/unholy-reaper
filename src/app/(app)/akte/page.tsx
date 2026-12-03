@@ -16,6 +16,7 @@ import {
   INTEL_RELATIONS,
   type IntelGroupKindValue,
   type IntelRelationValue,
+  type MapPlaceTypeValue,
 } from "@/lib/labels";
 import { getParam } from "@/lib/search-params";
 
@@ -27,7 +28,7 @@ export default async function IntelPage({ searchParams }: PageProps<"/akte">) {
   const canEdit = can(user, "intel.manage");
   const params = await searchParams;
 
-  const [rows, map] = await Promise.all([
+  const [rows, map, placeRows] = await Promise.all([
     db.intelGroup.findMany({
       include: {
         turfs: { orderBy: { createdAt: "asc" }, select: { id: true, name: true, points: true } },
@@ -37,7 +38,14 @@ export default async function IntelPage({ searchParams }: PageProps<"/akte">) {
       orderBy: { name: "asc" },
     }),
     getMapInfo(),
+    // Vertrauliche Orte (z. B. eigene Verstecke) nur für den Vorstand
+    db.mapPlace.findMany({
+      where: canEdit ? {} : { confidential: false },
+      select: { id: true, type: true, name: true, x: true, y: true, groupId: true, notes: true, confidential: true },
+      orderBy: { createdAt: "asc" },
+    }),
   ]);
+  const places = placeRows.map((p) => ({ ...p, type: p.type as MapPlaceTypeValue }));
   const groups: BoardGroup[] = rows
     .map((g) => ({
       id: g.id,
@@ -90,7 +98,13 @@ export default async function IntelPage({ searchParams }: PageProps<"/akte">) {
           </>
         }
       />
-      <IntelBoard groups={groups} map={map ? { version: map.version, side: map.side, maxZoom: map.maxZoom } : null} canEdit={canEdit} initialSelected={initialSelected} />
+      <IntelBoard
+        groups={groups}
+        map={map ? { version: map.version, side: map.side, maxZoom: map.maxZoom } : null}
+        canEdit={canEdit}
+        initialSelected={initialSelected}
+        places={places}
+      />
     </>
   );
 }

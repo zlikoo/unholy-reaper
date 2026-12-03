@@ -175,6 +175,7 @@ model User {
   intelPersonsCreated      IntelPerson[]       @relation("IntelPersonCreatedBy")
   intelPurchasesCreated    IntelPurchase[]     @relation("IntelPurchaseCreatedBy")
   intelIncidentsCreated    IntelIncident[]     @relation("IntelIncidentCreatedBy")
+  mapPlacesCreated         MapPlace[]          @relation("MapPlaceCreatedBy")
 }
 
 /// Login-Sitzung. Die ID ist der SHA-256-Hash des Tokens aus dem Cookie.
@@ -633,6 +634,7 @@ model IntelGroup {
   persons     IntelPerson[]
   purchases   IntelPurchase[]
   incidents   IntelIncident[]
+  places      MapPlace[]
 
   @@index([name])
 }
@@ -754,4 +756,32 @@ model IntelIncident {
   updatedAt    DateTime          @updatedAt
 
   @@index([groupId, date])
+}
+
+enum MapPlaceType {
+  DEALER
+  STASH
+  MEETING
+  OTHER
+}
+
+/// Ort auf der Karte (Pin): Dealer, Versteck, Treffpunkt … optional einer Gruppe zugeordnet.
+/// x und y zwischen 0 und 1, bezogen auf das quadratische Kartenbild (wie bei den Turfs).
+model MapPlace {
+  id           String       @id @default(cuid())
+  type         MapPlaceType
+  name         String
+  x            Float
+  y            Float
+  groupId      String?
+  group        IntelGroup?  @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  notes        String?
+  /// nur für den Vorstand sichtbar (z. B. eigene Verstecke)
+  confidential Boolean      @default(false)
+  createdById  String?
+  createdBy    User?        @relation("MapPlaceCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@index([groupId])
 }

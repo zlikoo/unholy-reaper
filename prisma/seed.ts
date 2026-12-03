@@ -47,6 +47,7 @@ async function wipe() {
   await db.meeting.deleteMany();
   await db.warning.deleteMany();
   await db.postRsvp.deleteMany();
+  await db.mapPlace.deleteMany();
   await db.turf.deleteMany();
   await db.intelGroup.deleteMany();
   await db.mapTile.deleteMany();
@@ -658,6 +659,16 @@ async function main() {
     data: [
       { groupId: g36, date: daysAgo(6), type: "SHOOTING", title: "Schießerei an der Tanke in Davis", involved: "Big Dre, Lil M / Bones, Spoke", consequences: "Spoke im Krankenhaus", createdById: u("spoke") },
       { groupId: g36, date: daysAgo(12), type: "RELATION", title: "Verhältnis: neutral → feindlich", description: "Überfall auf unseren Prospect am Highway 68", createdById: u("bones") },
+    ],
+  });
+
+  const gReaper = await gid("Unholy Reaper MC");
+  await db.mapPlace.createMany({
+    data: [
+      { type: "DEALER", name: "Dealer an der Grove Street", x: 0.4935, y: 0.8085, groupId: gGrove, notes: "nur nachts", createdById: u("bones") },
+      { type: "DEALER", name: "Dealer am Strand", x: 0.375, y: 0.735, groupId: g36, createdById: u("bones") },
+      { type: "STASH", name: "Versteck Scheune", x: 0.655, y: 0.356, groupId: gReaper, notes: "Schlüssel bei Bones", confidential: true, createdById: u("bones") },
+      { type: "MEETING", name: "Treffpunkt Tanke Davis", x: 0.52, y: 0.792, createdById: u("bones") },
     ],
   });
 

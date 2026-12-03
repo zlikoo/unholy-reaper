@@ -3,10 +3,13 @@
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { MapPin, Package, Pill, Users } from "lucide-react";
+import { createElement, useEffect, useRef, useState, useTransition } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { buttonClasses } from "@/components/ui/button";
+import { MAP_PLACE_TYPE_COLORS, MAP_PLACE_TYPE_LABELS, MAP_PLACE_TYPES, type MapPlaceTypeValue } from "@/lib/labels";
 import { cn } from "@/lib/utils";
-import { saveTurfAction } from "../actions";
+import { deletePlaceAction, savePlaceAction, saveTurfAction } from "../actions";
 import type { TurfPoint } from "../points";
 
 export type MapInfoProps = { version: number; side: number; maxZoom: number };
@@ -15,6 +18,26 @@ export type MapGroup = { id: string; name: string; color: string; color2: string
 /** Auftrag zum Einzeichnen: neuer Turf (ohne turfId) oder Ecken eines vorhandenen ändern. */
 export type DrawRequest = { groupId: string; groupName: string; color: string; turfId?: string; name?: string | null; points?: TurfPoint[]; nonce: number };
 export type FocusRequest = { groupId: string; turfId?: string; nonce: number };
+/** Ort (Pin) auf der Karte */
+export type MapPlace = { id: string; type: MapPlaceTypeValue; name: string; x: number; y: number; groupId: string | null; notes: string | null; confidential: boolean };
+type PlaceDraft = Omit<MapPlace, "id"> & { id?: string };
+
+// Symbole der Pins als SVG (einmal beim Laden erzeugt)
+const PLACE_ICONS: Record<MapPlaceTypeValue, string> = Object.fromEntries(
+  ([["DEALER", Pill], ["STASH", Package], ["MEETING", Users], ["OTHER", MapPin]] as const).map(([type, Icon]) => [
+    type,
+    renderToStaticMarkup(createElement(Icon, { size: 15, strokeWidth: 2.25, color: "#fff", "aria-hidden": true })),
+  ]),
+) as Record<MapPlaceTypeValue, string>;
+
+function placeIcon(type: MapPlaceTypeValue, color: string, active = false) {
+  return L.divIcon({
+    className: "",
+    html: `<div class="place-pin${active ? " place-pin-active" : ""}" style="background:${color}">${PLACE_ICONS[type]}</div>`,
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
+  });
+}
 
 /** Ab dieser Zoomstufe stehen die Namen auf den Turfs. */
 const LABEL_ZOOM = 3;
@@ -29,6 +52,8 @@ export default function TurfMap({
   focus,
   draw,
   onDrawEnd,
+  places,
+  canEdit,
 }: {
   info: MapInfoProps;
   groups: MapGroup[];
@@ -37,6 +62,8 @@ export default function TurfMap({
   focus: FocusRequest | null;
   draw: DrawRequest | null;
   onDrawEnd: () => void;
+  places: MapPlace[];
+  canEdit: boolean;
 }) {
   const { version, side, maxZoom } = info;
   const router = useRouter();
@@ -50,6 +77,18 @@ export default function TurfMap({
   // Für die Startansicht: die Turfs beim ersten Anzeigen
   const initialTurfsRef = useRef(groups.flatMap((g) => g.turfs.map((t) => t.points)));
   const drawingRef = useRef(false);
+  const placeLayerRef = useRef<L.LayerGroup | null>(null);
+
+  // Ebenen ein-/ausblenden, Orte setzen und ansehen
+  const [showTurfs, setShowTurfs] = useState(true);
+  const [showPlaces, setShowPlaces] = useState(true);
+  const [placing, setPlacing] = useState(false);
+  const [placeDraft, setPlaceDraft] = useState<PlaceDraft | null>(null);
+  const [viewPlace, setViewPlace] = useState<MapPlace | null>(null);
+  const [placeError, setPlaceError] = useState<string | null>(null);
+  const [placeSaving, startPlaceSaving] = useTransition();
+  const busyRef = useRef(false);
+  const placeColor = (type: MapPlaceTypeValue, groupId: string | null) => groups.find((g) => g.id === groupId)?.color ?? MAP_PLACE_TYPE_COLORS[type];
 
   const [points, setPoints] = useState<TurfPoint[]>([]);
   const [name, setName] = useState("");
@@ -107,13 +146,14 @@ export default function TurfMap({
     rendererRef.current = renderer;
     svgRef.current = (renderer as unknown as { _container?: SVGSVGElement })._container ?? null;
     turfLayerRef.current = L.layerGroup().addTo(map);
+    placeLayerRef.current = L.layerGroup().addTo(map);
     drawLayerRef.current = L.layerGroup().addTo(map);
 
     const updateLabels = () => el.classList.toggle("intel-labels-off", map.getZoom() < LABEL_ZOOM);
     map.on("zoomend", updateLabels);
     updateLabels();
     map.on("click", () => {
-      if (!drawingRef.current) onSelectRef.current(null);
+      if (!drawingRef.current && !busyRef.current) onSelectRef.current(null);
     });
     mapRef.current = map;
     return () => {
@@ -135,6 +175,7 @@ export default function TurfMap({
     const layer = turfLayerRef.current;
     if (!map || !layer) return;
     layer.clearLayers();
+    if (!showTurfs) return;
 
     // Streifenmuster für Gruppen mit zwei Farben
     const svg = svgRef.current;
@@ -184,7 +225,105 @@ export default function TurfMap({
     }
     // toLatLng hängt nur von side/maxZoom ab
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [groups, selectedId, draw, version]);
+  }, [groups, selectedId, draw, version, showTurfs]);
+
+  // ------------------------------------------------------------ Orte (Pins)
+  useEffect(() => {
+    busyRef.current = placing || placeDraft !== null;
+  }, [placing, placeDraft]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const layer = placeLayerRef.current;
+    if (!map || !layer) return;
+    layer.clearLayers();
+    if (!showPlaces && !placeDraft) return;
+    for (const place of showPlaces ? places : []) {
+      if (placeDraft?.id === place.id) continue; // wird gerade bearbeitet
+      const marker = L.marker(toLatLng(map, [place.x, place.y]), {
+        icon: placeIcon(place.type, placeColor(place.type, place.groupId), viewPlace?.id === place.id),
+        keyboard: false,
+        interactive: !draw && !placing,
+        title: `${MAP_PLACE_TYPE_LABELS[place.type]}: ${place.name}`,
+      });
+      marker.bindTooltip(`${MAP_PLACE_TYPE_LABELS[place.type]}: ${place.name}`, { direction: "top", offset: [0, -12], className: "place-tooltip" });
+      marker.on("click", (e) => {
+        L.DomEvent.stopPropagation(e);
+        if (placeDraft) return;
+        setPlaceError(null);
+        if (canEdit) setPlaceDraft({ ...place });
+        else setViewPlace(place);
+      });
+      marker.addTo(layer);
+    }
+    // Ort, der gerade gesetzt oder bearbeitet wird: verschiebbar
+    if (placeDraft) {
+      const marker = L.marker(toLatLng(map, [placeDraft.x, placeDraft.y]), {
+        icon: placeIcon(placeDraft.type, placeColor(placeDraft.type, placeDraft.groupId), true),
+        draggable: true,
+        keyboard: false,
+      });
+      marker.on("dragend", () => {
+        const [x, y] = toPoint(map, marker.getLatLng());
+        setPlaceDraft((d) => (d ? { ...d, x, y } : d));
+      });
+      marker.on("click", (e) => L.DomEvent.stopPropagation(e));
+      marker.addTo(layer);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [places, groups, showPlaces, placeDraft, viewPlace, draw, placing, version]);
+
+  // Ort setzen: nächster Klick auf die Karte
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !placing) return;
+    const container = containerRef.current;
+    container?.classList.add("intel-drawing");
+    const onClick = (e: L.LeafletMouseEvent) => {
+      const [x, y] = toPoint(map, e.latlng);
+      setPlaceDraft({ type: "DEALER", name: "", x, y, groupId: selectedId, notes: null, confidential: false });
+      setPlacing(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPlacing(false);
+    };
+    map.once("click", onClick);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      map.off("click", onClick);
+      window.removeEventListener("keydown", onKey);
+      container?.classList.remove("intel-drawing");
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [placing]);
+
+  function savePlace() {
+    if (!placeDraft) return;
+    setPlaceError(null);
+    startPlaceSaving(async () => {
+      const result = await savePlaceAction(placeDraft);
+      if (!result.ok) {
+        setPlaceError(result.error);
+        return;
+      }
+      setPlaceDraft(null);
+      router.refresh();
+    });
+  }
+
+  function removePlace() {
+    if (!placeDraft?.id || !window.confirm(`„${placeDraft.name}“ von der Karte löschen?`)) return;
+    const id = placeDraft.id;
+    startPlaceSaving(async () => {
+      const result = await deletePlaceAction(id);
+      if (!result.ok) {
+        setPlaceError(result.error);
+        return;
+      }
+      setPlaceDraft(null);
+      router.refresh();
+    });
+  }
 
   // ------------------------------------------------------------ Hinzoomen
   useEffect(() => {
@@ -301,6 +440,129 @@ export default function TurfMap({
   return (
     <div className="relative h-full w-full">
       <div ref={containerRef} className="intel-map absolute inset-0" data-testid="intel-map" />
+      {!draw && (
+        <div className="absolute right-3 top-3 z-[1000] flex flex-wrap justify-end gap-1.5">
+          {[
+            { label: "Turfs", on: showTurfs, toggle: () => setShowTurfs((v) => !v) },
+            { label: "Orte", on: showPlaces, toggle: () => setShowPlaces((v) => !v) },
+          ].map((t) => (
+            <button
+              key={t.label}
+              type="button"
+              onClick={t.toggle}
+              aria-pressed={t.on}
+              className={cn(
+                "rounded-md border border-line bg-coal/90 px-2.5 py-1 text-xs",
+                t.on ? "text-bone" : "text-ash line-through decoration-ash/60",
+              )}
+            >
+              {t.label}
+            </button>
+          ))}
+          {canEdit && !placeDraft && (
+            <button
+              type="button"
+              onClick={() => {
+                setViewPlace(null);
+                setShowPlaces(true);
+                setPlacing((v) => !v);
+              }}
+              className={cn("rounded-md border px-2.5 py-1 text-xs", placing ? "border-blood-bright bg-blood/30 text-bone" : "border-line bg-coal/90 text-bone")}
+              data-testid="place-add"
+            >
+              {placing ? "Klick auf die Karte … (Esc)" : "Ort setzen"}
+            </button>
+          )}
+        </div>
+      )}
+      {placeDraft && !draw && (
+        <div className="absolute left-3 right-3 top-12 z-[1000] max-w-sm rounded-lg border border-line bg-panel/95 p-3 text-sm sm:right-auto sm:top-3" data-testid="place-panel">
+          <p className="font-medium text-bone">{placeDraft.id ? "Ort bearbeiten" : "Neuer Ort"}</p>
+          <p className="mt-0.5 text-xs text-ash">Den Pin kannst du auf der Karte an die richtige Stelle ziehen.</p>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <select
+              value={placeDraft.type}
+              onChange={(e) => setPlaceDraft({ ...placeDraft, type: e.target.value as MapPlaceTypeValue })}
+              className="h-9 rounded-md border border-line bg-ink px-2 text-sm text-bone"
+              aria-label="Art des Orts"
+            >
+              {MAP_PLACE_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {MAP_PLACE_TYPE_LABELS[t]}
+                </option>
+              ))}
+            </select>
+            <select
+              value={placeDraft.groupId ?? ""}
+              onChange={(e) => setPlaceDraft({ ...placeDraft, groupId: e.target.value || null })}
+              className="h-9 rounded-md border border-line bg-ink px-2 text-sm text-bone"
+              aria-label="Gruppe"
+            >
+              <option value="">keine Gruppe</option>
+              {groups.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
+                </option>
+              ))}
+            </select>
+            <input
+              value={placeDraft.name}
+              onChange={(e) => setPlaceDraft({ ...placeDraft, name: e.target.value })}
+              maxLength={60}
+              placeholder="Name, z. B. Dealer am Strand"
+              className="col-span-2 h-9 rounded-md border border-line bg-ink px-2.5 text-sm text-bone placeholder:text-ash/60 focus:border-blood-bright focus:outline-none"
+              aria-label="Name des Orts"
+            />
+            <input
+              value={placeDraft.notes ?? ""}
+              onChange={(e) => setPlaceDraft({ ...placeDraft, notes: e.target.value })}
+              maxLength={300}
+              placeholder="Notiz, optional (z. B. nur nachts)"
+              className="col-span-2 h-9 rounded-md border border-line bg-ink px-2.5 text-sm text-bone placeholder:text-ash/60 focus:border-blood-bright focus:outline-none"
+              aria-label="Notiz"
+            />
+            <label className="col-span-2 flex items-center gap-2 text-xs text-bone">
+              <input
+                type="checkbox"
+                checked={placeDraft.confidential}
+                onChange={(e) => setPlaceDraft({ ...placeDraft, confidential: e.target.checked })}
+                className="size-4 rounded border-line bg-ink accent-blood"
+              />
+              Vertraulich (nur der Vorstand sieht den Ort)
+            </label>
+          </div>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            {placeDraft.id && (
+              <button type="button" className={buttonClasses("ghost", "sm", "text-red-300")} onClick={removePlace} disabled={placeSaving}>
+                Löschen
+              </button>
+            )}
+            <span className="flex-1" />
+            <button type="button" className={buttonClasses("secondary", "sm")} onClick={() => setPlaceDraft(null)} disabled={placeSaving}>
+              Abbrechen
+            </button>
+            <button type="button" className={buttonClasses("primary", "sm")} onClick={savePlace} disabled={placeSaving || !placeDraft.name.trim()}>
+              {placeSaving ? "Speichert …" : "Speichern"}
+            </button>
+          </div>
+          {placeError && <p className="mt-2 text-xs text-red-300">{placeError}</p>}
+        </div>
+      )}
+      {viewPlace && !placeDraft && (
+        <div className="absolute left-3 right-3 top-12 z-[1000] max-w-sm rounded-lg border border-line bg-panel/95 p-3 text-sm sm:right-auto sm:top-3" data-testid="place-view">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs text-ash">{MAP_PLACE_TYPE_LABELS[viewPlace.type]}</p>
+              <p className="font-medium text-bone">{viewPlace.name}</p>
+            </div>
+            <button type="button" className="text-xs text-ash hover:text-bone" onClick={() => setViewPlace(null)}>
+              Schließen
+            </button>
+          </div>
+          {viewPlace.groupId && <p className="mt-1 text-xs text-ash">Gruppe: {groups.find((g) => g.id === viewPlace.groupId)?.name ?? "–"}</p>}
+          {viewPlace.notes && <p className="mt-1 whitespace-pre-line text-xs text-ash">{viewPlace.notes}</p>}
+        </div>
+      )}
       {draw && (
         <div className="absolute left-3 right-3 top-3 z-[1000] max-w-md rounded-lg border border-line bg-panel/95 p-3 text-sm sm:right-auto" data-testid="draw-panel">
           <p className="font-medium text-bone">

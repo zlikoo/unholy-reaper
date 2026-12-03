@@ -37,6 +37,8 @@ import {
   INTEL_RELATION_TONES,
   INTEL_RINGS,
   intelRoleRank,
+  MAP_PLACE_TYPE_LABELS,
+  type MapPlaceTypeValue,
   type IntelDangerValue,
   type IntelGroupKindValue,
   type IntelIncidentTypeValue,
@@ -68,6 +70,7 @@ export default async function KarteiPage({ params }: PageProps<"/akte/gruppen/[i
         orderBy: [{ date: "desc" }, { createdAt: "desc" }],
         include: { createdBy: { select: { name: true, roadName: true } } },
       },
+      places: { where: visible, orderBy: { name: "asc" }, select: { id: true, type: true, name: true, notes: true, confidential: true } },
       _count: { select: { turfs: true } },
     },
   });
@@ -303,6 +306,21 @@ export default async function KarteiPage({ params }: PageProps<"/akte/gruppen/[i
                 <dd className="text-bone">{group.area ?? "–"}</dd>
               </dl>
               {group.notes && <p className="whitespace-pre-line text-ash">{group.notes}</p>}
+              {group.places.length > 0 && (
+                <div className="border-t border-line/60 pt-3">
+                  <p className="mb-1.5 text-ash">Orte auf der Karte</p>
+                  <ul className="space-y-1" data-testid="intel-places">
+                    {group.places.map((pl) => (
+                      <li key={pl.id} className="flex flex-wrap items-center gap-2">
+                        <Badge tone="zinc">{MAP_PLACE_TYPE_LABELS[pl.type as MapPlaceTypeValue]}</Badge>
+                        <span className="text-bone">{pl.name}</span>
+                        {pl.confidential && <Badge tone="violet">vertraulich</Badge>}
+                        {pl.notes && <span className="text-xs text-ash">{pl.notes}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </CardBody>
           </Card>
 

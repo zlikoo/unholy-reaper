@@ -130,3 +130,29 @@
 .intel-map.intel-drawing .leaflet-interactive {
   cursor: crosshair;
 }
+/* Orte (Pins) auf der Karte */
+.intel-map .place-pin {
+  display: flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #0b0b0c;
+  border-radius: 9999px;
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.75);
+  cursor: pointer;
+}
+.intel-map .place-pin-active {
+  box-shadow: 0 0 0 3px var(--color-blood-bright);
+}
+.intel-map .leaflet-tooltip.place-tooltip {
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-panel);
+  color: var(--color-bone);
+  box-shadow: none;
+  font-size: 12px;
+}
+.intel-map .leaflet-tooltip.place-tooltip::before {
+  display: none;
+}

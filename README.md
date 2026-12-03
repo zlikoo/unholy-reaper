@@ -16,7 +16,7 @@ Funktionen:
 - Waffenlager mit Aus- und Rückgabe (auch Teilmengen), „Wer hat was“ und Bestand getrennt nach Waffen, Munition und Ausrüstung
 - Preisliste für Waffen und Munition (Munition, Schuss, Joule, Reichweite) mit Bestellrechner
 - Rezepte (z. B. Moonshine, Hashmuffins): Schritte mit Teilen, was dabei herauskommt, Erlös und Abnehmer
-- Akte: andere Gangs und Clubs mit eigener Farbe, ihre Turfs auf der Server-Karte (Zoom bis auf Straßenebene, Turfs direkt einzeichnen) und eine Kartei pro Gruppe mit Mitgliedern (Foto), Ankäufen, Ringen und Vorfällen
+- Akte: andere Gangs und Clubs mit eigener Farbe, ihre Turfs auf der Server-Karte (Zoom bis auf Straßenebene, Turfs direkt einzeichnen), Orte wie Dealer und Verstecke als Pins und eine Kartei pro Gruppe mit Mitgliedern (Foto), Ankäufen, Ringen und Vorfällen
 - Spielhalle: Slot-Maschine gegen die Clubkasse, Guthaben schalten Treasurer, President und Vice frei, Ein- und Auszahlungen landen automatisch in der Kasse
 - Schließfächer mit Nummer und PIN (verschlüsselt), 14-Tage-Miete mit Fälligkeitsanzeige, sichtbar nur für freigegebene Ränge
 - Mitgliederverwaltung mit Rang, Sponsor, Beitrittsdatum, Notizen, Aktiv/Inaktiv
@@ -142,8 +142,8 @@ Lesen dürfen alle ab Prospect. Hangarounds sind keine Mitglieder und sehen nur 
 | Verwarnungen und Strikes eintragen, bearbeiten, erledigen | – | – | – | ✓ | – | – | ✓ | ✓ | ✓ | ✓ |
 | Beitragsliste sehen (wer bis wann bezahlt hat) | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
 | Beiträge buchen, Wochenbeitrag ändern | – | – | – | – | – | ✓ | – | – | ✓ | ✓ |
-| Akte lesen (Gruppen, Turfs, Kartei) und Vorfälle melden | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Akte pflegen: Gruppen, Turfs, Karte, Mitglieder, Ankäufe; Vertrauliches sehen | – | – | – | ✓ | – | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Akte lesen (Gruppen, Turfs, Orte, Kartei) und Vorfälle melden | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Akte pflegen: Gruppen, Turfs, Orte, Karte, Mitglieder, Ankäufe; Vertrauliches sehen | – | – | – | ✓ | – | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Spielhalle: spielen (mit freigeschaltetem Guthaben)² | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Spielhalle: Guthaben freischalten, auszahlen, Einstellungen² | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
 | Mitglieder aufnehmen, Ränge vergeben, Passwörter zurücksetzen | – | – | – | – | – | – | – | ✓¹ | ✓ | ✓ |
@@ -222,6 +222,8 @@ Unter „Akte“ stehen links die anderen Gruppen (Gangs, MCs, Mafia, Kartelle, 
 Liste und Karte hängen zusammen: Eine aufgeklappte Gruppe wird auf der Karte hervorgehoben (die anderen treten zurück), „Auf Karte“ fliegt zu ihren Turfs, ein Klick auf einen Turf klappt die Gruppe auf. Namen stehen ab einer mittleren Zoomstufe auf den Turfs.
 
 Einzeichnen (Vorstand: Sergeant at Arms, Enforcer, Treasurer, Vice, President): Gruppe aufklappen, „Turf zeichnen“, dann die Ecken des Gebiets nacheinander anklicken, optional einen Namen vergeben (z. B. „Grove Street“) und speichern. Eine Gruppe kann mehrere Turfs haben. „Ecken ändern“ zeigt die Ecken zum Verschieben; ein Klick auf die Karte fügt an der nächsten Kante eine Ecke ein, Rechtsklick auf eine Ecke entfernt sie. Esc bricht ab.
+
+**Orte:** Neben Turfs gibt es Pins für Dealer, Verstecke, Treffpunkte und Sonstiges. „Ort setzen“, dann auf die Stelle klicken, Art, Name, optional die Gruppe (der Pin nimmt dann ihre Farbe an), eine Notiz und „vertraulich“ eintragen. Ein Klick auf einen Pin öffnet ihn zum Bearbeiten, Verschieben (ziehen) oder Löschen; wer nicht pflegen darf, sieht nur Name, Art, Gruppe und Notiz. Oben rechts auf der Karte lassen sich die Ebenen „Turfs“ und „Orte“ einzeln ausblenden. Die Orte einer Gruppe stehen auch in ihrer Kartei.
 
 Die Karte lädt man unter „Akte → Karte“ einmal hoch (ein großes Bild der ganzen Insel, bis 16.384 Pixel). Der Browser zerlegt sie in Kacheln (256 × 256 Pixel, mehrere Zoomstufen) und schickt sie in kleinen Paketen an den Server; sie liegen in der Datenbank (Tabelle `MapTile`), nicht im Repository. Bei einer 8.192-Pixel-Karte sind das 1.365 Kacheln mit zusammen etwa 4 MB. Beim Anzeigen lädt der Browser nur die sichtbaren Kacheln, deshalb bleibt auch der Zoom bis auf Straßenebene flüssig. Turfs sind relativ zum Bild gespeichert (0 bis 1): Eine neue Karte muss denselben Ausschnitt zeigen, sonst verrutschen sie. Erst wenn alle Kacheln angekommen sind, wird die neue Karte aktiv und die alte gelöscht.
 

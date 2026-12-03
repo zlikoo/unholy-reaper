@@ -407,3 +407,20 @@ export function intelRoleRank(role: string | null) {
   const i = role ? ROLE_RANK.indexOf(role.trim().toLowerCase()) : -1;
   return i === -1 ? ROLE_RANK.length : i;
 }
+
+/** Orte auf der Karte (Pins) */
+export const MAP_PLACE_TYPES = ["DEALER", "STASH", "MEETING", "OTHER"] as const;
+export type MapPlaceTypeValue = (typeof MAP_PLACE_TYPES)[number];
+export const MAP_PLACE_TYPE_LABELS: Record<MapPlaceTypeValue, string> = {
+  DEALER: "Dealer",
+  STASH: "Versteck",
+  MEETING: "Treffpunkt",
+  OTHER: "Sonstiges",
+};
+/** Farbe des Pins, wenn er keiner Gruppe gehört (sonst Farbe der Gruppe) */
+export const MAP_PLACE_TYPE_COLORS: Record<MapPlaceTypeValue, string> = {
+  DEALER: "#10b981",
+  STASH: "#f59e0b",
+  MEETING: "#38bdf8",
+  OTHER: "#a1a1aa",
+};
