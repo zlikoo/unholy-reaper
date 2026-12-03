@@ -27,6 +27,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     ...(can(user, "church.view") ? ([{ href: "/church", label: "Church", icon: "church" }] satisfies NavItem[]) : []),
     ...(can(user, "dues.view") ? ([{ href: "/beitraege", label: "Beiträge", icon: "dues" }] satisfies NavItem[]) : []),
     ...(can(user, "warnings.view") ? ([{ href: "/verwarnungen", label: "Verwarnungen", icon: "warnings" }] satisfies NavItem[]) : []),
+    ...(can(user, "intel.view") ? ([{ href: "/akte", label: "Akte", icon: "intel" }] satisfies NavItem[]) : []),
     ...(casino.visible ? ([{ href: "/spielhalle", label: "Spielhalle", icon: "casino" }] satisfies NavItem[]) : []),
     // Die Preisliste sehen alle, auch Hangarounds; bearbeiten nur der Vorstand.
     { href: "/preisliste", label: "Preisliste", icon: "prices" },

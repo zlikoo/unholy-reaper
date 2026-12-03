@@ -16,6 +16,7 @@ Funktionen:
 - Waffenlager mit Aus- und Rückgabe (auch Teilmengen), „Wer hat was“ und Bestand getrennt nach Waffen, Munition und Ausrüstung
 - Preisliste für Waffen und Munition (Munition, Schuss, Joule, Reichweite) mit Bestellrechner
 - Rezepte (z. B. Moonshine, Hashmuffins): Schritte mit Teilen, was dabei herauskommt, Erlös und Abnehmer
+- Akte: andere Gangs und Clubs mit eigener Farbe, ihre Turfs auf der Server-Karte (Zoom bis auf Straßenebene, Turfs direkt einzeichnen)
 - Spielhalle: Slot-Maschine gegen die Clubkasse, Guthaben schalten Treasurer, President und Vice frei, Ein- und Auszahlungen landen automatisch in der Kasse
 - Schließfächer mit Nummer und PIN (verschlüsselt), 14-Tage-Miete mit Fälligkeitsanzeige, sichtbar nur für freigegebene Ränge
 - Mitgliederverwaltung mit Rang, Sponsor, Beitrittsdatum, Notizen, Aktiv/Inaktiv
@@ -141,6 +142,8 @@ Lesen dürfen alle ab Prospect. Hangarounds sind keine Mitglieder und sehen nur 
 | Verwarnungen und Strikes eintragen, bearbeiten, erledigen | – | – | – | ✓ | – | – | ✓ | ✓ | ✓ | ✓ |
 | Beitragsliste sehen (wer bis wann bezahlt hat) | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
 | Beiträge buchen, Wochenbeitrag ändern | – | – | – | – | – | ✓ | – | – | ✓ | ✓ |
+| Akte lesen (Gruppen, Turfs, Karte) | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Akte pflegen: Gruppen, Turfs einzeichnen, Karte hochladen | – | – | – | ✓ | – | – | ✓ | ✓ | ✓ | ✓ |
 | Spielhalle: spielen (mit freigeschaltetem Guthaben)² | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Spielhalle: Guthaben freischalten, auszahlen, Einstellungen² | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
 | Mitglieder aufnehmen, Ränge vergeben, Passwörter zurücksetzen | – | – | – | – | – | – | – | ✓¹ | ✓ | ✓ |
@@ -211,6 +214,16 @@ Unter „Church“ (ab Fullpatch sichtbar) steht jede Clubversammlung mit Datum,
 ## Verwarnungen und Strikes
 
 Unter „Verwarnungen“ dokumentieren Sergeant at Arms, Enforcer, Vice President und President Regelverstöße: Mitglied, Art (Verwarnung oder Strike), Datum, verletzte Regel (Vorschläge aus den Clubregeln), Vorfall, Stellungnahme des Mitglieds und Konsequenz. Einträge sind „offen“, bis sie als „erledigt“ markiert werden. Officers und Enforcer sehen alle Einträge und auf der Mitgliedsseite die offenen; jedes Mitglied sieht nur die eigenen im Profil und bekommt bei offenen Einträgen einen Hinweis im Dashboard. Gegen sich selbst kann niemand etwas eintragen. Ein festes Strike-Limit gibt es nicht, die Konsequenz entscheidet der Club.
+
+## Akte und Karte
+
+Unter „Akte“ stehen links die anderen Gruppen (Gangs, MCs, Mafia, Kartelle, Firmen, Behörden) und rechts die Server-Karte mit ihren Turfs. Jede Gruppe hat ein Verhältnis zu uns (feindlich, angespannt, neutral, freundlich, verbündet, eigenes Gebiet), Anführer, Gebiet in Worten, Notizen und eine eigene Farbe, mit der ihre Turfs gezeichnet werden; mit einer zweiten Farbe wird der Turf gestreift (z. B. rot/blau). Feindliche Gruppen stehen oben, die Liste lässt sich durchsuchen und nach Gangs, MCs und Feindlich filtern.
+
+Liste und Karte hängen zusammen: Eine aufgeklappte Gruppe wird auf der Karte hervorgehoben (die anderen treten zurück), „Auf Karte“ fliegt zu ihren Turfs, ein Klick auf einen Turf klappt die Gruppe auf. Namen stehen ab einer mittleren Zoomstufe auf den Turfs.
+
+Einzeichnen (Sergeant at Arms, Enforcer, Vice, President): Gruppe aufklappen, „Turf zeichnen“, dann die Ecken des Gebiets nacheinander anklicken, optional einen Namen vergeben (z. B. „Grove Street“) und speichern. Eine Gruppe kann mehrere Turfs haben. „Ecken ändern“ zeigt die Ecken zum Verschieben; ein Klick auf die Karte fügt an der nächsten Kante eine Ecke ein, Rechtsklick auf eine Ecke entfernt sie. Esc bricht ab.
+
+Die Karte lädt man unter „Akte → Karte“ einmal hoch (ein großes Bild der ganzen Insel, bis 16.384 Pixel). Der Browser zerlegt sie in Kacheln (256 × 256 Pixel, mehrere Zoomstufen) und schickt sie in kleinen Paketen an den Server; sie liegen in der Datenbank (Tabelle `MapTile`), nicht im Repository. Bei einer 8.192-Pixel-Karte sind das 1.365 Kacheln mit zusammen etwa 4 MB. Beim Anzeigen lädt der Browser nur die sichtbaren Kacheln, deshalb bleibt auch der Zoom bis auf Straßenebene flüssig. Turfs sind relativ zum Bild gespeichert (0 bis 1): Eine neue Karte muss denselben Ausschnitt zeigen, sonst verrutschen sie. Erst wenn alle Kacheln angekommen sind, wird die neue Karte aktiv und die alte gelöscht.
 
 ## Spielhalle
 
@@ -348,6 +361,7 @@ src/
     prices/            Preisliste und Bestellrechner
     recipes/           Rezepte
     casino/            Spielhalle: Slot-Maschine, Sessions, Kassendeckung
+    intel/             Akte: Gruppen, Turfs, Karte (Leaflet, Kacheln)
     members/           Mitglieder
     rules/             Clubregeln
     treasury/          Kasse, Diagramm, Freigaben

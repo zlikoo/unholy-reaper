@@ -170,6 +170,8 @@ model User {
   casinoSessions           CasinoSession[]     @relation("CasinoMember")
   casinoSessionsOpened     CasinoSession[]     @relation("CasinoOpenedBy")
   casinoSessionsClosed     CasinoSession[]     @relation("CasinoClosedBy")
+  intelGroupsCreated       IntelGroup[]        @relation("IntelGroupCreatedBy")
+  turfsCreated             Turf[]              @relation("TurfCreatedBy")
 }
 
 /// Login-Sitzung. Die ID ist der SHA-256-Hash des Tokens aus dem Cookie.
@@ -580,4 +582,74 @@ model CasinoSpin {
 
   @@index([sessionId, createdAt])
   @@index([createdAt])
+}
+
+enum IntelGroupKind {
+  MC
+  GANG
+  MAFIA
+  CARTEL
+  COMPANY
+  AUTHORITY
+  OTHER
+}
+
+enum IntelRelation {
+  OWN
+  ALLIED
+  FRIENDLY
+  NEUTRAL
+  TENSE
+  HOSTILE
+}
+
+/// Akte: andere Gruppen (MCs, Gangs, Mafia …) mit eigener Farbe für ihre Turfs auf der Karte.
+model IntelGroup {
+  id          String         @id @default(cuid())
+  name        String
+  kind        IntelGroupKind @default(GANG)
+  /// Verhältnis zu uns
+  relation    IntelRelation  @default(NEUTRAL)
+  /// Farbe für Turfs und Liste (#rrggbb)
+  color       String         @default("#71717a")
+  /// Zweite Farbe: Turfs werden gestreift (z. B. rot/blau)
+  color2      String?
+  leader      String?
+  /// Gebiet in Worten, z. B. "Davis, Rancho"
+  area        String?
+  notes       String?
+  createdById String?
+  createdBy   User?          @relation("IntelGroupCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  turfs       Turf[]
+
+  @@index([name])
+}
+
+/// Gebiet einer Gruppe auf der Karte. Ecken als JSON [[x, y], …] mit x, y zwischen 0 und 1
+/// (bezogen auf das quadratische Kartenbild), damit sie unabhängig von der Auflösung sind.
+model Turf {
+  id          String     @id @default(cuid())
+  groupId     String
+  group       IntelGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  name        String?
+  points      String
+  createdById String?
+  createdBy   User?      @relation("TurfCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([groupId])
+}
+
+/// Kachel (256 × 256) der hochgeladenen Karte. Neue Uploads bekommen eine neue Version.
+model MapTile {
+  version Int
+  z       Int
+  x       Int
+  y       Int
+  data    Bytes
+
+  @@id([version, z, x, y])
 }

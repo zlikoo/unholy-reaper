@@ -73,3 +73,65 @@
   scrollbar-width: thin;
   scrollbar-color: var(--color-line) transparent;
 }
+
+/* Akte: Karte (Leaflet). Kartenbild etwas abgedunkelt, damit die Gang-Farben hervorstechen. */
+.leaflet-container.intel-map {
+  background: #152832; /* Meeresfarbe nach dem Abdunkeln der Kacheln */
+  font-family: var(--font-sans);
+}
+.intel-map .leaflet-tile-pane {
+  filter: brightness(0.8) saturate(0.75);
+}
+/* Bei Zwischen-Zoomstufen keine feinen Fugen zwischen den Kacheln */
+.intel-map .leaflet-tile-container img.leaflet-tile {
+  width: 256.5px !important;
+  height: 256.5px !important;
+}
+.intel-map .leaflet-bar {
+  border: 1px solid var(--color-line);
+  box-shadow: none;
+}
+.intel-map .leaflet-bar a {
+  background: rgb(13 13 14 / 0.92);
+  color: var(--color-bone);
+  border-color: var(--color-line);
+}
+.intel-map .leaflet-bar a:hover {
+  background: var(--color-panel-2);
+}
+.intel-map .leaflet-tooltip.turf-label {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-shadow:
+    0 0 3px #000,
+    0 0 2px #000,
+    0 0 1px #000;
+}
+.intel-map .leaflet-tooltip.turf-label::before {
+  display: none;
+}
+.intel-map .leaflet-tooltip.turf-label-dim {
+  opacity: 0.5;
+}
+.intel-map.intel-labels-off .leaflet-tooltip.turf-label {
+  display: none;
+}
+.intel-map .turf-vertex {
+  background: #fff;
+  border: 2px solid #000;
+  border-radius: 9999px;
+  cursor: move;
+}
+.intel-map .turf-vertex-first {
+  background: var(--color-blood-bright);
+}
+.intel-map.intel-drawing,
+.intel-map.intel-drawing .leaflet-interactive {
+  cursor: crosshair;
+}

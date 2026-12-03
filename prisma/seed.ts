@@ -47,6 +47,9 @@ async function wipe() {
   await db.meeting.deleteMany();
   await db.warning.deleteMany();
   await db.postRsvp.deleteMany();
+  await db.turf.deleteMany();
+  await db.intelGroup.deleteMany();
+  await db.mapTile.deleteMany();
   await db.weaponMovement.deleteMany();
   await db.weapon.deleteMany();
   await db.lockerAccess.deleteMany();
@@ -586,6 +589,38 @@ async function main() {
       { userId: u("grim"), action: "member.update", entityType: "MEMBER", summary: "Mitglied „Jesse Carter“ deaktiviert", details: JSON.stringify({ Status: ["aktiv", "inaktiv"] }), createdAt: daysAgo(15) },
     ],
   });
+
+  // Akte: Beispielgruppen mit Turfs (Koordinaten 0–1 auf der Server-Karte, grob platziert)
+  const area = (cx: number, cy: number, w: number, h: number) =>
+    JSON.stringify([
+      [cx - w, cy - h],
+      [cx + w * 0.9, cy - h * 1.1],
+      [cx + w, cy + h * 0.8],
+      [cx - w * 0.8, cy + h],
+    ]);
+  const intel = [
+    { name: "36th", kind: "GANG", relation: "HOSTILE", color: "#9333ea", leader: "„Big Dre“", area: "Rancho, Davis", turfs: [{ name: "Davis Avenue", points: area(0.5247, 0.7885, 0.012, 0.009) }] },
+    { name: "Grove", kind: "GANG", relation: "NEUTRAL", color: "#16a34a", area: "Grove Street", turfs: [{ name: "Grove Street", points: area(0.4913, 0.811, 0.006, 0.005) }] },
+    { name: "Mob", kind: "MAFIA", relation: "TENSE", color: "#dc2626", color2: "#2563eb", area: "Mirror Park", turfs: [{ name: null, points: area(0.5736, 0.6719, 0.01, 0.008) }] },
+    { name: "Lost Souls MC", kind: "MC", relation: "HOSTILE", color: "#71717a", area: "Grapeseed", notes: "Ärger am Highway 68 (siehe Church).", turfs: [{ name: null, points: area(0.6654, 0.2635, 0.014, 0.01) }] },
+    { name: "Unholy Reaper MC", kind: "MC", relation: "OWN", color: "#c49a48", area: "Sandy Shores", turfs: [{ name: "Sandy Shores", points: area(0.6508, 0.3602, 0.016, 0.012) }] },
+  ] as const;
+  for (const g of intel) {
+    await db.intelGroup.create({
+      data: {
+        name: g.name,
+        kind: g.kind,
+        relation: g.relation,
+        color: g.color,
+        color2: "color2" in g ? g.color2 : null,
+        leader: "leader" in g ? g.leader : null,
+        area: g.area,
+        notes: "notes" in g ? g.notes : null,
+        createdById: u("bones"),
+        turfs: { create: g.turfs.map((t) => ({ name: t.name, points: t.points, createdById: u("bones") })) },
+      },
+    });
+  }
 
   console.log("Seed fertig.");
   console.log(`Demo-Logins (Passwort für alle: ${DEMO_PASSWORD}):`);

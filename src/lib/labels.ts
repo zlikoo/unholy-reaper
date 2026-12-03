@@ -213,7 +213,7 @@ export const RULE_SECTION_LABELS: Record<RuleSection, string> = {
   PROSPECT: "Regeln für Prospects",
 };
 
-export const LOG_ENTITIES = ["TRANSACTION", "DUES", "VEHICLE", "WEAPON", "PRICES", "RECIPES", "LOCKER", "MEMBER", "CHURCH", "WARNING", "CASINO", "POST", "RULES", "SETTINGS"] as const;
+export const LOG_ENTITIES = ["TRANSACTION", "DUES", "VEHICLE", "WEAPON", "PRICES", "RECIPES", "LOCKER", "MEMBER", "CHURCH", "WARNING", "INTEL", "CASINO", "POST", "RULES", "SETTINGS"] as const;
 export type LogEntity = (typeof LOG_ENTITIES)[number];
 
 export const LOG_ENTITY_LABELS: Record<LogEntity, string> = {
@@ -227,6 +227,7 @@ export const LOG_ENTITY_LABELS: Record<LogEntity, string> = {
   MEMBER: "Mitglieder",
   CHURCH: "Church",
   WARNING: "Verwarnungen",
+  INTEL: "Akte",
   CASINO: "Spielhalle",
   POST: "Schwarzes Brett",
   RULES: "Clubregeln",
@@ -304,4 +305,38 @@ export const CASINO_SESSION_STATUS_TONES: Record<"ACTIVE" | "CASHOUT" | "CLOSED"
   ACTIVE: "green",
   CASHOUT: "amber",
   CLOSED: "zinc",
+};
+
+// ---------------------------------------------------------------- Akte
+
+export const INTEL_GROUP_KINDS = ["GANG", "MC", "MAFIA", "CARTEL", "COMPANY", "AUTHORITY", "OTHER"] as const;
+export type IntelGroupKindValue = (typeof INTEL_GROUP_KINDS)[number];
+export const INTEL_GROUP_KIND_LABELS: Record<IntelGroupKindValue, string> = {
+  GANG: "Gang",
+  MC: "MC",
+  MAFIA: "Mafia",
+  CARTEL: "Kartell",
+  COMPANY: "Firma",
+  AUTHORITY: "Behörde",
+  OTHER: "Sonstige",
+};
+
+/** Reihenfolge in der Liste: feindlich zuerst, der eigene Club zuletzt */
+export const INTEL_RELATIONS = ["HOSTILE", "TENSE", "NEUTRAL", "FRIENDLY", "ALLIED", "OWN"] as const;
+export type IntelRelationValue = (typeof INTEL_RELATIONS)[number];
+export const INTEL_RELATION_LABELS: Record<IntelRelationValue, string> = {
+  HOSTILE: "feindlich",
+  TENSE: "angespannt",
+  NEUTRAL: "neutral",
+  FRIENDLY: "freundlich",
+  ALLIED: "verbündet",
+  OWN: "eigenes Gebiet",
+};
+export const INTEL_RELATION_TONES: Record<IntelRelationValue, BadgeTone> = {
+  HOSTILE: "red",
+  TENSE: "amber",
+  NEUTRAL: "zinc",
+  FRIENDLY: "blue",
+  ALLIED: "green",
+  OWN: "brass",
 };

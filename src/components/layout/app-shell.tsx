@@ -13,6 +13,7 @@ import {
   KeyRound,
   LayoutDashboard,
   LogOut,
+  Map as MapIcon,
   Menu,
   Motorbike,
   NotebookPen,
@@ -45,6 +46,7 @@ const ICONS = {
   warnings: ShieldAlert,
   rules: Gavel,
   casino: Dices,
+  intel: MapIcon,
   log: ScrollText,
 } as const;
 
