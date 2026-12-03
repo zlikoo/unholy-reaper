@@ -29,7 +29,11 @@ export default async function IntelPage({ searchParams }: PageProps<"/akte">) {
 
   const [rows, map] = await Promise.all([
     db.intelGroup.findMany({
-      include: { turfs: { orderBy: { createdAt: "asc" }, select: { id: true, name: true, points: true } } },
+      include: {
+        turfs: { orderBy: { createdAt: "asc" }, select: { id: true, name: true, points: true } },
+        // Vertrauliche Personen nur für den Vorstand (auch nicht in der Suche)
+        persons: { where: canEdit ? {} : { confidential: false }, select: { name: true, nickname: true, phone: true, vehicles: true } },
+      },
       orderBy: { name: "asc" },
     }),
     getMapInfo(),
@@ -48,6 +52,11 @@ export default async function IntelPage({ searchParams }: PageProps<"/akte">) {
       leader: g.leader,
       area: g.area,
       notes: g.notes,
+      ringWeapons: g.ringWeapons,
+      ringDrugs: g.ringDrugs,
+      ringFence: g.ringFence,
+      personCount: g.persons.length,
+      persons: g.persons,
       turfs: g.turfs.map((t) => ({ id: t.id, name: t.name, points: parsePoints(t.points) })).filter((t) => t.points.length >= 3),
     }))
     .sort(

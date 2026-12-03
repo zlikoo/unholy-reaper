@@ -4,18 +4,22 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { actionError, actionSuccess, noPermission, validationError, type ActionState } from "@/lib/action-state";
-import { INTEL_GROUP_KIND_LABELS, INTEL_RELATION_LABELS } from "@/lib/labels";
+import { INTEL_GROUP_KIND_LABELS, INTEL_INCIDENT_TYPE_LABELS, INTEL_RELATION_LABELS } from "@/lib/labels";
+import { formatMoney } from "@/lib/format";
 import { formToObject } from "@/lib/validation";
 import { collectChanges, logActivity } from "@/features/activity/log";
 import { can } from "@/features/auth/permissions";
 import { requireUser } from "@/features/auth/session";
 import { expectedTiles, getPendingUpload, MAP_KEY, MAP_PENDING_KEY, type MapInfo, TILE_SIZE, writeSetting } from "./map-settings";
 import { sanitizePoints } from "./points";
-import { groupSchema } from "./schemas";
+import { groupSchema, incidentSchema, personSchema, purchaseSchema } from "./schemas";
 
 function revalidateIntel(groupId?: string) {
   revalidatePath("/akte");
-  if (groupId) revalidatePath(`/akte/gruppen/${groupId}`);
+  if (groupId) {
+    revalidatePath(`/akte/gruppen/${groupId}`);
+    revalidatePath(`/akte/gruppen/${groupId}/bearbeiten`);
+  }
 }
 
 // ---------------------------------------------------------------- Gruppen
@@ -23,9 +27,9 @@ function revalidateIntel(groupId?: string) {
 function groupData(form: FormData) {
   const parsed = groupSchema.safeParse(formToObject(form));
   if (!parsed.success) return { ok: false as const, error: validationError(parsed.error) };
-  const { useColor2, color2, ...rest } = parsed.data;
+  const { useColor2, color2, relationReason, ...rest } = parsed.data;
   if (useColor2 && !color2) return { ok: false as const, error: actionError("Bitte die zweite Farbe wählen.", { color2: ["Farbe fehlt."] }) };
-  return { ok: true as const, data: { ...rest, color2: useColor2 ? (color2 ?? null) : null } };
+  return { ok: true as const, data: { ...rest, color2: useColor2 ? (color2 ?? null) : null }, relationReason };
 }
 
 export async function createGroupAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -55,6 +59,21 @@ export async function updateGroupAction(groupId: string, _prev: ActionState, for
   if (!result.ok) return result.error;
 
   const group = await db.intelGroup.update({ where: { id: groupId }, data: result.data });
+  // Geändertes Verhältnis landet mit Grund als Vorfall in der Kartei (Verlauf)
+  if (before.relation !== group.relation) {
+    await db.intelIncident.create({
+      data: {
+        groupId: group.id,
+        date: new Date(),
+        type: "RELATION",
+        title: `Verhältnis: ${INTEL_RELATION_LABELS[before.relation]} → ${INTEL_RELATION_LABELS[group.relation]}`,
+        description: result.relationReason,
+        createdById: user.id,
+      },
+    });
+  }
+  const rings = (g: { ringWeapons: boolean; ringDrugs: boolean; ringFence: boolean }) =>
+    [g.ringWeapons && "Waffen", g.ringDrugs && "Drogen", g.ringFence && "Hehler"].filter(Boolean).join(", ") || "keiner";
   const colors = (g: { color: string; color2: string | null }) => [g.color, g.color2].filter(Boolean).join(" / ");
   const changes = collectChanges({
     Name: [before.name, group.name],
@@ -63,6 +82,7 @@ export async function updateGroupAction(groupId: string, _prev: ActionState, for
     Farbe: [colors(before), colors(group)],
     Anführer: [before.leader, group.leader],
     Gebiet: [before.area, group.area],
+    Ringe: [rings(before), rings(group)],
     Notizen: before.notes === group.notes ? ["", ""] : ["alt", "neu"],
   });
   await logActivity({
@@ -206,4 +226,148 @@ export async function finishMapUploadAction(version: number, format: string): Pr
   });
   revalidateIntel();
   return { ok: true };
+}
+
+// ---------------------------------------------------------------- Kartei: Mitglieder, Ankäufe, Vorfälle
+
+async function groupName(groupId: string) {
+  const group = await db.intelGroup.findUnique({ where: { id: groupId }, select: { name: true } });
+  return group?.name ?? null;
+}
+
+export async function savePersonAction(groupId: string, personId: string | null, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  const user = await requireUser();
+  if (!can(user, "intel.manage")) return noPermission();
+  const name = await groupName(groupId);
+  if (!name) return actionError("Gruppe nicht gefunden.");
+  const parsed = personSchema.safeParse(formToObject(formData));
+  if (!parsed.success) return validationError(parsed.error);
+  const data = parsed.data;
+
+  if (personId) {
+    const existing = await db.intelPerson.findUnique({ where: { id: personId } });
+    if (!existing || existing.groupId !== groupId) return actionError("Person nicht gefunden.");
+    await db.intelPerson.update({ where: { id: personId }, data });
+  } else {
+    await db.intelPerson.create({ data: { ...data, groupId, createdById: user.id } });
+  }
+  await logActivity({
+    userId: user.id,
+    action: personId ? "intel.person.update" : "intel.person.create",
+    entityType: "INTEL",
+    entityId: groupId,
+    summary: `Akte: ${data.name}${data.nickname ? ` „${data.nickname}“` : ""} (${name}) ${personId ? "bearbeitet" : "eingetragen"}`,
+  });
+  revalidateIntel(groupId);
+  return actionSuccess(personId ? "Gespeichert." : `${data.name} eingetragen.`);
+}
+
+export async function deletePersonAction(personId: string): Promise<ActionState> {
+  const user = await requireUser();
+  if (!can(user, "intel.manage")) return noPermission();
+  const person = await db.intelPerson.findUnique({ where: { id: personId }, include: { group: { select: { name: true } } } });
+  if (!person) return actionError("Person nicht gefunden.");
+  await db.intelPerson.delete({ where: { id: personId } });
+  await logActivity({
+    userId: user.id,
+    action: "intel.person.delete",
+    entityType: "INTEL",
+    entityId: person.groupId,
+    summary: `Akte: ${person.name} aus der Kartei von „${person.group.name}“ entfernt`,
+  });
+  revalidateIntel(person.groupId);
+  return actionSuccess("Entfernt.");
+}
+
+export async function savePurchaseAction(groupId: string, purchaseId: string | null, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  const user = await requireUser();
+  if (!can(user, "intel.manage")) return noPermission();
+  const name = await groupName(groupId);
+  if (!name) return actionError("Gruppe nicht gefunden.");
+  const parsed = purchaseSchema.safeParse(formToObject(formData));
+  if (!parsed.success) return validationError(parsed.error);
+  const data = parsed.data;
+
+  if (purchaseId) {
+    const existing = await db.intelPurchase.findUnique({ where: { id: purchaseId } });
+    if (!existing || existing.groupId !== groupId) return actionError("Ankauf nicht gefunden.");
+    await db.intelPurchase.update({ where: { id: purchaseId }, data });
+  } else {
+    await db.intelPurchase.create({ data: { ...data, groupId, createdById: user.id } });
+  }
+  await logActivity({
+    userId: user.id,
+    action: purchaseId ? "intel.purchase.update" : "intel.purchase.create",
+    entityType: "INTEL",
+    entityId: groupId,
+    summary: `Akte: Ankauf von „${name}“ ${purchaseId ? "geändert" : "eingetragen"}: ${data.quantity}× ${data.item} für ${formatMoney(data.price)}`,
+  });
+  revalidateIntel(groupId);
+  return actionSuccess(purchaseId ? "Gespeichert." : "Ankauf eingetragen.");
+}
+
+export async function deletePurchaseAction(purchaseId: string): Promise<ActionState> {
+  const user = await requireUser();
+  if (!can(user, "intel.manage")) return noPermission();
+  const purchase = await db.intelPurchase.findUnique({ where: { id: purchaseId }, include: { group: { select: { name: true } } } });
+  if (!purchase) return actionError("Ankauf nicht gefunden.");
+  await db.intelPurchase.delete({ where: { id: purchaseId } });
+  await logActivity({
+    userId: user.id,
+    action: "intel.purchase.delete",
+    entityType: "INTEL",
+    entityId: purchase.groupId,
+    summary: `Akte: Ankauf von „${purchase.group.name}“ gelöscht (${purchase.quantity}× ${purchase.item})`,
+  });
+  revalidateIntel(purchase.groupId);
+  return actionSuccess("Gelöscht.");
+}
+
+/** Vorfälle melden darf jedes Vollmitglied; ändern und löschen der Vorstand oder wer ihn gemeldet hat. */
+export async function saveIncidentAction(groupId: string, incidentId: string | null, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  const user = await requireUser();
+  if (!can(user, "intel.view")) return noPermission();
+  const manage = can(user, "intel.manage");
+  const name = await groupName(groupId);
+  if (!name) return actionError("Gruppe nicht gefunden.");
+  const parsed = incidentSchema.safeParse(formToObject(formData));
+  if (!parsed.success) return validationError(parsed.error);
+  const data = { ...parsed.data, confidential: manage ? parsed.data.confidential : false };
+  if (data.date.getTime() > Date.now() + 86_400_000) return actionError("Das Datum liegt in der Zukunft.", { date: ["Bitte ein vergangenes Datum wählen."] });
+
+  if (incidentId) {
+    const existing = await db.intelIncident.findUnique({ where: { id: incidentId } });
+    if (!existing || existing.groupId !== groupId) return actionError("Vorfall nicht gefunden.");
+    if (!manage && existing.createdById !== user.id) return noPermission();
+    await db.intelIncident.update({ where: { id: incidentId }, data: { ...data, confidential: manage ? data.confidential : existing.confidential } });
+  } else {
+    await db.intelIncident.create({ data: { ...data, groupId, createdById: user.id } });
+  }
+  await logActivity({
+    userId: user.id,
+    action: incidentId ? "intel.incident.update" : "intel.incident.create",
+    entityType: "INTEL",
+    entityId: groupId,
+    summary: `Akte: Vorfall mit „${name}“ ${incidentId ? "geändert" : "gemeldet"}: ${INTEL_INCIDENT_TYPE_LABELS[data.type]}, ${data.title}`,
+  });
+  revalidateIntel(groupId);
+  return actionSuccess(incidentId ? "Gespeichert." : "Vorfall gemeldet.");
+}
+
+export async function deleteIncidentAction(incidentId: string): Promise<ActionState> {
+  const user = await requireUser();
+  if (!can(user, "intel.view")) return noPermission();
+  const incident = await db.intelIncident.findUnique({ where: { id: incidentId }, include: { group: { select: { name: true } } } });
+  if (!incident) return actionError("Vorfall nicht gefunden.");
+  if (!can(user, "intel.manage") && incident.createdById !== user.id) return noPermission();
+  await db.intelIncident.delete({ where: { id: incidentId } });
+  await logActivity({
+    userId: user.id,
+    action: "intel.incident.delete",
+    entityType: "INTEL",
+    entityId: incident.groupId,
+    summary: `Akte: Vorfall mit „${incident.group.name}“ gelöscht (${incident.title})`,
+  });
+  revalidateIntel(incident.groupId);
+  return actionSuccess("Gelöscht.");
 }

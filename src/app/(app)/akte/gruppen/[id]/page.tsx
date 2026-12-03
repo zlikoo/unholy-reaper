@@ -1,50 +1,344 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
-import { Trash2 } from "lucide-react";
+import { notFound } from "next/navigation";
+import { CalendarClock, Map as MapIcon, Pencil, ShoppingCart, Trash2, Users } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { LinkButton } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Disclosure } from "@/components/ui/disclosure";
 import { ActionButton } from "@/components/ui/form";
-import { BackLink } from "@/components/ui/misc";
+import { AccessDenied, BackLink } from "@/components/ui/misc";
 import { PageHeader } from "@/components/ui/page-header";
+import { Stat } from "@/components/ui/stat";
+import { Table, TD, TH, TR } from "@/components/ui/table";
 import { can } from "@/features/auth/permissions";
 import { requireUser } from "@/features/auth/session";
-import { deleteGroupAction, updateGroupAction } from "@/features/intel/actions";
-import { GroupForm } from "@/features/intel/components/group-form";
+import {
+  deleteIncidentAction,
+  deletePersonAction,
+  deletePurchaseAction,
+  saveIncidentAction,
+  savePersonAction,
+  savePurchaseAction,
+} from "@/features/intel/actions";
+import { IncidentForm, PersonForm, PurchaseForm } from "@/features/intel/components/kartei-forms";
+import { PersonPhoto } from "@/features/intel/components/person-photo";
+import { Swatch } from "@/features/intel/components/swatch";
 import { db } from "@/lib/db";
+import { formatDate, formatMoney, formatNumber } from "@/lib/format";
+import {
+  INTEL_DANGER_LABELS,
+  INTEL_DANGER_TONES,
+  INTEL_GROUP_KIND_LABELS,
+  INTEL_INCIDENT_TYPE_LABELS,
+  INTEL_INCIDENT_TYPE_TONES,
+  INTEL_PERSON_STATUS_LABELS,
+  INTEL_PERSON_STATUS_TONES,
+  INTEL_RELATION_LABELS,
+  INTEL_RELATION_TONES,
+  INTEL_RINGS,
+  type IntelDangerValue,
+  type IntelGroupKindValue,
+  type IntelIncidentTypeValue,
+  type IntelPersonStatusValue,
+  type IntelRelationValue,
+} from "@/lib/labels";
 
-export const metadata: Metadata = { title: "Gruppe bearbeiten" };
+export const metadata: Metadata = { title: "Kartei" };
 
-export default async function EditGroupPage({ params }: PageProps<"/akte/gruppen/[id]">) {
+const STATUS_ORDER: IntelPersonStatusValue[] = ["ACTIVE", "JAILED", "UNKNOWN", "DEAD"];
+const LEADER_ROLES = ["anführer", "boss", "präsident", "president", "vize", "vice"];
+
+export default async function KarteiPage({ params }: PageProps<"/akte/gruppen/[id]">) {
   const user = await requireUser();
+  if (!can(user, "intel.view")) return <AccessDenied message="Die Akte sehen alle Vollmitglieder." />;
+  const manage = can(user, "intel.manage");
   const { id } = await params;
-  // Lesen findet in der Akte statt; hier wird nur bearbeitet
-  if (!can(user, "intel.manage")) redirect(`/akte?gruppe=${id}`);
-  const group = await db.intelGroup.findUnique({ where: { id }, include: { _count: { select: { turfs: true } } } });
+  // Vertrauliches sieht nur der Vorstand
+  const visible = manage ? {} : { confidential: false };
+
+  const group = await db.intelGroup.findUnique({
+    where: { id },
+    include: {
+      persons: { where: visible },
+      purchases: { where: visible, orderBy: [{ date: "desc" }, { createdAt: "desc" }] },
+      incidents: {
+        where: visible,
+        orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+        include: { createdBy: { select: { name: true, roadName: true } } },
+      },
+      _count: { select: { turfs: true } },
+    },
+  });
   if (!group) notFound();
+
+  const items = manage
+    ? [
+        ...new Set([
+          ...(await db.priceItem.findMany({ select: { name: true }, orderBy: { name: "asc" } })).map((i) => i.name),
+          ...(await db.intelPurchase.findMany({ distinct: ["item"], select: { item: true } })).map((p) => p.item),
+        ]),
+      ]
+    : [];
+
+  const persons = [...group.persons].sort((a, b) => {
+    const rank = (r: string | null) => (r && LEADER_ROLES.some((l) => r.toLowerCase().includes(l)) ? 0 : 1);
+    return (
+      STATUS_ORDER.indexOf(a.status as IntelPersonStatusValue) - STATUS_ORDER.indexOf(b.status as IntelPersonStatusValue) ||
+      rank(a.role) - rank(b.role) ||
+      a.name.localeCompare(b.name, "de")
+    );
+  });
+  const alive = persons.filter((p) => p.status !== "DEAD").length;
+  const spent = group.purchases.reduce((sum, p) => sum + p.price, 0);
+  const lastIncident = group.incidents[0]?.date ?? null;
+  const rings = INTEL_RINGS.filter((r) => group[r.key]);
+  const relation = group.relation as IntelRelationValue;
 
   return (
     <>
-      <PageHeader title={group.name} description="Gruppe bearbeiten" back={<BackLink href={`/akte?gruppe=${group.id}`}>Zur Akte</BackLink>} />
-      <div className="max-w-3xl space-y-6">
-        <Card>
-          <CardBody>
-            <GroupForm action={updateGroupAction.bind(null, group.id)} group={group} submitLabel="Speichern" />
-          </CardBody>
-        </Card>
-        <Card>
-          <CardHeader
-            title="Gruppe löschen"
-            description={`Entfernt die Gruppe aus der Akte, zusammen mit ${group._count.turfs === 1 ? "ihrem Turf" : `ihren ${group._count.turfs} Turfs`}.`}
-            actions={
-              <ActionButton
-                action={deleteGroupAction.bind(null, group.id)}
-                confirmMessage={`„${group.name}“ und alle Turfs endgültig löschen?`}
-                variant="danger"
-              >
-                <Trash2 className="size-3.5" /> Löschen
-              </ActionButton>
-            }
-          />
-        </Card>
+      <PageHeader
+        title={group.name}
+        description={`Kartei · ${INTEL_GROUP_KIND_LABELS[group.kind as IntelGroupKindValue]} · ${INTEL_RELATION_LABELS[relation]}`}
+        back={<BackLink href={`/akte?gruppe=${group.id}`}>Zur Akte</BackLink>}
+        actions={
+          <>
+            <LinkButton href={`/akte?gruppe=${group.id}`} variant="secondary">
+              <MapIcon className="size-4" /> Auf Karte
+            </LinkButton>
+            {manage && (
+              <LinkButton href={`/akte/gruppen/${group.id}/bearbeiten`} variant="secondary">
+                <Pencil className="size-4" /> Bearbeiten
+              </LinkButton>
+            )}
+          </>
+        }
+      />
+
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Stat label="Mitglieder" value={formatNumber(persons.length)} icon={<Users className="size-5" />} sub={persons.length ? `${alive} nicht tot` : "noch keine eingetragen"} />
+        <Stat
+          label="Ankäufe"
+          value={formatMoney(spent)}
+          icon={<ShoppingCart className="size-5" />}
+          sub={`${group.purchases.length} ${group.purchases.length === 1 ? "Kauf" : "Käufe"}`}
+        />
+        <Stat
+          label="Vorfälle"
+          value={formatNumber(group.incidents.length)}
+          icon={<CalendarClock className="size-5" />}
+          sub={lastIncident ? `zuletzt ${formatDate(lastIncident)}` : "noch keine"}
+        />
+        <Stat label="Turfs" value={formatNumber(group._count.turfs)} icon={<MapIcon className="size-5" />} sub="auf der Karte" />
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-5">
+        <div className="space-y-6 xl:col-span-3">
+          {/* Mitglieder */}
+          <Card>
+            <CardHeader title="Mitglieder" description={manage ? "Wer zur Gruppe gehört. Ohne Foto-Link erscheint das Fahndungsfoto „Unbekannt“." : "Wer zur Gruppe gehört."} />
+            <CardBody className="space-y-5">
+              {manage && (
+                <Disclosure summary="Mitglied eintragen">
+                  <PersonForm action={savePersonAction.bind(null, group.id, null)} idPrefix="new-person" />
+                </Disclosure>
+              )}
+              {persons.length === 0 ? (
+                <p className="text-sm text-ash">Noch keine Mitglieder eingetragen.</p>
+              ) : (
+                <ul className="grid gap-3 sm:grid-cols-2" data-testid="intel-persons">
+                  {persons.map((p) => (
+                    <li key={p.id} className="rounded-lg border border-line bg-panel-2/40 p-3">
+                      <div className="flex gap-3">
+                        <PersonPhoto src={p.imageUrl} alt={p.name} className="w-20 shrink-0" />
+                        <div className="min-w-0 flex-1 space-y-1 text-sm">
+                          <p className="font-medium text-bone">
+                            {p.name}
+                            {p.nickname && <span className="text-ash"> „{p.nickname}“</span>}
+                          </p>
+                          {p.role && <p className="text-xs text-ash">{p.role}</p>}
+                          <div className="flex flex-wrap gap-1">
+                            <Badge tone={INTEL_PERSON_STATUS_TONES[p.status as IntelPersonStatusValue]}>{INTEL_PERSON_STATUS_LABELS[p.status as IntelPersonStatusValue]}</Badge>
+                            <Badge tone={INTEL_DANGER_TONES[p.danger as IntelDangerValue]}>{INTEL_DANGER_LABELS[p.danger as IntelDangerValue]}</Badge>
+                            {p.confidential && <Badge tone="violet">vertraulich</Badge>}
+                          </div>
+                          {p.phone && <p className="text-xs text-ash">Tel. {p.phone}</p>}
+                          {p.vehicles && <p className="text-xs text-ash">{p.vehicles}</p>}
+                        </div>
+                      </div>
+                      {p.notes && <p className="mt-2 line-clamp-4 whitespace-pre-line text-xs text-ash">{p.notes}</p>}
+                      {manage && (
+                        <div className="mt-2 flex flex-wrap items-start justify-between gap-2 border-t border-line/60 pt-2">
+                          <Disclosure summary="Bearbeiten" className="min-w-0 flex-1">
+                            <PersonForm action={savePersonAction.bind(null, group.id, p.id)} person={p} idPrefix={`person-${p.id}`} />
+                          </Disclosure>
+                          <ActionButton action={deletePersonAction.bind(null, p.id)} confirmMessage={`${p.name} aus der Kartei entfernen?`} variant="ghost" title="Entfernen">
+                            <Trash2 className="size-3.5" />
+                          </ActionButton>
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardBody>
+          </Card>
+
+          {/* Ankäufe */}
+          <Card>
+            <CardHeader title="Ankäufe" description="Was die Gruppe ankauft und was sie dafür zahlt." />
+            {manage && (
+              <CardBody className="border-b border-line">
+                <Disclosure summary="Ankauf eintragen">
+                  <PurchaseForm action={savePurchaseAction.bind(null, group.id, null)} items={items} idPrefix="new-purchase" />
+                </Disclosure>
+              </CardBody>
+            )}
+            {group.purchases.length === 0 ? (
+              <CardBody>
+                <p className="text-sm text-ash">Noch keine Ankäufe eingetragen.</p>
+              </CardBody>
+            ) : (
+              <Table fit>
+                <thead>
+                  <tr>
+                    <TH>Datum</TH>
+                    <TH>Was</TH>
+                    <TH className="text-right">Menge</TH>
+                    <TH className="text-right">Preis</TH>
+                    <TH className="text-right">pro Stück</TH>
+                    {manage && <TH className="w-10" />}
+                  </tr>
+                </thead>
+                <tbody data-testid="intel-purchases">
+                  {group.purchases.map((p) => (
+                    <TR key={p.id}>
+                      <TD className="whitespace-nowrap text-ash">{formatDate(p.date)}</TD>
+                      <TD>
+                        <span className="text-bone">{p.item}</span>
+                        {p.confidential && (
+                          <Badge tone="violet" className="ml-2">
+                            vertraulich
+                          </Badge>
+                        )}
+                        {p.notes && <span className="block text-xs text-ash">{p.notes}</span>}
+                        {manage && (
+                          <Disclosure summary="Bearbeiten" className="mt-1">
+                            <PurchaseForm action={savePurchaseAction.bind(null, group.id, p.id)} purchase={p} items={items} idPrefix={`purchase-${p.id}`} />
+                          </Disclosure>
+                        )}
+                      </TD>
+                      <TD className="text-right tabular-nums">{formatNumber(p.quantity)}</TD>
+                      <TD className="text-right tabular-nums text-bone">{formatMoney(p.price)}</TD>
+                      <TD className="text-right tabular-nums text-ash">{formatMoney(Math.round(p.price / p.quantity))}</TD>
+                      {manage && (
+                        <TD className="text-right">
+                          <ActionButton action={deletePurchaseAction.bind(null, p.id)} confirmMessage={`Ankauf ${p.quantity}× ${p.item} löschen?`} variant="ghost" title="Löschen">
+                            <Trash2 className="size-3.5" />
+                          </ActionButton>
+                        </TD>
+                      )}
+                    </TR>
+                  ))}
+                  <TR>
+                    <TD />
+                    <TD className="font-medium text-bone">Zusammen</TD>
+                    <TD />
+                    <TD className="text-right font-medium tabular-nums text-bone">{formatMoney(spent)}</TD>
+                    <TD />
+                    {manage && <TD />}
+                  </TR>
+                </tbody>
+              </Table>
+            )}
+          </Card>
+        </div>
+
+        <div className="space-y-6 xl:col-span-2">
+          {/* Steckbrief */}
+          <Card>
+            <CardHeader title="Steckbrief" />
+            <CardBody className="space-y-3 text-sm">
+              <div className="flex flex-wrap items-center gap-2">
+                <Swatch color={group.color} color2={group.color2} className="size-5" />
+                <Badge tone={INTEL_RELATION_TONES[relation]}>{INTEL_RELATION_LABELS[relation]}</Badge>
+                {rings.length === 0 ? (
+                  <span className="text-xs text-ash">in keinem Ring</span>
+                ) : (
+                  rings.map((r) => (
+                    <Badge key={r.key} tone="brass">
+                      {r.label}
+                    </Badge>
+                  ))
+                )}
+              </div>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
+                <dt className="text-ash">Anführer</dt>
+                <dd className="text-bone">{group.leader ?? "–"}</dd>
+                <dt className="text-ash">Gebiet</dt>
+                <dd className="text-bone">{group.area ?? "–"}</dd>
+              </dl>
+              {group.notes && <p className="whitespace-pre-line text-ash">{group.notes}</p>}
+            </CardBody>
+          </Card>
+
+          {/* Vorfälle */}
+          <Card>
+            <CardHeader title="Vorfälle" description="Neueste zuerst. Änderungen am Verhältnis stehen automatisch hier." />
+            <CardBody className="border-b border-line">
+              <Disclosure summary="Vorfall melden">
+                <IncidentForm action={saveIncidentAction.bind(null, group.id, null)} canConfidential={manage} idPrefix="new-incident" />
+              </Disclosure>
+            </CardBody>
+            {group.incidents.length === 0 ? (
+              <CardBody>
+                <p className="text-sm text-ash">Noch keine Vorfälle.</p>
+              </CardBody>
+            ) : (
+              <ol className="divide-y divide-line/60" data-testid="intel-incidents">
+                {group.incidents.map((i) => {
+                  const type = i.type as IntelIncidentTypeValue;
+                  const mine = i.createdById === user.id;
+                  return (
+                    <li key={i.id} className="space-y-1.5 px-4 py-3 text-sm sm:px-5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs tabular-nums text-ash">{formatDate(i.date)}</span>
+                        <Badge tone={INTEL_INCIDENT_TYPE_TONES[type]}>{INTEL_INCIDENT_TYPE_LABELS[type]}</Badge>
+                        {i.confidential && <Badge tone="violet">vertraulich</Badge>}
+                      </div>
+                      <p className="font-medium text-bone">{i.title}</p>
+                      {i.description && <p className="whitespace-pre-line text-ash">{i.description}</p>}
+                      {i.involved && (
+                        <p className="text-xs text-ash">
+                          <span className="text-bone">Beteiligte:</span> {i.involved}
+                        </p>
+                      )}
+                      {i.consequences && (
+                        <p className="text-xs text-ash">
+                          <span className="text-bone">Folgen:</span> {i.consequences}
+                        </p>
+                      )}
+                      <p className="text-xs text-ash/80">{i.createdBy ? `gemeldet von ${i.createdBy.roadName ?? i.createdBy.name}` : ""}</p>
+                      {(manage || (mine && i.type !== "RELATION")) && (
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          {i.type === "RELATION" ? (
+                            <span className="flex-1" />
+                          ) : (
+                            <Disclosure summary="Bearbeiten" className="min-w-0 flex-1">
+                              <IncidentForm action={saveIncidentAction.bind(null, group.id, i.id)} incident={i} canConfidential={manage} idPrefix={`incident-${i.id}`} />
+                            </Disclosure>
+                          )}
+                          <ActionButton action={deleteIncidentAction.bind(null, i.id)} confirmMessage="Vorfall löschen?" variant="ghost" title="Löschen">
+                            <Trash2 className="size-3.5" />
+                          </ActionButton>
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </Card>
+        </div>
       </div>
     </>
   );

@@ -79,18 +79,21 @@ export function Field({
   hint,
   children,
   className,
+  htmlFor,
 }: {
   name: string;
   label: string;
   hint?: ReactNode;
   children: ReactNode;
   className?: string;
+  /** Nur nötig, wenn das Feld eine eigene id hat (mehrere gleiche Formulare auf einer Seite) */
+  htmlFor?: string;
 }) {
   const { state } = useFormContext();
   const errors = state.fieldErrors?.[name];
   return (
     <div className={cn("space-y-1.5", className)}>
-      <label htmlFor={name} className="block text-sm font-medium text-ash">
+      <label htmlFor={htmlFor ?? name} className="block text-sm font-medium text-ash">
         {label}
       </label>
       {children}
@@ -140,6 +143,7 @@ export function Checkbox({
   value,
   defaultChecked,
   disabled,
+  id: customId,
 }: {
   name: string;
   label: ReactNode;
@@ -147,8 +151,10 @@ export function Checkbox({
   value?: string;
   defaultChecked?: boolean;
   disabled?: boolean;
+  /** Eigene id, wenn das gleiche Formular mehrfach auf der Seite steht */
+  id?: string;
 }) {
-  const id = value ? `${name}-${value}` : name;
+  const id = customId ?? (value ? `${name}-${value}` : name);
   return (
     <label htmlFor={id} className={cn("flex items-start gap-3", disabled ? "opacity-70" : "cursor-pointer")}>
       <input

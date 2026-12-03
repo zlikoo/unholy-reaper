@@ -16,7 +16,7 @@ Funktionen:
 - Waffenlager mit Aus- und Rückgabe (auch Teilmengen), „Wer hat was“ und Bestand getrennt nach Waffen, Munition und Ausrüstung
 - Preisliste für Waffen und Munition (Munition, Schuss, Joule, Reichweite) mit Bestellrechner
 - Rezepte (z. B. Moonshine, Hashmuffins): Schritte mit Teilen, was dabei herauskommt, Erlös und Abnehmer
-- Akte: andere Gangs und Clubs mit eigener Farbe, ihre Turfs auf der Server-Karte (Zoom bis auf Straßenebene, Turfs direkt einzeichnen)
+- Akte: andere Gangs und Clubs mit eigener Farbe, ihre Turfs auf der Server-Karte (Zoom bis auf Straßenebene, Turfs direkt einzeichnen) und eine Kartei pro Gruppe mit Mitgliedern (Foto), Ankäufen, Ringen und Vorfällen
 - Spielhalle: Slot-Maschine gegen die Clubkasse, Guthaben schalten Treasurer, President und Vice frei, Ein- und Auszahlungen landen automatisch in der Kasse
 - Schließfächer mit Nummer und PIN (verschlüsselt), 14-Tage-Miete mit Fälligkeitsanzeige, sichtbar nur für freigegebene Ränge
 - Mitgliederverwaltung mit Rang, Sponsor, Beitrittsdatum, Notizen, Aktiv/Inaktiv
@@ -142,8 +142,8 @@ Lesen dürfen alle ab Prospect. Hangarounds sind keine Mitglieder und sehen nur 
 | Verwarnungen und Strikes eintragen, bearbeiten, erledigen | – | – | – | ✓ | – | – | ✓ | ✓ | ✓ | ✓ |
 | Beitragsliste sehen (wer bis wann bezahlt hat) | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
 | Beiträge buchen, Wochenbeitrag ändern | – | – | – | – | – | ✓ | – | – | ✓ | ✓ |
-| Akte lesen (Gruppen, Turfs, Karte) | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Akte pflegen: Gruppen, Turfs einzeichnen, Karte hochladen | – | – | – | ✓ | – | – | ✓ | ✓ | ✓ | ✓ |
+| Akte lesen (Gruppen, Turfs, Kartei) und Vorfälle melden | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Akte pflegen: Gruppen, Turfs, Karte, Mitglieder, Ankäufe; Vertrauliches sehen | – | – | – | ✓ | – | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Spielhalle: spielen (mit freigeschaltetem Guthaben)² | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Spielhalle: Guthaben freischalten, auszahlen, Einstellungen² | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
 | Mitglieder aufnehmen, Ränge vergeben, Passwörter zurücksetzen | – | – | – | – | – | – | – | ✓¹ | ✓ | ✓ |
@@ -221,9 +221,20 @@ Unter „Akte“ stehen links die anderen Gruppen (Gangs, MCs, Mafia, Kartelle, 
 
 Liste und Karte hängen zusammen: Eine aufgeklappte Gruppe wird auf der Karte hervorgehoben (die anderen treten zurück), „Auf Karte“ fliegt zu ihren Turfs, ein Klick auf einen Turf klappt die Gruppe auf. Namen stehen ab einer mittleren Zoomstufe auf den Turfs.
 
-Einzeichnen (Sergeant at Arms, Enforcer, Vice, President): Gruppe aufklappen, „Turf zeichnen“, dann die Ecken des Gebiets nacheinander anklicken, optional einen Namen vergeben (z. B. „Grove Street“) und speichern. Eine Gruppe kann mehrere Turfs haben. „Ecken ändern“ zeigt die Ecken zum Verschieben; ein Klick auf die Karte fügt an der nächsten Kante eine Ecke ein, Rechtsklick auf eine Ecke entfernt sie. Esc bricht ab.
+Einzeichnen (Vorstand: Sergeant at Arms, Enforcer, Treasurer, Vice, President): Gruppe aufklappen, „Turf zeichnen“, dann die Ecken des Gebiets nacheinander anklicken, optional einen Namen vergeben (z. B. „Grove Street“) und speichern. Eine Gruppe kann mehrere Turfs haben. „Ecken ändern“ zeigt die Ecken zum Verschieben; ein Klick auf die Karte fügt an der nächsten Kante eine Ecke ein, Rechtsklick auf eine Ecke entfernt sie. Esc bricht ab.
 
 Die Karte lädt man unter „Akte → Karte“ einmal hoch (ein großes Bild der ganzen Insel, bis 16.384 Pixel). Der Browser zerlegt sie in Kacheln (256 × 256 Pixel, mehrere Zoomstufen) und schickt sie in kleinen Paketen an den Server; sie liegen in der Datenbank (Tabelle `MapTile`), nicht im Repository. Bei einer 8.192-Pixel-Karte sind das 1.365 Kacheln mit zusammen etwa 4 MB. Beim Anzeigen lädt der Browser nur die sichtbaren Kacheln, deshalb bleibt auch der Zoom bis auf Straßenebene flüssig. Turfs sind relativ zum Bild gespeichert (0 bis 1): Eine neue Karte muss denselben Ausschnitt zeigen, sonst verrutschen sie. Erst wenn alle Kacheln angekommen sind, wird die neue Karte aktiv und die alte gelöscht.
+
+### Kartei
+
+Jede Gruppe hat eine Kartei (in der Liste „Kartei“ oder direkt `/akte/gruppen/…`):
+
+- **Steckbrief:** Farbe, Verhältnis, Ringe (Waffenring, Drogenring, Hehlerring; auch als Filter in der Liste), Anführer, Gebiet, Notizen.
+- **Mitglieder:** Name, Spitzname, Rolle, Telefon, Fahrzeuge und Kennzeichen, Status (aktiv, im Knast, tot, unbekannt), Gefahr und ein Foto als Link wie bei den Fahrzeugen. Ohne Foto oder wenn der Link nicht lädt, erscheint das Fahndungsfoto „Unbekannt“ (`public/fahndungsfoto-unbekannt.svg`).
+- **Ankäufe:** was die Gruppe ankauft, Menge, Gesamtpreis und Preis pro Stück, mit Summe. Das Feld „Was“ schlägt die Einträge der Preisliste vor.
+- **Vorfälle:** Datum, Art (Schießerei, Überfall, Beef, Treffen, Deal, Sonstiges), was passiert ist, Beteiligte, Folgen. Ändert der Vorstand das Verhältnis einer Gruppe, entsteht automatisch ein Eintrag „Verhältnis: neutral → feindlich“ mit dem angegebenen Grund.
+
+Mitglieder, Ankäufe und den Steckbrief pflegt der Vorstand; Vorfälle melden darf jedes Vollmitglied (eigene Meldungen auch ändern und löschen). Einträge mit dem Häkchen „vertraulich“ sieht nur der Vorstand, auch nicht in der Suche. Die Suche in der Akte findet Gruppen auch über ihre Mitglieder: Name, Spitzname, Telefonnummer oder Kennzeichen.
 
 ## Spielhalle
 

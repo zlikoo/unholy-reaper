@@ -175,6 +175,9 @@ model User {
   casinoSessionsClosed     CasinoSession[]     @relation("CasinoClosedBy")
   intelGroupsCreated       IntelGroup[]        @relation("IntelGroupCreatedBy")
   turfsCreated             Turf[]              @relation("TurfCreatedBy")
+  intelPersonsCreated      IntelPerson[]       @relation("IntelPersonCreatedBy")
+  intelPurchasesCreated    IntelPurchase[]     @relation("IntelPurchaseCreatedBy")
+  intelIncidentsCreated    IntelIncident[]     @relation("IntelIncidentCreatedBy")
 }
 
 /// Login-Sitzung. Die ID ist der SHA-256-Hash des Tokens aus dem Cookie.
@@ -608,24 +611,31 @@ enum IntelRelation {
 
 /// Akte: andere Gruppen (MCs, Gangs, Mafia …) mit eigener Farbe für ihre Turfs auf der Karte.
 model IntelGroup {
-  id          String         @id @default(cuid())
+  id          String          @id @default(cuid())
   name        String
-  kind        IntelGroupKind @default(GANG)
+  kind        IntelGroupKind  @default(GANG)
   /// Verhältnis zu uns
-  relation    IntelRelation  @default(NEUTRAL)
+  relation    IntelRelation   @default(NEUTRAL)
   /// Farbe für Turfs und Liste (#rrggbb)
-  color       String         @default("#71717a")
+  color       String          @default("#71717a")
   /// Zweite Farbe: Turfs werden gestreift (z. B. rot/blau)
   color2      String?
   leader      String?
   /// Gebiet in Worten, z. B. "Davis, Rancho"
   area        String?
   notes       String?
+  /// Mitglied in einem der Ringe
+  ringWeapons Boolean         @default(false)
+  ringDrugs   Boolean         @default(false)
+  ringFence   Boolean         @default(false)
   createdById String?
-  createdBy   User?          @relation("IntelGroupCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
+  createdBy   User?           @relation("IntelGroupCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
   turfs       Turf[]
+  persons     IntelPerson[]
+  purchases   IntelPurchase[]
+  incidents   IntelIncident[]
 
   @@index([name])
 }
@@ -655,4 +665,92 @@ model MapTile {
   data    Bytes
 
   @@id([version, z, x, y])
+}
+
+enum IntelPersonStatus {
+  ACTIVE
+  JAILED
+  DEAD
+  UNKNOWN
+}
+
+enum IntelDanger {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum IntelIncidentType {
+  SHOOTING
+  ROBBERY
+  BEEF
+  MEETING
+  DEAL
+  RELATION
+  OTHER
+}
+
+/// Kartei: Mitglied einer anderen Gruppe
+model IntelPerson {
+  id           String            @id @default(cuid())
+  groupId      String
+  group        IntelGroup        @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  name         String
+  nickname     String?
+  role         String?
+  phone        String?
+  /// Fahrzeuge und Kennzeichen, frei
+  vehicles     String?
+  status       IntelPersonStatus @default(ACTIVE)
+  danger       IntelDanger       @default(MEDIUM)
+  imageUrl     String?
+  notes        String?
+  /// nur für den Vorstand sichtbar
+  confidential Boolean           @default(false)
+  createdById  String?
+  createdBy    User?             @relation("IntelPersonCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@index([groupId])
+}
+
+/// Kartei: was die Gruppe ankauft und was sie dafür zahlt
+model IntelPurchase {
+  id           String     @id @default(cuid())
+  groupId      String
+  group        IntelGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  date         DateTime
+  item         String
+  quantity     Int        @default(1)
+  /// Gesamtpreis in $
+  price        Int
+  notes        String?
+  confidential Boolean    @default(false)
+  createdById  String?
+  createdBy    User?      @relation("IntelPurchaseCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt    DateTime   @default(now())
+
+  @@index([groupId, date])
+}
+
+/// Kartei: Vorfall mit einer Gruppe (auch automatisch bei geändertem Verhältnis)
+model IntelIncident {
+  id           String            @id @default(cuid())
+  groupId      String
+  group        IntelGroup        @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  date         DateTime
+  type         IntelIncidentType
+  title        String
+  description  String?
+  /// Beteiligte auf beiden Seiten, frei
+  involved     String?
+  consequences String?
+  confidential Boolean           @default(false)
+  createdById  String?
+  createdBy    User?             @relation("IntelIncidentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@index([groupId, date])
 }

@@ -26,6 +26,12 @@ export type BoardGroup = MapGroup & {
   leader: string | null;
   area: string | null;
   notes: string | null;
+  ringWeapons: boolean;
+  ringDrugs: boolean;
+  ringFence: boolean;
+  personCount: number;
+  /** Für die Suche: Mitglieder mit Spitzname, Telefon und Fahrzeugen/Kennzeichen */
+  persons: { name: string; nickname: string | null; phone: string | null; vehicles: string | null }[];
 };
 
 const FILTERS = [
@@ -33,6 +39,9 @@ const FILTERS = [
   { key: "gangs", label: "Gangs" },
   { key: "mcs", label: "MCs" },
   { key: "hostile", label: "Feindlich" },
+  { key: "ringWeapons", label: "Waffenring" },
+  { key: "ringDrugs", label: "Drogenring" },
+  { key: "ringFence", label: "Hehlerring" },
 ] as const;
 type FilterKey = (typeof FILTERS)[number]["key"];
 
@@ -40,7 +49,19 @@ function matchesFilter(g: BoardGroup, filter: FilterKey) {
   if (filter === "gangs") return ["GANG", "MAFIA", "CARTEL"].includes(g.kind);
   if (filter === "mcs") return g.kind === "MC";
   if (filter === "hostile") return g.relation === "HOSTILE" || g.relation === "TENSE";
+  if (filter === "ringWeapons" || filter === "ringDrugs" || filter === "ringFence") return g[filter];
   return true;
+}
+
+const ringNames = (g: BoardGroup) => [g.ringWeapons && "Waffen", g.ringDrugs && "Drogen", g.ringFence && "Hehler"].filter(Boolean) as string[];
+
+/** Treffer in den Mitgliedern (Name, Spitzname, Telefon, Kennzeichen) für die Suche */
+function personHit(g: BoardGroup, q: string) {
+  if (!q) return null;
+  const p = g.persons.find((x) => [x.name, x.nickname, x.phone, x.vehicles].some((v) => v?.toLowerCase().includes(q)));
+  if (!p) return null;
+  const extra = [p.phone, p.vehicles].find((v) => v?.toLowerCase().includes(q));
+  return `${p.name}${p.nickname ? ` „${p.nickname}“` : ""}${extra ? ` (${extra})` : ""}`;
 }
 
 export function IntelBoard({
@@ -70,7 +91,7 @@ export function IntelBoard({
     return groups.filter(
       (g) =>
         matchesFilter(g, filter) &&
-        (!q || [g.name, g.leader, g.area, g.notes, ...g.turfs.map((t) => t.name)].some((v) => v?.toLowerCase().includes(q))),
+        (!q || [g.name, g.leader, g.area, g.notes, ...g.turfs.map((t) => t.name)].some((v) => v?.toLowerCase().includes(q)) || personHit(g, q) !== null),
     );
   }, [groups, query, filter]);
 
@@ -107,7 +128,7 @@ export function IntelBoard({
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Gruppe, Anführer oder Gebiet suchen …"
+              placeholder="Gruppe, Person, Telefon oder Kennzeichen …"
               className="h-9 w-full rounded-md border border-line bg-ink pl-8 pr-2.5 text-sm text-bone placeholder:text-ash/60 focus:border-blood-bright focus:outline-none"
               aria-label="Suchen"
             />
@@ -134,6 +155,8 @@ export function IntelBoard({
           {visible.length === 0 && <li className="px-4 py-6 text-center text-sm text-ash">{groups.length === 0 ? "Noch keine Gruppen in der Akte." : "Nichts gefunden."}</li>}
           {visible.map((g) => {
             const open = selectedId === g.id;
+            const hit = personHit(g, query.trim().toLowerCase());
+            const ringsText = ringNames(g);
             return (
               <li
                 key={g.id}
@@ -155,7 +178,9 @@ export function IntelBoard({
                     <span className="block truncate text-sm font-medium text-bone">{g.name}</span>
                     <span className="block text-xs text-ash">
                       {g.kindLabel} · {g.turfs.length === 0 ? "kein Turf" : `${g.turfs.length} ${g.turfs.length === 1 ? "Turf" : "Turfs"}`}
+                      {ringsText.length > 0 && <span className="text-brass"> · {ringsText.join(", ")}</span>}
                     </span>
+                    {hit && <span className="block truncate text-xs text-bone">Treffer: {hit}</span>}
                   </span>
                   <Badge tone={g.relationTone}>{g.relationLabel}</Badge>
                 </button>
@@ -203,6 +228,9 @@ export function IntelBoard({
                       </ul>
                     )}
                     <div className="flex flex-wrap gap-1.5">
+                      <Link href={`/akte/gruppen/${g.id}`} className={buttonClasses("primary", "sm")}>
+                        Kartei{g.personCount > 0 ? ` (${g.personCount})` : ""}
+                      </Link>
                       <button type="button" className={buttonClasses("secondary", "sm")} onClick={() => showOnMap(g.id)} disabled={g.turfs.length === 0 || !map}>
                         Auf Karte
                       </button>
@@ -211,7 +239,7 @@ export function IntelBoard({
                           <button type="button" className={buttonClasses("secondary", "sm")} onClick={() => startDraw(g)} disabled={!map || Boolean(draw)}>
                             Turf zeichnen
                           </button>
-                          <Link href={`/akte/gruppen/${g.id}`} className={buttonClasses("ghost", "sm")}>
+                          <Link href={`/akte/gruppen/${g.id}/bearbeiten`} className={buttonClasses("ghost", "sm")}>
                             Bearbeiten
                           </Link>
                         </>

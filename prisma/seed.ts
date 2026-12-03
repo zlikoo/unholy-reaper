@@ -599,9 +599,9 @@ async function main() {
       [cx - w * 0.8, cy + h],
     ]);
   const intel = [
-    { name: "36th", kind: "GANG", relation: "HOSTILE", color: "#9333ea", leader: "„Big Dre“", area: "Rancho, Davis", turfs: [{ name: "Davis Avenue", points: area(0.5247, 0.7885, 0.012, 0.009) }] },
+    { name: "36th", kind: "GANG", relation: "HOSTILE", color: "#9333ea", leader: "„Big Dre“", area: "Rancho, Davis", ringWeapons: true, turfs: [{ name: "Davis Avenue", points: area(0.5247, 0.7885, 0.012, 0.009) }] },
     { name: "Grove", kind: "GANG", relation: "NEUTRAL", color: "#16a34a", area: "Grove Street", turfs: [{ name: "Grove Street", points: area(0.4913, 0.811, 0.006, 0.005) }] },
-    { name: "Mob", kind: "MAFIA", relation: "TENSE", color: "#dc2626", color2: "#2563eb", area: "Mirror Park", turfs: [{ name: null, points: area(0.5736, 0.6719, 0.01, 0.008) }] },
+    { name: "Mob", kind: "MAFIA", relation: "TENSE", color: "#dc2626", color2: "#2563eb", area: "Mirror Park", ringDrugs: true, ringFence: true, turfs: [{ name: null, points: area(0.5736, 0.6719, 0.01, 0.008) }] },
     { name: "Lost Souls MC", kind: "MC", relation: "HOSTILE", color: "#71717a", area: "Grapeseed", notes: "Ärger am Highway 68 (siehe Church).", turfs: [{ name: null, points: area(0.6654, 0.2635, 0.014, 0.01) }] },
     { name: "Unholy Reaper MC", kind: "MC", relation: "OWN", color: "#c49a48", area: "Sandy Shores", turfs: [{ name: "Sandy Shores", points: area(0.6508, 0.3602, 0.016, 0.012) }] },
   ] as const;
@@ -616,11 +616,37 @@ async function main() {
         leader: "leader" in g ? g.leader : null,
         area: g.area,
         notes: "notes" in g ? g.notes : null,
+        ringWeapons: "ringWeapons" in g ? g.ringWeapons : false,
+        ringDrugs: "ringDrugs" in g ? g.ringDrugs : false,
+        ringFence: "ringFence" in g ? g.ringFence : false,
         createdById: u("bones"),
         turfs: { create: g.turfs.map((t) => ({ name: t.name, points: t.points, createdById: u("bones") })) },
       },
     });
   }
+
+  const g36 = (await db.intelGroup.findFirst({ where: { name: "36th" } }))!.id;
+  await db.intelPerson.createMany({
+    data: [
+      { groupId: g36, name: "Andre Wallace", nickname: "Big Dre", role: "Anführer", phone: "555-0136", vehicles: "lila Buccaneer, LS 3636", danger: "HIGH", createdById: u("bones") },
+      { groupId: g36, name: "Marcus Hill", nickname: "Lil M", role: "Member", vehicles: "schwarzer Baller, LS 4421", createdById: u("bones") },
+      { groupId: g36, name: "Terrell Price", role: "Dealer", status: "JAILED", danger: "LOW", createdById: u("bones") },
+      { groupId: g36, name: "Spitzel „Echo“", role: "Kontakt", notes: "Gibt uns Infos, niemandem erzählen.", confidential: true, createdById: u("bones") },
+    ],
+  });
+  await db.intelPurchase.createMany({
+    data: [
+      { groupId: g36, date: daysAgo(9), item: "AMK 47", quantity: 2, price: 52000, createdById: u("bones") },
+      { groupId: g36, date: daysAgo(9), item: "762 NATO", quantity: 200, price: 16000, createdById: u("bones") },
+      { groupId: g36, date: daysAgo(2), item: "Schutzweste", quantity: 5, price: 12500, notes: "bar bezahlt", createdById: u("bones") },
+    ],
+  });
+  await db.intelIncident.createMany({
+    data: [
+      { groupId: g36, date: daysAgo(6), type: "SHOOTING", title: "Schießerei an der Tanke in Davis", involved: "Big Dre, Lil M / Bones, Spoke", consequences: "Spoke im Krankenhaus", createdById: u("spoke") },
+      { groupId: g36, date: daysAgo(12), type: "RELATION", title: "Verhältnis: neutral → feindlich", description: "Überfall auf unseren Prospect am Highway 68", createdById: u("bones") },
+    ],
+  });
 
   console.log("Seed fertig.");
   console.log(`Demo-Logins (Passwort für alle: ${DEMO_PASSWORD}):`);

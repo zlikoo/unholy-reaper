@@ -340,3 +340,52 @@ export const INTEL_RELATION_TONES: Record<IntelRelationValue, BadgeTone> = {
   ALLIED: "green",
   OWN: "brass",
 };
+
+export const INTEL_RINGS = [
+  { key: "ringWeapons", label: "Waffenring", short: "Waffen" },
+  { key: "ringDrugs", label: "Drogenring", short: "Drogen" },
+  { key: "ringFence", label: "Hehlerring", short: "Hehler" },
+] as const;
+export type IntelRingKey = (typeof INTEL_RINGS)[number]["key"];
+
+export const INTEL_PERSON_STATUSES = ["ACTIVE", "JAILED", "DEAD", "UNKNOWN"] as const;
+export type IntelPersonStatusValue = (typeof INTEL_PERSON_STATUSES)[number];
+export const INTEL_PERSON_STATUS_LABELS: Record<IntelPersonStatusValue, string> = {
+  ACTIVE: "aktiv",
+  JAILED: "im Knast",
+  DEAD: "tot",
+  UNKNOWN: "unbekannt",
+};
+export const INTEL_PERSON_STATUS_TONES: Record<IntelPersonStatusValue, BadgeTone> = {
+  ACTIVE: "green",
+  JAILED: "amber",
+  DEAD: "zinc",
+  UNKNOWN: "zinc",
+};
+
+export const INTEL_DANGERS = ["LOW", "MEDIUM", "HIGH"] as const;
+export type IntelDangerValue = (typeof INTEL_DANGERS)[number];
+export const INTEL_DANGER_LABELS: Record<IntelDangerValue, string> = { LOW: "harmlos", MEDIUM: "Vorsicht", HIGH: "gefährlich" };
+export const INTEL_DANGER_TONES: Record<IntelDangerValue, BadgeTone> = { LOW: "zinc", MEDIUM: "amber", HIGH: "red" };
+
+/** Vorfall-Arten zum Auswählen (RELATION entsteht automatisch beim Ändern des Verhältnisses) */
+export const INTEL_INCIDENT_TYPES = ["SHOOTING", "ROBBERY", "BEEF", "MEETING", "DEAL", "OTHER"] as const;
+export type IntelIncidentTypeValue = (typeof INTEL_INCIDENT_TYPES)[number] | "RELATION";
+export const INTEL_INCIDENT_TYPE_LABELS: Record<IntelIncidentTypeValue, string> = {
+  SHOOTING: "Schießerei",
+  ROBBERY: "Überfall",
+  BEEF: "Beef",
+  MEETING: "Treffen",
+  DEAL: "Deal",
+  RELATION: "Verhältnis",
+  OTHER: "Sonstiges",
+};
+export const INTEL_INCIDENT_TYPE_TONES: Record<IntelIncidentTypeValue, BadgeTone> = {
+  SHOOTING: "red",
+  ROBBERY: "red",
+  BEEF: "amber",
+  MEETING: "blue",
+  DEAL: "green",
+  RELATION: "violet",
+  OTHER: "zinc",
+};

@@ -75,10 +75,10 @@ export const PERMISSIONS = {
   "casino.play": [...FULL_MEMBERS, PROSPECT],
   /** Spielhalle: Sessions freischalten (Geld angenommen), Gewinne auszahlen, Statistik, Einstellungen */
   "casino.manage": [PRESIDENT, VICE_PRESIDENT, TREASURER],
-  /** Akte lesen: andere Gruppen, ihre Turfs auf der Karte */
+  /** Akte lesen (Gruppen, Turfs, Kartei) und Vorfälle melden */
   "intel.view": FULL_MEMBERS,
-  /** Akte pflegen: Gruppen anlegen und bearbeiten, Turfs einzeichnen, Karte hochladen */
-  "intel.manage": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, ENFORCER],
+  /** Akte pflegen (Vorstand): Gruppen, Turfs, Karte, Mitglieder, Ankäufe; sieht vertrauliche Einträge */
+  "intel.manage": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, ENFORCER, TREASURER],
   /** Ränge vergeben und ändern */
   "members.manage": [PRESIDENT, VICE_PRESIDENT],
   /** Konten verwalten: anlegen, Passwort zurücksetzen, (de)aktivieren */

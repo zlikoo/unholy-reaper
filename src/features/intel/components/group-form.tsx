@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { ActionForm, Field, Input, Select, SubmitButton, Textarea } from "@/components/ui/form";
+import { ActionForm, Checkbox, Field, Input, Select, SubmitButton, Textarea } from "@/components/ui/form";
 import type { ActionState } from "@/lib/action-state";
-import { INTEL_GROUP_KIND_LABELS, INTEL_GROUP_KINDS, INTEL_RELATION_LABELS, INTEL_RELATIONS } from "@/lib/labels";
+import { INTEL_GROUP_KIND_LABELS, INTEL_GROUP_KINDS, INTEL_RELATION_LABELS, INTEL_RELATIONS, INTEL_RINGS } from "@/lib/labels";
 import { Swatch } from "./swatch";
 
 type Action = (state: ActionState, formData: FormData) => Promise<ActionState>;
@@ -16,6 +16,9 @@ export type GroupFormValues = {
   leader: string | null;
   area: string | null;
   notes: string | null;
+  ringWeapons: boolean;
+  ringDrugs: boolean;
+  ringFence: boolean;
 };
 
 const colorInput =
@@ -71,6 +74,19 @@ export function GroupForm({ action, group, submitLabel }: { action: Action; grou
               <Swatch color={color} color2={useColor2 ? color2 : null} className="size-6" />
               {useColor2 ? "Turf wird gestreift" : "Vorschau"}
             </span>
+          </div>
+        </fieldset>
+        {group && (
+          <Field name="relationReason" label="Grund, falls du das Verhältnis änderst" hint="Steht dann im Verlauf der Kartei.">
+            <Input name="relationReason" maxLength={300} placeholder="z. B. Überfall an der Tanke" />
+          </Field>
+        )}
+        <fieldset className={group ? "" : "sm:col-span-2"}>
+          <legend className="mb-1.5 text-sm font-medium text-ash">Ringe</legend>
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            {INTEL_RINGS.map((r) => (
+              <Checkbox key={r.key} name={r.key} label={r.label} defaultChecked={group?.[r.key]} />
+            ))}
           </div>
         </fieldset>
         <Field name="leader" label="Anführer" hint="optional">
