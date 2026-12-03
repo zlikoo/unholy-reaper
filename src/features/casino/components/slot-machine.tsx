@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { ActionButton } from "@/components/ui/form";
 import { formatMoney, formatSignedMoney } from "@/lib/format";
@@ -19,6 +19,15 @@ const STRIPS: SlotSymbol[][] = [
 ];
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** Startet eine Uhr; der Rückgabewert wartet, bis seit dem Start mindestens ms vergangen sind. */
+function startTimer() {
+  const started = performance.now();
+  return (ms: number) => sleep(Math.max(0, ms - (performance.now() - started)));
+}
+
+/** Wahlmöglichkeiten für Auto-Spin (Anzahl Drehs) */
+const AUTO_COUNTS = [10, 25, 50, 100];
 
 export function SlotMachine({
   initialBalance,
@@ -49,25 +58,40 @@ export function SlotMachine({
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState(initialHistory);
   const busyRef = useRef(false);
+  // Auto-Spin: verbleibende Drehs (0 = aus). Der Ref steuert die Schleife, der State die Anzeige.
+  const autoRef = useRef(0);
+  const [autoLeft, setAutoLeft] = useState(0);
+  const [autoTotal, setAutoTotal] = useState(0);
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      autoRef.current = 0;
+    };
+  }, []);
 
   const busy = spinning.some(Boolean);
+  const auto = autoLeft > 0;
+  const locked = busy || auto;
   const canAfford = playable(bet, balance);
   const broke = !bets.some((b) => playable(b, balance));
   const highlight = result && result.payout > 0 && !busy ? winningReels(reels) : [false, false, false];
 
-  async function spin() {
-    if (busyRef.current || !canAfford) return;
+  /** Ein Dreh mit Einsatz b bei Guthaben money. Gibt das neue Guthaben und den Faktor zurück, bei Fehlern null. */
+  async function spin(b: number, money: number): Promise<{ balance: number; multiplier: number } | null> {
+    if (busyRef.current || !playable(b, money)) return null;
     busyRef.current = true;
     setError(null);
     setResult(null);
     setSpinId((n) => n + 1);
     setSpinning([true, true, true]);
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const started = performance.now();
+    const reduced = reducedMotion();
+    const minSpin = startTimer();
 
     let res: SpinResult;
     try {
-      res = await spinAction(bet);
+      res = await spinAction(b);
     } catch {
       res = { ok: false, error: "Verbindung unterbrochen. Bitte noch einmal." };
     }
@@ -75,12 +99,12 @@ export function SlotMachine({
       setSpinning([false, false, false]);
       setError(res.error);
       busyRef.current = false;
-      return;
+      return null;
     }
 
     // Walzen nacheinander anhalten
     const outcome = res;
-    await sleep(reduced ? 0 : Math.max(0, 650 - (performance.now() - started)));
+    await (reduced ? sleep(0) : minSpin(650));
     for (let i = 0; i < 3; i++) {
       if (i > 0 && !reduced) await sleep(280);
       setReels((prev) => {
@@ -99,6 +123,35 @@ export function SlotMachine({
       if (fallback) setBet(fallback);
     }
     busyRef.current = false;
+    return { balance: outcome.balance, multiplier: outcome.multiplier };
+  }
+
+  /** Dreht bis zu count-mal hintereinander mit dem gewählten Einsatz. */
+  async function startAuto(count: number) {
+    if (busyRef.current || autoRef.current > 0 || !canAfford) return;
+    const b = bet;
+    let money = balance;
+    autoRef.current = count;
+    setAutoTotal(count);
+    setAutoLeft(count);
+    while (autoRef.current > 0 && mountedRef.current) {
+      const res = await spin(b, money);
+      if (!res) break;
+      money = res.balance;
+      if (autoRef.current === 0) break; // zwischendurch gestoppt
+      autoRef.current -= 1;
+      setAutoLeft(autoRef.current);
+      // Anhalten bei Jackpot oder wenn das Guthaben nicht mehr reicht
+      if (res.multiplier === MAX_MULTIPLIER || !playable(b, money)) break;
+      if (autoRef.current > 0) await sleep(reducedMotion() ? 300 : 900);
+    }
+    autoRef.current = 0;
+    if (mountedRef.current) setAutoLeft(0);
+  }
+
+  function stopAuto() {
+    autoRef.current = 0;
+    setAutoLeft(0);
   }
 
   const sessionResult = balance - stake;
@@ -189,7 +242,7 @@ export function SlotMachine({
                   type="button"
                   role="radio"
                   aria-checked={bet === b}
-                  disabled={disabled || busy}
+                  disabled={disabled || locked}
                   onClick={() => setBet(b)}
                   className={cn(
                     "h-10 rounded-md border text-sm font-medium tabular-nums transition-colors disabled:cursor-not-allowed disabled:opacity-40",
@@ -206,15 +259,45 @@ export function SlotMachine({
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={spin}
-          disabled={busy || !canAfford}
-          className={buttonClasses("primary", "md", "h-12 w-full text-base")}
-          data-testid="casino-spin"
-        >
-          {busy ? "Läuft …" : `Drehen für ${formatMoney(bet)}`}
-        </button>
+        {auto ? (
+          <button
+            type="button"
+            onClick={stopAuto}
+            className={buttonClasses("secondary", "md", "h-12 w-full text-base")}
+            data-testid="casino-auto-stop"
+          >
+            Auto-Spin stoppen · Dreh {autoTotal - autoLeft + (busy ? 1 : 0)} von {autoTotal}
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => spin(bet, balance)}
+            disabled={busy || !canAfford}
+            className={buttonClasses("primary", "md", "h-12 w-full text-base")}
+            data-testid="casino-spin"
+          >
+            {busy ? "Läuft …" : `Drehen für ${formatMoney(bet)}`}
+          </button>
+        )}
+        {!auto && (
+          <div className="flex flex-wrap items-center gap-2" data-testid="casino-auto">
+            <span className="text-sm font-medium text-ash">Auto-Spin</span>
+            {AUTO_COUNTS.map((n) => (
+              <button
+                key={n}
+                type="button"
+                onClick={() => startAuto(n)}
+                disabled={busy || !canAfford}
+                className="h-8 min-w-11 rounded-md border border-line px-2.5 text-sm tabular-nums text-ash transition-colors hover:border-ash/50 hover:text-bone disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {n}×
+              </button>
+            ))}
+          </div>
+        )}
+        {auto && (
+          <p className="text-center text-xs text-ash">Hält bei Jackpot an oder wenn das Guthaben nicht mehr reicht.</p>
+        )}
         {broke && !busy && <p className="text-center text-sm text-ash">Dein Guthaben reicht für keinen Dreh mehr.</p>}
       </div>
 
@@ -222,7 +305,7 @@ export function SlotMachine({
         <p className="text-xs text-ash">
           {test ? "Testsession: nichts davon landet in der Kasse." : "Zum Aufhören: Auszahlung anfordern, dann bekommst du dein Guthaben ausgezahlt."}
         </p>
-        {!busy && (
+        {!locked && (
           <ActionButton
             action={requestCashoutAction}
             confirmMessage={
