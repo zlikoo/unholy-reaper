@@ -87,31 +87,3 @@ export function VehicleForm({
     </ActionForm>
   );
 }
-
-export function VehicleStatusForm({
-  action,
-  status,
-}: {
-  action: (state: ActionState, formData: FormData) => Promise<ActionState>;
-  status: VehicleStatus;
-}) {
-  return (
-    <ActionForm action={action} className="space-y-3">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field name="status" label="Neuer Status">
-          <Select name="status" defaultValue={status}>
-            {VEHICLE_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {VEHICLE_STATUS_LABELS[s]}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field name="location" label="Neuer Standort" hint="Leer lassen = unverändert">
-          <Input name="location" maxLength={120} />
-        </Field>
-      </div>
-      <SubmitButton variant="secondary">Status speichern</SubmitButton>
-    </ActionForm>
-  );
-}

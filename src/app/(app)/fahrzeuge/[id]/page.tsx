@@ -11,8 +11,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { can } from "@/features/auth/permissions";
 import { requireUser } from "@/features/auth/session";
 import { getMemberOptions } from "@/features/members/queries";
-import { changeVehicleStatusAction, deleteVehicleAction, updateVehicleAction } from "@/features/vehicles/actions";
-import { VehicleForm, VehicleStatusForm } from "@/features/vehicles/components/vehicle-form";
+import { deleteVehicleAction, updateVehicleAction } from "@/features/vehicles/actions";
+import { VehicleForm } from "@/features/vehicles/components/vehicle-form";
 import { VehicleImage } from "@/features/vehicles/components/vehicle-image";
 import { db } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
@@ -71,14 +71,6 @@ export default async function VehiclePage({ params }: PageProps<"/fahrzeuge/[id]
             </CardBody>
           </Card>
 
-          {canEdit && (
-            <Card>
-              <CardHeader title="Ein- / Auslagern" description="Status und Standort schnell ändern." />
-              <CardBody>
-                <VehicleStatusForm action={changeVehicleStatusAction.bind(null, vehicle.id)} status={vehicle.status} />
-              </CardBody>
-            </Card>
-          )}
         </div>
 
         {canEdit && (
