@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { ChevronDown, ChevronRight, Search } from "lucide-react";
+import { ChevronDown, ChevronRight, Pencil, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import type { BadgeTone } from "@/lib/labels";
@@ -100,6 +100,7 @@ export function IntelBoard({
   }, [selectedId]);
 
   const next = () => ++nonce.current;
+  const toggle = (groupId: string, open: boolean) => (open ? setSelectedId(null) : showOnMap(groupId));
   const showOnMap = (groupId: string, turfId?: string) => {
     setSelectedId(groupId);
     setFocus({ groupId, turfId, nonce: next() });
@@ -166,16 +167,35 @@ export function IntelBoard({
                 }}
                 className={cn(open && "bg-panel-2")}
               >
-                <button
-                  type="button"
-                  className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left"
-                  onClick={() => (open ? setSelectedId(null) : showOnMap(g.id))}
-                  aria-expanded={open}
-                >
+                {/* Ganze Zeile klappt auf; der Name ist der Knopf dafür (Tastatur), der Stift daneben ein eigener Link */}
+                <div className="flex w-full cursor-pointer items-center gap-2.5 px-3 py-2.5" onClick={() => toggle(g.id, open)}>
                   {open ? <ChevronDown className="size-4 shrink-0 text-ash" aria-hidden /> : <ChevronRight className="size-4 shrink-0 text-ash" aria-hidden />}
                   <Swatch color={g.color} color2={g.color2} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium text-bone">{g.name}</span>
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      <button
+                        type="button"
+                        className="truncate text-left text-sm font-medium text-bone"
+                        aria-expanded={open}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggle(g.id, open);
+                        }}
+                      >
+                        {g.name}
+                      </button>
+                      {canEdit && (
+                        <Link
+                          href={`/akte/gruppen/${g.id}/bearbeiten`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="shrink-0 rounded p-0.5 text-ash hover:text-bone"
+                          title="Gruppe bearbeiten"
+                          aria-label={`${g.name} bearbeiten`}
+                        >
+                          <Pencil className="size-3.5" aria-hidden />
+                        </Link>
+                      )}
+                    </span>
                     <span className="block text-xs text-ash">
                       {g.kindLabel} · {g.turfs.length === 0 ? "kein Turf" : `${g.turfs.length} ${g.turfs.length === 1 ? "Turf" : "Turfs"}`}
                       {ringsText.length > 0 && <span className="text-brass"> · {ringsText.join(", ")}</span>}
@@ -183,7 +203,7 @@ export function IntelBoard({
                     {hit && <span className="block truncate text-xs text-bone">Treffer: {hit}</span>}
                   </span>
                   <Badge tone={g.relationTone}>{g.relationLabel}</Badge>
-                </button>
+                </div>
                 {open && (
                   <div className="space-y-3 px-3 pb-3 pl-[2.6rem] text-sm">
                     {(g.leader || g.area) && (
@@ -239,9 +259,6 @@ export function IntelBoard({
                           <button type="button" className={buttonClasses("secondary", "sm")} onClick={() => startDraw(g)} disabled={!map || Boolean(draw)}>
                             Turf zeichnen
                           </button>
-                          <Link href={`/akte/gruppen/${g.id}/bearbeiten`} className={buttonClasses("ghost", "sm")}>
-                            Bearbeiten
-                          </Link>
                         </>
                       )}
                     </div>
