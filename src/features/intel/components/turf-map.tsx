@@ -17,7 +17,7 @@ export type DrawRequest = { groupId: string; groupName: string; color: string; t
 export type FocusRequest = { groupId: string; turfId?: string; nonce: number };
 
 /** Ab dieser Zoomstufe stehen die Namen auf den Turfs. */
-const LABEL_ZOOM = 2.5;
+const LABEL_ZOOM = 3;
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 const patternId = (groupId: string) => `turf-stripes-${groupId}`;
 
@@ -47,6 +47,8 @@ export default function TurfMap({
   const svgRef = useRef<SVGSVGElement | null>(null);
   const rendererRef = useRef<L.SVG | null>(null);
   const onSelectRef = useRef(onSelect);
+  // Für die Startansicht: die Turfs beim ersten Anzeigen
+  const initialTurfsRef = useRef(groups.flatMap((g) => g.turfs.map((t) => t.points)));
   const drawingRef = useRef(false);
 
   const [points, setPoints] = useState<TurfPoint[]>([]);
@@ -71,9 +73,10 @@ export default function TurfMap({
       crs: L.CRS.Simple,
       minZoom: 0,
       maxZoom: maxZoom + 1,
-      zoomSnap: 0.25,
-      zoomDelta: 0.5,
-      wheelPxPerZoomLevel: 100,
+      // Nur ganze Zoomstufen: dann liegen die Kacheln pixelgenau, ohne helle Fugen (vor allem auf dem iPhone)
+      zoomSnap: 1,
+      zoomDelta: 1,
+      wheelPxPerZoomLevel: 120,
       attributionControl: false,
       zoomControl: false,
       maxBoundsViscosity: 0.7,
@@ -89,8 +92,13 @@ export default function TurfMap({
       keepBuffer: 3,
     }).addTo(map);
     map.setMaxBounds(bounds.pad(0.15));
-    // Start: die Insel, ohne den Meeresrand ringsum
-    map.fitBounds(L.latLngBounds(map.unproject([side * 0.14, side * 0.97], maxZoom), map.unproject([side * 0.86, side * 0.03], maxZoom)));
+    // Start: alle eingezeichneten Turfs, ohne Turfs die ganze Insel (ohne den Meeresrand ringsum)
+    const turfPoints = initialTurfsRef.current.flat();
+    if (turfPoints.length >= 3) {
+      map.fitBounds(L.latLngBounds(turfPoints.map((p) => map.unproject([p[0] * side, p[1] * side], maxZoom))), { padding: [40, 40], maxZoom: maxZoom - 2 });
+    } else {
+      map.fitBounds(L.latLngBounds(map.unproject([side * 0.14, side * 0.97], maxZoom), map.unproject([side * 0.86, side * 0.03], maxZoom)));
+    }
     L.control.zoom({ position: "bottomright", zoomInTitle: "Hineinzoomen", zoomOutTitle: "Herauszoomen" }).addTo(map);
 
     // Eigener SVG-Renderer, damit gestreifte Füllungen (zwei Farben) als <pattern> möglich sind

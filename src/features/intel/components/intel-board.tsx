@@ -254,7 +254,8 @@ export function IntelBoard({
       </div>
 
       {/* Karte */}
-      <div className="relative order-first h-[62vh] min-h-[380px] overflow-hidden rounded-lg border border-line bg-[#152832] lg:order-none lg:h-auto">
+      {/* isolate: Leaflet arbeitet mit z-index bis 1000; so bleibt die Karte unter Menü und Kopfzeile */}
+      <div className="relative isolate order-first h-[62vh] min-h-[380px] overflow-hidden rounded-lg border border-line bg-[#152832] lg:order-none lg:h-auto">
         {map ? (
           <TurfMap
             info={map}
