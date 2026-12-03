@@ -389,3 +389,21 @@ export const INTEL_INCIDENT_TYPE_TONES: Record<IntelIncidentTypeValue, BadgeTone
   RELATION: "violet",
   OTHER: "zinc",
 };
+
+/** Vorschläge für die Rolle eines Mitglieds, je nach Art der Gruppe, in Rangfolge */
+export const INTEL_ROLE_SUGGESTIONS: Record<"GANG" | "MC" | "OTHER", string[]> = {
+  GANG: ["OG", "Sec. OG", "G", "Member", "Runner", "Dealer", "Kontakt"],
+  MC: ["President", "Vice President", "Sergeant at Arms", "Road Captain", "Enforcer", "Fullpatch", "Prospect", "Hangaround", "Kontakt"],
+  OTHER: ["Anführer", "Vize", "Member", "Runner", "Dealer", "Kontakt"],
+};
+
+export function intelRoleSuggestions(kind: string) {
+  return kind === "GANG" ? INTEL_ROLE_SUGGESTIONS.GANG : kind === "MC" ? INTEL_ROLE_SUGGESTIONS.MC : INTEL_ROLE_SUGGESTIONS.OTHER;
+}
+
+/** Rang einer Rolle zum Sortieren (kleiner = weiter oben); unbekannte Rollen zuletzt */
+const ROLE_RANK = ["og", "president", "präsident", "anführer", "boss", "sec. og", "vice president", "vize", "sergeant at arms", "road captain", "enforcer", "g", "fullpatch", "member", "prospect", "runner", "hangaround"];
+export function intelRoleRank(role: string | null) {
+  const i = role ? ROLE_RANK.indexOf(role.trim().toLowerCase()) : -1;
+  return i === -1 ? ROLE_RANK.length : i;
+}

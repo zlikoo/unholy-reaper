@@ -628,14 +628,14 @@ async function main() {
   const g36 = (await db.intelGroup.findFirst({ where: { name: "36th" } }))!.id;
   await db.intelPerson.createMany({
     data: [
-      { groupId: g36, name: "Andre Wallace", nickname: "Big Dre", role: "Anführer", phone: "555-0136", vehicles: "lila Buccaneer, LS 3636", danger: "HIGH", createdById: u("bones") },
+      { groupId: g36, name: "Andre Wallace", nickname: "Big Dre", role: "OG", phone: "555-0136", vehicles: "lila Buccaneer, LS 3636", danger: "HIGH", createdById: u("bones") },
       { groupId: g36, name: "Marcus Hill", nickname: "Lil M", role: "Member", vehicles: "schwarzer Baller, LS 4421", createdById: u("bones") },
       { groupId: g36, name: "Terrell Price", role: "Dealer", status: "JAILED", danger: "LOW", createdById: u("bones") },
       { groupId: g36, name: "Spitzel „Echo“", role: "Kontakt", notes: "Gibt uns Infos, niemandem erzählen.", confidential: true, createdById: u("bones") },
       ...["Jamal Carter", "Devon Brooks", "Isaiah Reed", "Malik Johnson", "Tyrese Moore", "Andre Simmons", "Keon Davis", "Marcus Bell"].map((name, i) => ({
         groupId: g36,
         name,
-        role: i < 2 ? "Schütze" : "Member",
+        role: i < 2 ? "G" : i < 6 ? "Member" : "Runner",
         status: i === 7 ? ("DEAD" as const) : ("ACTIVE" as const),
         danger: i < 2 ? ("HIGH" as const) : ("MEDIUM" as const),
         createdById: u("bones"),

@@ -10,11 +10,11 @@ import {
   INTEL_INCIDENT_TYPES,
   INTEL_PERSON_STATUS_LABELS,
   INTEL_PERSON_STATUSES,
+  intelRoleSuggestions,
 } from "@/lib/labels";
 
 type Action = (state: ActionState, formData: FormData) => Promise<ActionState>;
 
-const ROLES = ["Anführer", "Vize", "Member", "Prospect", "Dealer", "Schütze", "Fahrer", "Kontakt"];
 
 export type PersonValues = {
   name: string;
@@ -29,7 +29,8 @@ export type PersonValues = {
   confidential: boolean;
 };
 
-export function PersonForm({ action, person, idPrefix }: { action: Action; person?: PersonValues; idPrefix: string }) {
+/** `kind`: Art der Gruppe, bestimmt die Vorschläge für die Rolle (Gang: OG, Sec. OG, G …; MC: President …) */
+export function PersonForm({ action, person, idPrefix, kind }: { action: Action; person?: PersonValues; idPrefix: string; kind: string }) {
   const id = (name: string) => `${idPrefix}-${name}`;
   return (
     <ActionForm action={action} className="space-y-4" resetOnSuccess={!person}>
@@ -41,7 +42,7 @@ export function PersonForm({ action, person, idPrefix }: { action: Action; perso
           <Input name="nickname" id={id("nickname")} defaultValue={person?.nickname ?? ""} maxLength={60} />
         </Field>
         <Field name="role" htmlFor={id("role")} label="Rolle" hint="optional">
-          <Input name="role" id={id("role")} defaultValue={person?.role ?? ""} maxLength={60} list="intel-roles" />
+          <Input name="role" id={id("role")} defaultValue={person?.role ?? ""} maxLength={60} list={id("roles")} placeholder="Vorschlag wählen oder eintippen" />
         </Field>
         <Field name="phone" htmlFor={id("phone")} label="Telefon" hint="optional">
           <Input name="phone" id={id("phone")} defaultValue={person?.phone ?? ""} maxLength={40} inputMode="tel" />
@@ -76,8 +77,8 @@ export function PersonForm({ action, person, idPrefix }: { action: Action; perso
       </Field>
       <Checkbox name="confidential" id={id("confidential")} label="Vertraulich" description="Nur der Vorstand sieht diese Person." defaultChecked={person?.confidential} />
       <SubmitButton>{person ? "Speichern" : "Eintragen"}</SubmitButton>
-      <datalist id="intel-roles">
-        {ROLES.map((r) => (
+      <datalist id={id("roles")}>
+        {intelRoleSuggestions(kind).map((r) => (
           <option key={r} value={r} />
         ))}
       </datalist>

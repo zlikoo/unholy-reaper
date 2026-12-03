@@ -36,6 +36,7 @@ import {
   INTEL_RELATION_LABELS,
   INTEL_RELATION_TONES,
   INTEL_RINGS,
+  intelRoleRank,
   type IntelDangerValue,
   type IntelGroupKindValue,
   type IntelIncidentTypeValue,
@@ -48,7 +49,6 @@ export const metadata: Metadata = { title: "Kartei" };
 const STATUS_ORDER: IntelPersonStatusValue[] = ["ACTIVE", "JAILED", "UNKNOWN", "DEAD"];
 /** Auf dem Server haben Gangs und Clubs höchstens so viele Mitglieder */
 const MAX_MEMBERS = 20;
-const LEADER_ROLES = ["anführer", "boss", "präsident", "president", "vize", "vice"];
 
 export default async function KarteiPage({ params }: PageProps<"/akte/gruppen/[id]">) {
   const user = await requireUser();
@@ -76,14 +76,13 @@ export default async function KarteiPage({ params }: PageProps<"/akte/gruppen/[i
   // Vorschläge für das Material: was schon bei irgendeiner Gruppe eingetragen ist
   const items = manage ? (await db.intelPurchase.findMany({ distinct: ["item"], select: { item: true }, orderBy: { item: "asc" } })).map((p) => p.item) : [];
 
-  const persons = [...group.persons].sort((a, b) => {
-    const rank = (r: string | null) => (r && LEADER_ROLES.some((l) => r.toLowerCase().includes(l)) ? 0 : 1);
-    return (
+  // Lebende zuerst, dann nach Rang (OG, Sec. OG, G … bzw. President, Vice …), dann nach Name
+  const persons = [...group.persons].sort(
+    (a, b) =>
       STATUS_ORDER.indexOf(a.status as IntelPersonStatusValue) - STATUS_ORDER.indexOf(b.status as IntelPersonStatusValue) ||
-      rank(a.role) - rank(b.role) ||
-      a.name.localeCompare(b.name, "de")
-    );
-  });
+      intelRoleRank(a.role) - intelRoleRank(b.role) ||
+      a.name.localeCompare(b.name, "de"),
+  );
   const alive = persons.filter((p) => p.status !== "DEAD").length;
   const lastIncident = group.incidents[0]?.date ?? null;
   const rings = INTEL_RINGS.filter((r) => group[r.key]);
@@ -145,7 +144,7 @@ export default async function KarteiPage({ params }: PageProps<"/akte/gruppen/[i
                       auf „tot“ setzen oder löschen.
                     </p>
                   )}
-                  <PersonForm action={savePersonAction.bind(null, group.id, null)} idPrefix="new-person" />
+                  <PersonForm action={savePersonAction.bind(null, group.id, null)} idPrefix="new-person" kind={group.kind} />
                 </Disclosure>
               )}
               {persons.length === 0 ? (
@@ -195,7 +194,7 @@ export default async function KarteiPage({ params }: PageProps<"/akte/gruppen/[i
                               {manage && (
                                 <div className="flex flex-wrap items-start justify-between gap-2 border-t border-line/60 pt-2">
                                   <Disclosure summary="Bearbeiten" className="min-w-0 flex-1">
-                                    <PersonForm action={savePersonAction.bind(null, group.id, p.id)} person={p} idPrefix={`person-${p.id}`} />
+                                    <PersonForm action={savePersonAction.bind(null, group.id, p.id)} person={p} idPrefix={`person-${p.id}`} kind={group.kind} />
                                   </Disclosure>
                                   <ActionButton action={deletePersonAction.bind(null, p.id)} confirmMessage={`${p.name} aus der Kartei entfernen?`} variant="ghost" title="Entfernen">
                                     <Trash2 className="size-3.5" />
