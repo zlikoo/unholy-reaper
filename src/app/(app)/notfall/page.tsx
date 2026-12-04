@@ -15,7 +15,6 @@ import { getEmergencyContacts } from "@/features/members/emergency";
 import { createShareLinkAction, deleteShareLinkAction } from "@/features/members/emergency-actions";
 import { getShareLink } from "@/features/members/emergency-share";
 import { formatDate, formatDateTime } from "@/lib/format";
-import { memberDisplayName, ROLE_LABELS } from "@/lib/labels";
 
 export const metadata: Metadata = { title: "Notfallkontakte" };
 
@@ -32,18 +31,20 @@ export default async function EmergencyContactsPage() {
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
   const shareUrl = share ? `${origin}/kontakte/${share.token}` : null;
+  // Hangarounds stehen nicht in der Liste (betrifft hier nur Admins mit Hangaround-Rang)
+  const inList = members.some((m) => m.id === user.id);
   const myPhone = members.find((m) => m.id === user.id)?.phone ?? null;
   // Zum Einfügen in Discord oder die Notizen im Handy
   const listText = [
     `Unholy Reaper MC – Notfallkontakte (Stand ${formatDate(new Date())})`,
-    ...withPhone.map((m) => `${ROLE_LABELS[m.role]}: ${memberDisplayName(m)} – ${m.phone}`),
+    ...withPhone.map((m) => `${m.name} – ${m.phone}`),
   ].join("\n");
 
   return (
     <>
       <PageHeader
         title="Notfallkontakte"
-        description="Alle aktiven Mitglieder mit ihrer Telefonnummer, die Führung zuerst. Die eigene Nummer trägt jeder im Profil ein."
+        description="Alle aktiven Mitglieder ab Prospect mit Name und Telefonnummer, nach Namen sortiert. Die eigene Nummer trägt jeder im Profil ein."
         actions={
           <>
             {/* Normaler Link (kein next/link): die Route liefert eine Datei zum Herunterladen */}
@@ -55,7 +56,7 @@ export default async function EmergencyContactsPage() {
         }
       />
 
-      {!myPhone && (
+      {inList && !myPhone && (
         <div className="mb-5">
           <Alert tone="info">
             Du hast noch keine Nummer eingetragen.{" "}

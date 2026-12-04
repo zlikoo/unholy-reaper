@@ -122,7 +122,11 @@ export default async function ProfilePage() {
         <Card id="telefon" className="scroll-mt-20 self-start">
           <CardHeader
             title="Telefonnummer"
-            description="Steht in den Notfallkontakten, die alle ab Prospect sehen. Leer lassen und speichern entfernt sie."
+            description={
+              member.role === "HANGAROUND"
+                ? "Kommt in die Notfallkontakte, sobald du Prospect bist. Leer lassen und speichern entfernt sie."
+                : "Steht in den Notfallkontakten, die alle ab Prospect sehen. Leer lassen und speichern entfernt sie."
+            }
           />
           <CardBody>
             <ActionForm action={updateOwnPhoneAction} className="space-y-4">

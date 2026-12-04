@@ -97,7 +97,7 @@ export default async function DashboardPage() {
     <>
       <PageHeader title="Dashboard" description={greeting} />
 
-      {!myPhone && (
+      {!myPhone && user.role !== "HANGAROUND" && (
         <div className="mb-5" data-testid="phone-missing">
           <Alert tone="info">
             Trag deine Telefonnummer ein, damit du in den Notfallkontakten stehst.{" "}

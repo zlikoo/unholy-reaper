@@ -3,8 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from "pdf-lib";
 import { formatDateTime } from "@/lib/format";
-import { ROLE_LABELS } from "@/lib/labels";
-import { EMERGENCY_SECTIONS, type EmergencyContact } from "./emergency";
+import type { EmergencyContact } from "./emergency";
 
 // Notfallkontakte als PDF (A4, weißer Hintergrund zum Ausdrucken).
 // Die Standardschrift Helvetica kann Umlaute, ß und „ “; andere Zeichen werden ersetzt.
@@ -18,8 +17,8 @@ const GREY = rgb(0.42, 0.42, 0.45);
 const ZEBRA = rgb(0.955, 0.955, 0.96);
 const LINE = rgb(0.85, 0.85, 0.87);
 
-/** Spalten: Name, Road Name, Rang, Telefon (x-Positionen) */
-const COLS = { name: MARGIN + 8, road: MARGIN + 190, rank: MARGIN + 300, phone: MARGIN + 410 };
+/** Spalten: Name, Telefon (x-Positionen) */
+const COLS = { name: MARGIN + 8, phone: MARGIN + 320 };
 
 async function loadLogo() {
   try {
@@ -82,47 +81,36 @@ export async function buildEmergencyPdf(members: EmergencyContact[], now = new D
     y -= 22;
   }
 
-  function sectionHeader(title: string, count: number) {
-    page.drawText(safe(bold, title.toUpperCase()), { x: MARGIN, y, size: 11, font: bold, color: RED });
-    const label = `${title.toUpperCase()}  `;
-    page.drawText(`${count}`, { x: MARGIN + bold.widthOfTextAtSize(safe(bold, label), 11), y, size: 9, font: regular, color: GREY });
+  /** Spaltenköpfe, auf jeder Seite wiederholt */
+  function columnHeader() {
+    page.drawText("NAME", { x: COLS.name, y, size: 9.5, font: bold, color: RED });
+    page.drawText("TELEFON", { x: COLS.phone, y, size: 9.5, font: bold, color: RED });
     y -= 8;
     page.drawRectangle({ x: MARGIN, y, width: A4[0] - 2 * MARGIN, height: 0.6, color: LINE });
     y -= ROW - 6;
   }
 
   newPage(true);
-  for (const section of EMERGENCY_SECTIONS) {
-    const rows = members.filter((m) => section.roles.includes(m.role));
-    if (rows.length === 0) continue;
-    // Überschrift nicht allein unten auf der Seite stehen lassen
-    if (y < MARGIN + 40 + 2 * ROW) newPage(false);
-    sectionHeader(section.title, rows.length);
-    rows.forEach((m, i) => {
-      if (y < MARGIN + 30) {
-        newPage(false);
-        sectionHeader(`${section.title} (Forts.)`, rows.length);
-      }
-      if (i % 2 === 0) page.drawRectangle({ x: MARGIN, y: y - 7, width: A4[0] - 2 * MARGIN, height: ROW, color: ZEBRA });
-      page.drawText(fit(bold, m.name, 10.5, COLS.road - COLS.name - 8), { x: COLS.name, y, size: 10.5, font: bold, color: INK });
-      if (m.roadName) {
-        page.drawText(fit(regular, `„${m.roadName}“`, 10.5, COLS.rank - COLS.road - 8), { x: COLS.road, y, size: 10.5, font: regular, color: INK });
-      }
-      page.drawText(fit(regular, ROLE_LABELS[m.role], 9.5, COLS.phone - COLS.rank - 8), { x: COLS.rank, y, size: 9.5, font: regular, color: GREY });
-      if (m.phone) {
-        page.drawText(fit(bold, m.phone, 12, A4[0] - MARGIN - COLS.phone), { x: COLS.phone, y: y - 0.5, size: 12, font: bold, color: INK });
-      } else {
-        page.drawText("keine Nummer", { x: COLS.phone, y, size: 9.5, font: regular, color: GREY });
-      }
-      y -= ROW;
-    });
-    y -= 14;
-  }
+  columnHeader();
+  members.forEach((m, i) => {
+    if (y < MARGIN + 30) {
+      newPage(false);
+      columnHeader();
+    }
+    if (i % 2 === 0) page.drawRectangle({ x: MARGIN, y: y - 7, width: A4[0] - 2 * MARGIN, height: ROW, color: ZEBRA });
+    page.drawText(fit(bold, m.name, 11, COLS.phone - COLS.name - 12), { x: COLS.name, y, size: 11, font: bold, color: INK });
+    if (m.phone) {
+      page.drawText(fit(bold, m.phone, 12, A4[0] - MARGIN - COLS.phone), { x: COLS.phone, y: y - 0.5, size: 12, font: bold, color: INK });
+    } else {
+      page.drawText("keine Nummer", { x: COLS.phone, y, size: 9.5, font: regular, color: GREY });
+    }
+    y -= ROW;
+  });
 
   // Fußzeile mit Seitenzahl
   pages.forEach((p, i) => {
     p.drawRectangle({ x: MARGIN, y: MARGIN - 14, width: A4[0] - 2 * MARGIN, height: 0.6, color: LINE });
-    p.drawText("Vertraulich · nur für Clubmitglieder", { x: MARGIN, y: MARGIN - 28, size: 8.5, font: regular, color: GREY });
+    p.drawText("Vertraulich · bitte nicht weitergeben", { x: MARGIN, y: MARGIN - 28, size: 8.5, font: regular, color: GREY });
     const label = `Seite ${i + 1} von ${pages.length}`;
     p.drawText(label, { x: A4[0] - MARGIN - regular.widthOfTextAtSize(label, 8.5), y: MARGIN - 28, size: 8.5, font: regular, color: GREY });
   });
