@@ -19,10 +19,19 @@ export const passwordField = z
   .min(PASSWORD_MIN_LENGTH, `Das Passwort muss mindestens ${PASSWORD_MIN_LENGTH} Zeichen haben.`)
   .max(200, "Das Passwort ist zu lang.");
 
+/** Telefonnummer im Spiel: Ziffern, dazu + - / ( ) und Leerzeichen; leer = keine. */
+export const phoneField = optionalText("Die Telefonnummer", 20).refine(
+  (value) => value === null || (/^[0-9+\-/() ]+$/.test(value) && (value.match(/\d/g)?.length ?? 0) >= 3),
+  "Die Telefonnummer besteht aus Ziffern (dazu nur + - / und Leerzeichen).",
+);
+
+export const phoneSchema = z.object({ phone: phoneField });
+
 export const memberSchema = z.object({
   username: usernameField,
   name: requiredText("Name", 80),
   roadName: optionalText("Road Name", 40),
+  phone: phoneField,
   role: enumField(roleValues, "einen Rang"),
   joinedAt: dateField("Beitrittsdatum"),
   notes: optionalText("Notizen", 2000),

@@ -86,6 +86,8 @@ async function main() {
   const memberData: Array<{
     key: string;
     username: string;
+    /** Telefonnummer im Spiel (Notfallkontakte) */
+    phone?: string;
     name: string;
     roadName: string;
     role: Role;
@@ -95,18 +97,18 @@ async function main() {
     sponsor?: string;
     isAdmin?: boolean;
   }> = [
-    { key: "grim", username: "grim", name: "Elias Voss", roadName: "Grim", role: "PRESIDENT", joinedDaysAgo: 420, notes: "Gründungsmitglied. Hat das Chapter in Blaine County aufgebaut." },
-    { key: "hatchet", username: "hatchet", name: "Marcus Kane", roadName: "Hatchet", role: "VICE_PRESIDENT", joinedDaysAgo: 400 },
-    { key: "bones", username: "bones", name: "Dante Ruiz", roadName: "Bones", role: "SERGEANT_AT_ARMS", joinedDaysAgo: 310, notes: "Zuständig für Sicherheit und das Waffenlager." },
-    { key: "ledger", username: "ledger", name: "Lena Hartmann", roadName: "Ledger", role: "TREASURER", joinedDaysAgo: 250, notes: "Führt die Clubkasse." },
-    { key: "wheels", username: "wheels", name: "Ray Castillo", roadName: "Wheels", role: "ROAD_CAPTAIN", joinedDaysAgo: 280, notes: "Plant die Ausfahrten und hält die Club-Bikes in Schuss." },
-    { key: "tank", username: "tank", name: "Boris Kowalski", roadName: "Tank", role: "ENFORCER", joinedDaysAgo: 210, notes: "Sorgt bei Treffen und Ausfahrten für Ordnung." },
-    { key: "byte", username: "byte", name: "Mia Novak", roadName: "Byte", role: "MEMBER", isAdmin: true, joinedDaysAgo: 120, notes: "Fullpatch, kümmert sich als Admin um das Verwaltungstool." },
-    { key: "spoke", username: "spoke", name: "Tommy Walsh", roadName: "Spoke", role: "MEMBER", joinedDaysAgo: 160, notes: "Mechaniker, kümmert sich um die Bikes." },
-    { key: "rust", username: "rust", name: "Viktor Petrov", roadName: "Rust", role: "MEMBER", joinedDaysAgo: 95 },
-    { key: "smoke", username: "smoke", name: "Jesse Carter", roadName: "Smoke", role: "MEMBER", joinedDaysAgo: 200, active: false, notes: "Seit Oktober inaktiv (Charakter pausiert)." },
+    { key: "grim", username: "grim", phone: "555-0101", name: "Elias Voss", roadName: "Grim", role: "PRESIDENT", joinedDaysAgo: 420, notes: "Gründungsmitglied. Hat das Chapter in Blaine County aufgebaut." },
+    { key: "hatchet", username: "hatchet", phone: "555-0102", name: "Marcus Kane", roadName: "Hatchet", role: "VICE_PRESIDENT", joinedDaysAgo: 400 },
+    { key: "bones", username: "bones", phone: "555-0113", name: "Dante Ruiz", roadName: "Bones", role: "SERGEANT_AT_ARMS", joinedDaysAgo: 310, notes: "Zuständig für Sicherheit und das Waffenlager." },
+    { key: "ledger", username: "ledger", phone: "555-0144", name: "Lena Hartmann", roadName: "Ledger", role: "TREASURER", joinedDaysAgo: 250, notes: "Führt die Clubkasse." },
+    { key: "wheels", username: "wheels", phone: "555-0177", name: "Ray Castillo", roadName: "Wheels", role: "ROAD_CAPTAIN", joinedDaysAgo: 280, notes: "Plant die Ausfahrten und hält die Club-Bikes in Schuss." },
+    { key: "tank", username: "tank", phone: "555-0166", name: "Boris Kowalski", roadName: "Tank", role: "ENFORCER", joinedDaysAgo: 210, notes: "Sorgt bei Treffen und Ausfahrten für Ordnung." },
+    { key: "byte", username: "byte", phone: "555-0128", name: "Mia Novak", roadName: "Byte", role: "MEMBER", isAdmin: true, joinedDaysAgo: 120, notes: "Fullpatch, kümmert sich als Admin um das Verwaltungstool." },
+    { key: "spoke", username: "spoke", phone: "555-0190", name: "Tommy Walsh", roadName: "Spoke", role: "MEMBER", joinedDaysAgo: 160, notes: "Mechaniker, kümmert sich um die Bikes." },
+    { key: "rust", username: "rust", phone: "555-0135", name: "Viktor Petrov", roadName: "Rust", role: "MEMBER", joinedDaysAgo: 95 },
+    { key: "smoke", username: "smoke", phone: "555-0150", name: "Jesse Carter", roadName: "Smoke", role: "MEMBER", joinedDaysAgo: 200, active: false, notes: "Seit Oktober inaktiv (Charakter pausiert)." },
     { key: "rookie", username: "rookie", name: "Kid Morales", roadName: "Rookie", role: "PROSPECT", joinedDaysAgo: 21, notes: "Prospect seit drei Wochen.", sponsor: "spoke" },
-    { key: "dust", username: "dust", name: "Danny Reyes", roadName: "Dust", role: "HANGAROUND", joinedDaysAgo: 6, notes: "Hilft in der Werkstatt aus.", sponsor: "rust" },
+    { key: "dust", username: "dust", phone: "555-0199", name: "Danny Reyes", roadName: "Dust", role: "HANGAROUND", joinedDaysAgo: 6, notes: "Hilft in der Werkstatt aus.", sponsor: "rust" },
   ];
 
   const users: Record<string, { id: string; name: string }> = {};
@@ -117,6 +119,7 @@ async function main() {
         passwordHash,
         name: m.name,
         roadName: m.roadName,
+        phone: m.phone ?? null,
         role: m.role,
         active: m.active ?? true,
         isAdmin: m.isAdmin ?? false,

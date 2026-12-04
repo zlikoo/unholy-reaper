@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CopyButton } from "@/components/ui/copy-button";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
@@ -95,6 +96,16 @@ export default async function MemberPage({ params }: PageProps<"/mitglieder/[id]
                 <DetailItem label="Name">{member.name}</DetailItem>
                 <DetailItem label="Road Name">{member.roadName ?? "–"}</DetailItem>
                 <DetailItem label="Benutzername">@{member.username}</DetailItem>
+                <DetailItem label="Telefon (im Spiel)">
+                  {member.phone ? (
+                    <span className="inline-flex items-center gap-1">
+                      <span className="font-mono tabular-nums">{member.phone}</span>
+                      <CopyButton value={member.phone} label={`Nummer von ${member.roadName ?? member.name} kopieren`} />
+                    </span>
+                  ) : (
+                    "–"
+                  )}
+                </DetailItem>
                 <DetailItem label="Beigetreten">{formatDate(member.joinedAt)}</DetailItem>
                 <DetailItem label="Sponsor">
                   {member.sponsor ? (

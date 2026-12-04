@@ -22,6 +22,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           { href: "/rezepte", label: "Rezepte", icon: "recipes" },
           { href: "/schliessfaecher", label: "Schließfächer", icon: "lockers" },
           { href: "/mitglieder", label: "Mitglieder", icon: "members" },
+          { href: "/notfall", label: "Notfallkontakte", icon: "emergency" },
         ] satisfies NavItem[])
       : []),
     ...(can(user, "church.view") ? ([{ href: "/church", label: "Church", icon: "church" }] satisfies NavItem[]) : []),

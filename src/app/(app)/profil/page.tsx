@@ -8,6 +8,7 @@ import { changeOwnPasswordAction } from "@/features/auth/actions";
 import { PASSWORD_MIN_LENGTH } from "@/features/auth/password";
 import { can } from "@/features/auth/permissions";
 import { requireUser } from "@/features/auth/session";
+import { updateOwnPhoneAction } from "@/features/members/actions";
 import { getAttendanceStats } from "@/features/church/queries";
 import { WarningBadges } from "@/features/warnings/components/warning-badges";
 import { DuesBadge } from "@/features/dues/components/dues-badge";
@@ -43,6 +44,7 @@ export default async function ProfilePage() {
               <DetailItem label="Name">{member.name}</DetailItem>
               <DetailItem label="Road Name">{member.roadName ?? "–"}</DetailItem>
               <DetailItem label="Benutzername">{member.username}</DetailItem>
+              <DetailItem label="Telefon (im Spiel)">{member.phone ?? "–"}</DetailItem>
               <DetailItem label="Rang">
                 <RankBadge role={member.role} isAdmin={member.isAdmin} />
               </DetailItem>
@@ -116,6 +118,21 @@ export default async function ProfilePage() {
             </ul>
           </Card>
         )}
+
+        <Card id="telefon" className="scroll-mt-20 self-start">
+          <CardHeader
+            title="Telefonnummer (im Spiel)"
+            description="Steht in den Notfallkontakten, die alle ab Prospect sehen. Leer lassen und speichern entfernt sie."
+          />
+          <CardBody>
+            <ActionForm action={updateOwnPhoneAction} className="space-y-4">
+              <Field name="phone" label="Nummer">
+                <Input name="phone" type="tel" defaultValue={member.phone ?? ""} placeholder="z. B. 555-0142" maxLength={20} />
+              </Field>
+              <SubmitButton>Nummer speichern</SubmitButton>
+            </ActionForm>
+          </CardBody>
+        </Card>
 
         <Card>
           <CardHeader title="Passwort ändern" description="Andere Geräte werden danach abgemeldet." />

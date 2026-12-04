@@ -20,7 +20,7 @@ import {
   SPONSOR_ROLES,
 } from "@/features/auth/permissions";
 import { destroyAllSessionsOf, requireUser } from "@/features/auth/session";
-import { createMemberSchema, memberSchema, resetPasswordSchema } from "./schemas";
+import { createMemberSchema, memberSchema, phoneSchema, resetPasswordSchema } from "./schemas";
 
 /** Prüft den Sponsor: muss existieren, mindestens Fullpatch sein und darf nicht das Mitglied selbst sein. */
 async function checkSponsor(sponsorId: string | null, memberId?: string) {
@@ -65,6 +65,7 @@ export async function createMemberAction(_prev: ActionState, formData: FormData)
       username: data.username,
       name: data.name,
       roadName: data.roadName,
+      phone: data.phone,
       role: data.role,
       joinedAt: data.joinedAt,
       notes: data.notes,
@@ -140,6 +141,7 @@ export async function updateMemberAction(memberId: string, _prev: ActionState, f
     Benutzername: [member.username, data.username],
     Name: [member.name, data.name],
     "Road Name": [member.roadName, data.roadName],
+    Telefon: [member.phone, data.phone],
     Rang: [ROLE_LABELS[member.role], ROLE_LABELS[data.role]],
     Beitritt: [formatDate(member.joinedAt), formatDate(data.joinedAt)],
     Status: [member.active ? "aktiv" : "inaktiv", data.active ? "aktiv" : "inaktiv"],
@@ -173,7 +175,34 @@ export async function updateMemberAction(memberId: string, _prev: ActionState, f
 
   revalidatePath("/mitglieder");
   revalidatePath(`/mitglieder/${member.id}`);
+  revalidatePath("/notfall");
   return actionSuccess("Änderungen gespeichert.");
+}
+
+/** Eigene Telefonnummer (im Spiel) für die Notfallkontakte eintragen oder ändern. */
+export async function updateOwnPhoneAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const user = await requireUser();
+  const parsed = phoneSchema.safeParse(formToObject(formData));
+  if (!parsed.success) return validationError(parsed.error);
+  const { phone } = parsed.data;
+
+  const member = await db.user.findUniqueOrThrow({ where: { id: user.id }, select: { name: true, phone: true } });
+  if (member.phone === phone) return actionSuccess("Nummer gespeichert.");
+  await db.user.update({ where: { id: user.id }, data: { phone } });
+  await logActivity({
+    userId: user.id,
+    action: "member.phone",
+    entityType: "MEMBER",
+    entityId: user.id,
+    summary: phone ? `${member.name} hat die eigene Telefonnummer ${member.phone ? "geändert" : "eingetragen"}` : `${member.name} hat die eigene Telefonnummer entfernt`,
+    changes: { Telefon: [member.phone ?? "–", phone ?? "–"] },
+  });
+
+  revalidatePath("/profil");
+  revalidatePath("/notfall");
+  revalidatePath(`/mitglieder/${user.id}`);
+  revalidatePath("/");
+  return actionSuccess(phone ? "Nummer gespeichert." : "Nummer entfernt.");
 }
 
 export async function resetMemberPasswordAction(

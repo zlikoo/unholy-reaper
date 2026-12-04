@@ -137,6 +137,8 @@ model User {
   name         String
   /// Spitzname im Club ("Road Name")
   roadName     String?
+  /// Telefonnummer im Spiel (für die Notfallkontakte)
+  phone        String?
   role         Role     @default(PROSPECT)
   active       Boolean  @default(true)
   /// Admin (IT): alle Rechte in der App, unabhängig vom Club-Rang

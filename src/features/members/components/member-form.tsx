@@ -10,6 +10,7 @@ type MemberDefaults = {
   username: string;
   name: string;
   roadName: string | null;
+  phone: string | null;
   role: Role;
   joinedAt: Date;
   notes: string | null;
@@ -57,6 +58,9 @@ export function MemberForm({
         </Field>
         <Field name="roadName" label="Road Name" hint="Spitzname im Club, optional.">
           <Input name="roadName" defaultValue={member?.roadName ?? ""} maxLength={40} />
+        </Field>
+        <Field name="phone" label="Telefonnummer (im Spiel)" hint="Für die Notfallkontakte. Kann jeder auch selbst im Profil eintragen.">
+          <Input name="phone" type="tel" defaultValue={member?.phone ?? ""} placeholder="z. B. 555-0142" maxLength={20} />
         </Field>
         <Field name="username" label="Benutzername" hint="Für den Login. Kleinbuchstaben, Ziffern, . _ -">
           <Input name="username" defaultValue={member?.username} autoCapitalize="none" spellCheck={false} maxLength={30} required />

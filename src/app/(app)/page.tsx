@@ -79,6 +79,7 @@ export default async function DashboardPage() {
     getRadio({ autoRotate: true }),
     casino.manage ? countPendingCashouts() : 0,
   ]);
+  const myPhone = (await db.user.findUnique({ where: { id: user.id }, select: { phone: true } }))?.phone ?? null;
   const duesBehind = duesRows.filter((r) => r.status.state === "overdue" || r.status.state === "never").length;
 
   const dueLockers = lockers
@@ -95,6 +96,17 @@ export default async function DashboardPage() {
   return (
     <>
       <PageHeader title="Dashboard" description={greeting} />
+
+      {!myPhone && (
+        <div className="mb-5" data-testid="phone-missing">
+          <Alert tone="info">
+            Trag deine Telefonnummer ein, damit du in den Notfallkontakten stehst.{" "}
+            <Link href="/profil#telefon" className="font-semibold underline underline-offset-4">
+              Zum Profil
+            </Link>
+          </Alert>
+        </div>
+      )}
 
       {pendingCount > 0 && can(user, "treasury.approve") && (
         <div className="mb-5">

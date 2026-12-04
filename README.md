@@ -6,7 +6,7 @@ Funktionen:
 
 - Login mit Benutzername und Passwort (bcrypt-Hash), Sitzungen in der Datenbank, Sperre nach 5 Fehlversuchen
 - Rechte nach Rang: President, Vice President, Sergeant at Arms, Secretary/Treasurer, Road Captain, Enforcer, Fullpatch, Prospect, Hangaround, dazu das Häkchen „Admin (IT)“ für alle Rechte
-- Dashboard mit Funkkanälen (Primary, Secondary, Auto), Kontostand, Fahrzeugen, Waffenbestand, Mitgliedern, Terminen, fälligen Schließfächern und eigenem Beitragsstand
+- Dashboard mit Funkkanälen (Primary, Secondary, Auto), Kontostand, Fahrzeugen, Waffenbestand, Mitgliedern, Terminen, eigenen fälligen Schließfächern und eigenem Beitragsstand
 - Schwarzes Brett mit Kategorien, Terminen, Anpinnen und Sichtbarkeit nach Rang, Zusagen zu Terminen („Bin dabei“, „Vielleicht“, „Kann nicht“)
 - Fahrzeuge mit Suche, Filtern, Karten- und Tabellenansicht, Ein-/Auslagern mit einem Klick
 - Kasse mit Kontostand, 30-Tage-Diagramm, Verlauf und Freigabe großer Auszahlungen
@@ -19,7 +19,8 @@ Funktionen:
 - Akte: andere Gangs und Clubs mit eigener Farbe, ihre Turfs auf der Server-Karte (Zoom bis auf Straßenebene, Turfs direkt einzeichnen), Orte wie Dealer und Verstecke als Pins und eine Kartei pro Gruppe mit Mitgliedern (Foto), Ankäufen, Ringen und Vorfällen
 - Spielhalle: Slot-Maschine gegen die Clubkasse, Guthaben schalten Treasurer, President und Vice frei, Ein- und Auszahlungen landen automatisch in der Kasse
 - Schließfächer mit Nummer und PIN (verschlüsselt), 14-Tage-Miete mit Fälligkeitsanzeige (jeder bezahlt sein eigenes Fach), sichtbar nur für freigegebene Ränge und den Besitzer
-- Mitgliederverwaltung mit Rang, Sponsor, Beitrittsdatum, Notizen, Aktiv/Inaktiv
+- Mitgliederverwaltung mit Rang, Sponsor, Beitrittsdatum, Telefonnummer, Notizen, Aktiv/Inaktiv
+- Notfallkontakte: alle aktiven Mitglieder mit ihrer Nummer im Spiel, Führung zuerst, zum Kopieren
 - Clubregeln, Hierarchie, Regeln für Hangarounds und Prospects (in der App pflegbar)
 - Aktivitätslog für jede Änderung, mit Benutzer, Zeit und Vorher/Nachher
 
@@ -147,6 +148,7 @@ Lesen dürfen alle ab Prospect. Hangarounds sind keine Mitglieder und sehen nur 
 | Akte pflegen: Gruppen, Turfs, Orte, Karte, Mitglieder, Ankäufe; Vertrauliches sehen | – | – | – | ✓ | – | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Spielhalle: spielen (mit freigeschaltetem Guthaben)² | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Spielhalle: Guthaben freischalten, auszahlen, Einstellungen² | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
+| Notfallkontakte sehen (eigene Nummer im Profil eintragen kann jeder) | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Mitglieder aufnehmen, Ränge vergeben, Passwörter zurücksetzen | – | – | – | – | – | – | – | ✓¹ | ✓ | ✓ |
 | Aushänge veröffentlichen (eigene bearbeiten) | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Alle Aushänge bearbeiten, anpinnen | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ | ✓ |
@@ -167,6 +169,12 @@ Der Kontostand ergibt sich aus allen gebuchten Ein- und Auszahlungen. Auszahlung
 ## Zusagen zu Terminen
 
 Jeder Aushang mit Termin bekommt Knöpfe für „Bin dabei“, „Vielleicht“ und „Kann nicht“. Antworten kann jeder, der den Aushang sieht (auch Hangarounds bei Aushängen „für alle“). Ein zweiter Klick auf die eigene Antwort zieht sie zurück. Unter dem Aushang stehen Zähler und Namen; auf dem Dashboard zeigen die „Nächsten Termine“ die Zähler und Schnellknöpfe. Nach Beginn des Termins sind keine Antworten mehr möglich. Zusagen landen bewusst nicht im Aktivitätslog.
+
+## Notfallkontakte
+
+Unter „Notfallkontakte“ (`/notfall`) stehen alle aktiven Mitglieder mit ihrer Telefonnummer im Spiel: zuerst die Führung (President bis Enforcer, mit Rang), dann Fullpatches, Prospects und Hangarounds. Jede Nummer lässt sich mit einem Klick kopieren, „Liste kopieren“ kopiert alle Nummern als Text (z. B. für Discord oder die Notizen im Spiel). Die Seite sehen alle ab Prospect.
+
+Die eigene Nummer trägt jedes Mitglied im Profil ein (leer lassen entfernt sie); President, Vice und Admins können sie auch im Mitgliederformular ändern. Wer noch keine Nummer hat, bekommt auf dem Dashboard einen Hinweis. Erlaubt sind Ziffern, dazu + - / ( ) und Leerzeichen.
 
 ## Funk
 
