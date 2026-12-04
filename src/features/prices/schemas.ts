@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { optionalText, requiredText } from "@/lib/validation";
+import { checkbox, optionalText, requiredText } from "@/lib/validation";
 
 /** Optionale ganze Zahl ≥ 0, leer = null. Erlaubt "12.500" und "$1.200". */
 function optionalInt(label: string, max: number) {
@@ -26,6 +26,8 @@ export const priceItemSchema = z.object({
   rounds: optionalInt("Schuss", 10_000),
   joule: optionalInt("Joule", 100_000),
   range: optionalInt("Reichweite", 100_000),
+  /** Im Spiel legal (Häkchen), sonst illegal */
+  legal: checkbox,
   categoryId: requiredText("Kategorie", 64),
 });
 

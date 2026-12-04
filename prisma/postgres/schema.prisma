@@ -518,6 +518,8 @@ model PriceItem {
   joule      Int?
   /// Reichweite in Metern
   range      Int?
+  /// Im Spiel legal zu besitzen (sonst illegal)
+  legal      Boolean       @default(false)
   sortOrder  Int           @default(0)
   createdAt  DateTime      @default(now())
   updatedAt  DateTime      @updatedAt

@@ -17,6 +17,7 @@ function revalidatePrices() {
 }
 
 const money = (value: number | null) => (value === null ? "kein Preis" : formatMoney(value));
+const legalLabel = (legal: boolean) => (legal ? "legal" : "illegal");
 
 async function guard() {
   const user = await requireUser();
@@ -42,7 +43,7 @@ export async function createPriceItemAction(_prev: ActionState, formData: FormDa
     action: "price.create",
     entityType: "PRICES",
     entityId: item.id,
-    summary: `„${item.name}“ in die Preisliste (${category.name}) aufgenommen: ${money(item.price)}`,
+    summary: `„${item.name}“ in die Preisliste (${category.name}) aufgenommen: ${money(item.price)}, ${legalLabel(item.legal)}`,
   });
 
   revalidatePrices();
@@ -77,6 +78,7 @@ export async function updatePriceItemAction(itemId: string, _prev: ActionState, 
     Schuss: [item.rounds, data.rounds],
     Joule: [item.joule, data.joule],
     Reichweite: [item.range === null ? null : `${item.range} m`, data.range === null ? null : `${data.range} m`],
+    Status: [legalLabel(item.legal), legalLabel(data.legal)],
     Kategorie: [item.category.name, category.name],
   });
   if (Object.keys(changes).length === 0) return actionSuccess("Keine Änderung.");
