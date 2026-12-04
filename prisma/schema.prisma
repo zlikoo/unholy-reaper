@@ -137,7 +137,7 @@ model User {
   name         String
   /// Spitzname im Club ("Road Name")
   roadName     String?
-  /// Telefonnummer im Spiel (für die Notfallkontakte)
+  /// Telefonnummer (für die Notfallkontakte)
   phone        String?
   role         Role     @default(PROSPECT)
   active       Boolean  @default(true)

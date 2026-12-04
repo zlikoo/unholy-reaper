@@ -86,7 +86,7 @@ async function main() {
   const memberData: Array<{
     key: string;
     username: string;
-    /** Telefonnummer im Spiel (Notfallkontakte) */
+    /** Telefonnummer (Notfallkontakte) */
     phone?: string;
     name: string;
     roadName: string;

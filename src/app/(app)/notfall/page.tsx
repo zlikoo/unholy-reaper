@@ -38,7 +38,7 @@ export default async function EmergencyContactsPage() {
 
   const withPhone = members.filter((m) => m.phone);
   const myPhone = members.find((m) => m.id === user.id)?.phone ?? null;
-  // Zum Einfügen in Discord oder die Notizen im Spiel
+  // Zum Einfügen in Discord oder die Notizen im Handy
   const listText = [
     `Unholy Reaper MC – Notfallkontakte (Stand ${formatDate(new Date())})`,
     ...withPhone.map((m) => `${ROLE_LABELS[m.role]}: ${memberDisplayName(m)} – ${m.phone}`),
@@ -48,7 +48,7 @@ export default async function EmergencyContactsPage() {
     <>
       <PageHeader
         title="Notfallkontakte"
-        description="Alle aktiven Mitglieder mit ihrer Telefonnummer im Spiel, die Führung zuerst. Die eigene Nummer trägt jeder im Profil ein."
+        description="Alle aktiven Mitglieder mit ihrer Telefonnummer, die Führung zuerst. Die eigene Nummer trägt jeder im Profil ein."
         actions={withPhone.length > 0 && <CopyTextButton value={listText}>Liste kopieren</CopyTextButton>}
       />
 

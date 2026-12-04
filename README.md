@@ -20,7 +20,7 @@ Funktionen:
 - Spielhalle: Slot-Maschine gegen die Clubkasse, Guthaben schalten Treasurer, President und Vice frei, Ein- und Auszahlungen landen automatisch in der Kasse
 - Schließfächer mit Nummer und PIN (verschlüsselt), 14-Tage-Miete mit Fälligkeitsanzeige (jeder bezahlt sein eigenes Fach), sichtbar nur für freigegebene Ränge und den Besitzer
 - Mitgliederverwaltung mit Rang, Sponsor, Beitrittsdatum, Telefonnummer, Notizen, Aktiv/Inaktiv
-- Notfallkontakte: alle aktiven Mitglieder mit ihrer Nummer im Spiel, Führung zuerst, zum Kopieren
+- Notfallkontakte: alle aktiven Mitglieder mit ihrer Telefonnummer, Führung zuerst, zum Kopieren
 - Clubregeln, Hierarchie, Regeln für Hangarounds und Prospects (in der App pflegbar)
 - Aktivitätslog für jede Änderung, mit Benutzer, Zeit und Vorher/Nachher
 
@@ -172,7 +172,7 @@ Jeder Aushang mit Termin bekommt Knöpfe für „Bin dabei“, „Vielleicht“ 
 
 ## Notfallkontakte
 
-Unter „Notfallkontakte“ (`/notfall`) stehen alle aktiven Mitglieder mit ihrer Telefonnummer im Spiel: zuerst die Führung (President bis Enforcer, mit Rang), dann Fullpatches, Prospects und Hangarounds. Jede Nummer lässt sich mit einem Klick kopieren, „Liste kopieren“ kopiert alle Nummern als Text (z. B. für Discord oder die Notizen im Spiel). Die Seite sehen alle ab Prospect.
+Unter „Notfallkontakte“ (`/notfall`) stehen alle aktiven Mitglieder mit ihrer Telefonnummer: zuerst die Führung (President bis Enforcer, mit Rang), dann Fullpatches, Prospects und Hangarounds. Jede Nummer lässt sich mit einem Klick kopieren, „Liste kopieren“ kopiert alle Nummern als Text (z. B. für Discord oder die Notizen im Handy). Die Seite sehen alle ab Prospect.
 
 Die eigene Nummer trägt jedes Mitglied im Profil ein (leer lassen entfernt sie); President, Vice und Admins können sie auch im Mitgliederformular ändern. Wer noch keine Nummer hat, bekommt auf dem Dashboard einen Hinweis. Erlaubt sind Ziffern, dazu + - / ( ) und Leerzeichen.
 

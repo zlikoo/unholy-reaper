@@ -19,7 +19,7 @@ export const passwordField = z
   .min(PASSWORD_MIN_LENGTH, `Das Passwort muss mindestens ${PASSWORD_MIN_LENGTH} Zeichen haben.`)
   .max(200, "Das Passwort ist zu lang.");
 
-/** Telefonnummer im Spiel: Ziffern, dazu + - / ( ) und Leerzeichen; leer = keine. */
+/** Telefonnummer: Ziffern, dazu + - / ( ) und Leerzeichen; leer = keine. */
 export const phoneField = optionalText("Die Telefonnummer", 20).refine(
   (value) => value === null || (/^[0-9+\-/() ]+$/.test(value) && (value.match(/\d/g)?.length ?? 0) >= 3),
   "Die Telefonnummer besteht aus Ziffern (dazu nur + - / und Leerzeichen).",

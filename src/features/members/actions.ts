@@ -179,7 +179,7 @@ export async function updateMemberAction(memberId: string, _prev: ActionState, f
   return actionSuccess("Änderungen gespeichert.");
 }
 
-/** Eigene Telefonnummer (im Spiel) für die Notfallkontakte eintragen oder ändern. */
+/** Eigene Telefonnummer für die Notfallkontakte eintragen oder ändern. */
 export async function updateOwnPhoneAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireUser();
   const parsed = phoneSchema.safeParse(formToObject(formData));
