@@ -20,7 +20,7 @@ Funktionen:
 - Spielhalle: Slot-Maschine gegen die Clubkasse, Guthaben schalten Treasurer, President und Vice frei, Ein- und Auszahlungen landen automatisch in der Kasse
 - Schließfächer mit Nummer und PIN (verschlüsselt), 14-Tage-Miete mit Fälligkeitsanzeige (jeder bezahlt sein eigenes Fach), sichtbar nur für freigegebene Ränge und den Besitzer
 - Mitgliederverwaltung mit Rang, Sponsor, Beitrittsdatum, Telefonnummer, Notizen, Aktiv/Inaktiv
-- Notfallkontakte: alle aktiven Mitglieder mit ihrer Telefonnummer, Führung zuerst, zum Kopieren
+- Notfallkontakte: alle aktiven Mitglieder mit ihrer Telefonnummer, Führung zuerst, zum Kopieren oder als PDF
 - Clubregeln, Hierarchie, Regeln für Hangarounds und Prospects (in der App pflegbar)
 - Aktivitätslog für jede Änderung, mit Benutzer, Zeit und Vorher/Nachher
 
@@ -172,7 +172,7 @@ Jeder Aushang mit Termin bekommt Knöpfe für „Bin dabei“, „Vielleicht“ 
 
 ## Notfallkontakte
 
-Unter „Notfallkontakte“ (`/notfall`) stehen alle aktiven Mitglieder mit ihrer Telefonnummer: zuerst die Führung (President bis Enforcer, mit Rang), dann Fullpatches, Prospects und Hangarounds. Jede Nummer lässt sich mit einem Klick kopieren, „Liste kopieren“ kopiert alle Nummern als Text (z. B. für Discord oder die Notizen im Handy). Die Seite sehen alle ab Prospect.
+Unter „Notfallkontakte“ (`/notfall`) stehen alle aktiven Mitglieder mit ihrer Telefonnummer: zuerst die Führung (President bis Enforcer, mit Rang), dann Fullpatches, Prospects und Hangarounds. Jede Nummer lässt sich mit einem Klick kopieren, „Liste kopieren“ kopiert alle Nummern als Text (z. B. für Discord oder die Notizen im Handy). „Als PDF speichern“ lädt die Liste als A4-PDF herunter (Logo, Stand mit Datum und Uhrzeit, nach Rang gruppiert, mehrseitig mit Seitenzahlen), zum Speichern oder Ausdrucken; erzeugt wird es auf dem Server mit `pdf-lib` (`src/features/members/emergency-pdf.ts`, Route `/api/notfall/pdf`). Die Seite und das PDF sehen alle ab Prospect.
 
 Die eigene Nummer trägt jedes Mitglied im Profil ein (leer lassen entfernt sie); President, Vice und Admins können sie auch im Mitgliederformular ändern. Wer noch keine Nummer hat, bekommt auf dem Dashboard einen Hinweis. Erlaubt sind Ziffern, dazu + - / ( ) und Leerzeichen.
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Phone } from "lucide-react";
-import type { Role } from "@/generated/prisma/enums";
+import { FileDown, Phone } from "lucide-react";
+import { buttonClasses } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { CopyButton } from "@/components/ui/copy-button";
 import { CopyTextButton } from "@/components/ui/copy-text-button";
@@ -10,31 +10,18 @@ import { PageHeader } from "@/components/ui/page-header";
 import { RankBadge } from "@/components/ui/rank-badge";
 import { can } from "@/features/auth/permissions";
 import { requireUser } from "@/features/auth/session";
-import { db } from "@/lib/db";
+import { EMERGENCY_SECTIONS, getEmergencyContacts } from "@/features/members/emergency";
 import { formatDate } from "@/lib/format";
-import { memberDisplayName, ROLE_LABELS, ROLES } from "@/lib/labels";
+import { memberDisplayName, ROLE_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Notfallkontakte" };
-
-/** Abschnitte der Liste: Führung zuerst, damit im Notfall die richtigen Leute oben stehen. */
-const SECTIONS: { title: string; roles: Role[]; showRank: boolean }[] = [
-  { title: "Führung", roles: ["PRESIDENT", "VICE_PRESIDENT", "SERGEANT_AT_ARMS", "TREASURER", "ROAD_CAPTAIN", "ENFORCER"], showRank: true },
-  { title: "Fullpatches", roles: ["MEMBER"], showRank: false },
-  { title: "Prospects", roles: ["PROSPECT"], showRank: false },
-  { title: "Hangarounds", roles: ["HANGAROUND"], showRank: false },
-];
 
 export default async function EmergencyContactsPage() {
   const user = await requireUser();
   if (!can(user, "club.view")) return <AccessDenied />;
 
-  const members = (
-    await db.user.findMany({
-      where: { active: true },
-      select: { id: true, name: true, roadName: true, role: true, phone: true },
-    })
-  ).sort((a, b) => ROLES.indexOf(a.role) - ROLES.indexOf(b.role) || a.name.localeCompare(b.name, "de"));
+  const members = await getEmergencyContacts();
 
   const withPhone = members.filter((m) => m.phone);
   const myPhone = members.find((m) => m.id === user.id)?.phone ?? null;
@@ -49,7 +36,15 @@ export default async function EmergencyContactsPage() {
       <PageHeader
         title="Notfallkontakte"
         description="Alle aktiven Mitglieder mit ihrer Telefonnummer, die Führung zuerst. Die eigene Nummer trägt jeder im Profil ein."
-        actions={withPhone.length > 0 && <CopyTextButton value={listText}>Liste kopieren</CopyTextButton>}
+        actions={
+          <>
+            {/* Normaler Link (kein next/link): die Route liefert eine Datei zum Herunterladen */}
+            <a href="/api/notfall/pdf" download className={buttonClasses("secondary", "md")} data-testid="emergency-pdf">
+              <FileDown className="size-4" aria-hidden /> Als PDF speichern
+            </a>
+            {withPhone.length > 0 && <CopyTextButton value={listText}>Liste kopieren</CopyTextButton>}
+          </>
+        }
       />
 
       {!myPhone && (
@@ -68,7 +63,7 @@ export default async function EmergencyContactsPage() {
       </p>
 
       <div className="grid gap-5 lg:grid-cols-2" data-testid="emergency-list">
-        {SECTIONS.map((section) => {
+        {EMERGENCY_SECTIONS.map((section) => {
           const rows = members.filter((m) => section.roles.includes(m.role));
           if (rows.length === 0) return null;
           return (
