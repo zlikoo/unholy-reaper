@@ -8,7 +8,7 @@ import { CopyButton } from "@/components/ui/copy-button";
 import { ActionButton } from "@/components/ui/form";
 import { AccessDenied, BackLink, DetailItem } from "@/components/ui/misc";
 import { PageHeader } from "@/components/ui/page-header";
-import { can } from "@/features/auth/permissions";
+import { can, canPayLocker } from "@/features/auth/permissions";
 import { requireUser } from "@/features/auth/session";
 import { lockerWhere } from "@/features/lockers/access";
 import { deleteLockerAction, markLockerPaidAction, updateLockerAction } from "@/features/lockers/actions";
@@ -16,6 +16,7 @@ import { RentBadge } from "@/features/lockers/components/rent-badge";
 import { RENT_PERIOD_DAYS } from "@/features/lockers/rent";
 import { LockerForm } from "@/features/lockers/components/locker-form";
 import { LockerSecrets } from "@/features/lockers/components/locker-secrets";
+import { getMemberOptions } from "@/features/members/queries";
 import { db } from "@/lib/db";
 import { formatDate, formatDateTime, formatDaysAgo } from "@/lib/format";
 import { memberDisplayName, ROLE_LABELS, ROLE_TONES, ROLES, WEAPON_MOVEMENT_LABELS } from "@/lib/labels";
@@ -32,6 +33,7 @@ export default async function LockerPage({ params }: PageProps<"/schliessfaecher
     where: { AND: [{ id }, lockerWhere(user)] },
     include: {
       access: true,
+      owner: { select: { id: true, name: true, roadName: true } },
       weapons: { where: { status: "IN_STOCK" }, orderBy: { name: "asc" } },
       movements: {
         orderBy: { date: "desc" },
@@ -44,6 +46,7 @@ export default async function LockerPage({ params }: PageProps<"/schliessfaecher
 
   const roles = ROLES.filter((r) => locker.access.some((a) => a.role === r));
   const canManage = can(user, "lockers.manage");
+  const canPay = canPayLocker(user, locker.ownerId);
 
   return (
     <>
@@ -60,7 +63,7 @@ export default async function LockerPage({ params }: PageProps<"/schliessfaecher
             <CardBody className="space-y-4">
               <div className="flex flex-wrap items-center gap-2">
                 <RentBadge paidAt={locker.paidAt} />
-                {can(user, "lockers.pay") && (
+                {canPay && (
                   <ActionButton
                     action={markLockerPaidAction.bind(null, locker.id)}
                     confirmMessage={`Miete für Fach ${locker.number ?? locker.name} heute bezahlt?`}
@@ -70,6 +73,13 @@ export default async function LockerPage({ params }: PageProps<"/schliessfaecher
                   </ActionButton>
                 )}
               </div>
+              {!canPay && (
+                <p className="text-xs text-ash" data-testid="locker-pay-hint">
+                  {locker.owner
+                    ? `Die Miete bezahlt ${memberDisplayName(locker.owner)} selbst und trägt sie hier ein.`
+                    : `Noch kein Besitzer eingetragen. Sobald einer eingetragen ist, trägt er oder sie die Miete selbst ein.`}
+                </p>
+              )}
               <LockerSecrets lockerId={locker.id} hasCode={Boolean(locker.codeEncrypted)} />
               <dl className="grid grid-cols-2 gap-4">
                 <DetailItem label="Schließfachnummer">
@@ -82,7 +92,15 @@ export default async function LockerPage({ params }: PageProps<"/schliessfaecher
                     "–"
                   )}
                 </DetailItem>
-                <DetailItem label="Besitzer">{locker.owner ?? "–"}</DetailItem>
+                <DetailItem label="Besitzer">
+                  {locker.owner ? (
+                    <Link href={`/mitglieder/${locker.owner.id}`} className="hover:text-red-300">
+                      {memberDisplayName(locker.owner)}
+                    </Link>
+                  ) : (
+                    <span className="text-amber-300">Noch keiner</span>
+                  )}
+                </DetailItem>
                 <DetailItem label="Bezahlt am">
                   {locker.paidAt ? (
                     <>
@@ -164,11 +182,13 @@ export default async function LockerPage({ params }: PageProps<"/schliessfaecher
               <LockerForm
                 action={updateLockerAction.bind(null, locker.id)}
                 currentRole={user.role}
+                members={await getMemberOptions({ include: [locker.ownerId] })}
+                canSetPaid={canPay}
                 locker={{
                   name: locker.name,
                   number: locker.number,
                   location: locker.location,
-                  owner: locker.owner,
+                  ownerId: locker.ownerId,
                   paidAt: locker.paidAt,
                   notes: locker.notes,
                   hasCode: Boolean(locker.codeEncrypted),

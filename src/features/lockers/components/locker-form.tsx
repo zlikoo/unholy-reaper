@@ -1,14 +1,15 @@
 import type { Role } from "@/generated/prisma/enums";
-import { ActionForm, Checkbox, Field, Input, SubmitButton, Textarea } from "@/components/ui/form";
+import { ActionForm, Checkbox, Field, Input, Select, SubmitButton, Textarea } from "@/components/ui/form";
 import type { ActionState } from "@/lib/action-state";
 import { toDateInputValue } from "@/lib/dates";
+import { formatDate } from "@/lib/format";
 import { ROLE_LABELS, ROLES } from "@/lib/labels";
 
 type LockerDefaults = {
   name: string;
   number: string | null;
   location: string | null;
-  owner: string | null;
+  ownerId: string | null;
   paidAt: Date | null;
   notes: string | null;
   hasCode: boolean;
@@ -19,11 +20,20 @@ export function LockerForm({
   action,
   locker,
   currentRole,
+  members,
+  defaultOwnerId,
+  canSetPaid,
   submitLabel,
 }: {
   action: (state: ActionState, formData: FormData) => Promise<ActionState>;
   locker?: LockerDefaults;
   currentRole: Role;
+  /** Mitglieder für die Besitzer-Auswahl */
+  members: { id: string; label: string }[];
+  /** Vorauswahl beim Anlegen (man selbst) */
+  defaultOwnerId?: string;
+  /** „Bezahlt am“ ändern dürfen nur der Besitzer selbst (und Admins). */
+  canSetPaid: boolean;
   submitLabel: string;
 }) {
   const selectable = ROLES.filter((r) => r !== "HANGAROUND");
@@ -38,12 +48,27 @@ export function LockerForm({
         <Field name="number" label="Schließfachnummer">
           <Input name="number" defaultValue={locker?.number ?? ""} placeholder="z. B. 84043155" maxLength={20} required />
         </Field>
-        <Field name="owner" label="Besitzer" hint="Auf wen das Fach läuft.">
-          <Input name="owner" defaultValue={locker?.owner ?? ""} placeholder="z. B. Adjovi" maxLength={120} />
+        <Field name="ownerId" label="Besitzer" hint="Auf wen das Fach läuft. Nur er oder sie trägt die Miete ein.">
+          <Select name="ownerId" defaultValue={locker ? (locker.ownerId ?? "") : (defaultOwnerId ?? "")}>
+            <option value="">– noch keiner –</option>
+            {members.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.label}
+              </option>
+            ))}
+          </Select>
         </Field>
-        <Field name="paidAt" label="Bezahlt am" hint="Die Miete gilt 14 Tage. Leer lassen, wenn unbekannt.">
-          <Input name="paidAt" type="date" defaultValue={locker?.paidAt ? toDateInputValue(locker.paidAt) : ""} />
-        </Field>
+        {canSetPaid ? (
+          <Field name="paidAt" label="Bezahlt am" hint="Die Miete gilt 14 Tage. Leer lassen, wenn unbekannt.">
+            <Input name="paidAt" type="date" defaultValue={locker?.paidAt ? toDateInputValue(locker.paidAt) : ""} />
+          </Field>
+        ) : (
+          <div className="text-sm">
+            <p className="mb-1.5 font-medium text-ash">Bezahlt am</p>
+            <p className="flex h-10 items-center text-bone">{locker?.paidAt ? formatDate(locker.paidAt) : "–"}</p>
+            <p className="mt-1 text-xs text-ash">Trägt der Besitzer selbst ein.</p>
+          </div>
+        )}
         <Field name="location" label="Standort" className="sm:col-span-2">
           <Input name="location" defaultValue={locker?.location ?? ""} placeholder="z. B. Clubhaus Sandy Shores, Keller" maxLength={120} />
         </Field>
@@ -64,7 +89,7 @@ export function LockerForm({
         </Field>
       </div>
 
-      <Field name="roles" label="Wer darf das Fach sehen?" hint="President, Vice President und Admins sehen immer alle Fächer. Hangarounds nie.">
+      <Field name="roles" label="Wer darf das Fach sehen?" hint="President, Vice President und Admins sehen immer alle Fächer, der Besitzer immer sein eigenes. Hangarounds nie.">
         <div className="grid gap-2 rounded-md border border-line bg-ink/40 p-3 sm:grid-cols-2">
           {selectable.map((role) =>
             role === "PRESIDENT" || role === "VICE_PRESIDENT" ? (

@@ -18,7 +18,7 @@ Funktionen:
 - Rezepte (z. B. Moonshine, Hashmuffins): Schritte mit Teilen, was dabei herauskommt, Erlös und Abnehmer
 - Akte: andere Gangs und Clubs mit eigener Farbe, ihre Turfs auf der Server-Karte (Zoom bis auf Straßenebene, Turfs direkt einzeichnen), Orte wie Dealer und Verstecke als Pins und eine Kartei pro Gruppe mit Mitgliedern (Foto), Ankäufen, Ringen und Vorfällen
 - Spielhalle: Slot-Maschine gegen die Clubkasse, Guthaben schalten Treasurer, President und Vice frei, Ein- und Auszahlungen landen automatisch in der Kasse
-- Schließfächer mit Nummer und PIN (verschlüsselt), 14-Tage-Miete mit Fälligkeitsanzeige, sichtbar nur für freigegebene Ränge
+- Schließfächer mit Nummer und PIN (verschlüsselt), 14-Tage-Miete mit Fälligkeitsanzeige (jeder bezahlt sein eigenes Fach), sichtbar nur für freigegebene Ränge und den Besitzer
 - Mitgliederverwaltung mit Rang, Sponsor, Beitrittsdatum, Notizen, Aktiv/Inaktiv
 - Clubregeln, Hierarchie, Regeln für Hangarounds und Prospects (in der App pflegbar)
 - Aktivitätslog für jede Änderung, mit Benutzer, Zeit und Vorher/Nachher
@@ -128,6 +128,7 @@ Lesen dürfen alle ab Prospect. Hangarounds sind keine Mitglieder und sehen nur 
 | Waffen einlagern, Rückgaben annehmen, Posten bearbeiten | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
 | Waffen-Posten löschen | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
 | Schließfächer anlegen | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Miete eintragen (nur für das eigene Fach)³ | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Schließfächer bearbeiten, löschen, Zugriff ändern | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
 | Alle Schließfächer sehen (unabhängig von der Freigabe) | – | – | – | – | – | – | – | ✓ | ✓ | ✓ |
 | Preisliste sehen und Bestellung ausrechnen | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -153,7 +154,7 @@ Lesen dürfen alle ab Prospect. Hangarounds sind keine Mitglieder und sehen nur 
 | Clubregeln pflegen | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
 | Aktivitätslog einsehen | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
 
-**Admin (IT)** ist kein Rang, sondern ein Häkchen am Mitglied: Es gibt alle Rechte, unabhängig vom Club-Rang (z. B. „Fullpatch + Admin“). Admins dürfen auch ihren eigenen Rang ändern; das eigene Admin-Häkchen entziehen kann man sich nicht selbst. Der Vice President sieht alles, was der President sieht (auch Beitragsliste und alle Schließfächer). ¹ Der Vice vergibt weder den Rang President noch das Admin-Häkchen und kann President- und Admin-Konten nicht bearbeiten (auch kein Passwort-Reset). ² Erst nach der Freigabe der Spielhalle; vorher sieht sie nur der Treasurer (und Admins).
+**Admin (IT)** ist kein Rang, sondern ein Häkchen am Mitglied: Es gibt alle Rechte, unabhängig vom Club-Rang (z. B. „Fullpatch + Admin“). Admins dürfen auch ihren eigenen Rang ändern; das eigene Admin-Häkchen entziehen kann man sich nicht selbst. Der Vice President sieht alles, was der President sieht (auch Beitragsliste und alle Schließfächer). ¹ Der Vice vergibt weder den Rang President noch das Admin-Häkchen und kann President- und Admin-Konten nicht bearbeiten (auch kein Passwort-Reset). ² Erst nach der Freigabe der Spielhalle; vorher sieht sie nur der Treasurer (und Admins). ³ Jeder nur für das Fach, das auf ihn läuft; Admins für alle (zum Korrigieren).
 
 Zusätzliche Regeln bei Mitgliedern: Nur der President vergibt den Rang President und bearbeitet President-Konten. Niemand kann den eigenen Rang ändern oder sich selbst deaktivieren. Deaktivierte Mitglieder werden sofort abgemeldet.
 
@@ -256,11 +257,11 @@ Bis zur Freigabe sieht die Spielhalle nur der Treasurer (und Admins). In dieser 
 
 ## Schließfächer und Waffenlager
 
-Jedes Schließfach hat eine Schließfachnummer und eine PIN (Ziffern und/oder Buchstaben), dazu optional Name (z. B. was drin ist), Besitzer (auf wen das Fach läuft), Standort und Notizen sowie eine Liste der Ränge, die es sehen dürfen. President, Vice President und Admins sehen immer alle Fächer. Die PIN liegt AES-256-GCM-verschlüsselt in der Datenbank und wird erst auf Klick angezeigt; jeder Abruf steht im Log.
+Jedes Schließfach hat eine Schließfachnummer und eine PIN (Ziffern und/oder Buchstaben), dazu optional Name (z. B. was drin ist), Besitzer (das Mitglied, auf das das Fach läuft, ausgewählt aus der Mitgliederliste), Standort und Notizen sowie eine Liste der Ränge, die es sehen dürfen. President, Vice President und Admins sehen immer alle Fächer, der Besitzer immer sein eigenes (auch wenn sein Rang nicht freigegeben ist). Die PIN liegt AES-256-GCM-verschlüsselt in der Datenbank und wird erst auf Klick angezeigt; jeder Abruf steht im Log.
 
-Suche und Filter: Oben stehen die Zähler „Bezahlt“, „Läuft bald ab“, „Muss erneuert werden“ (und „Zahlung unbekannt“); ein Klick filtert danach. Dazu gibt es ein Suchfeld (Name, Nummer, Besitzer, Standort, Notiz) und Filter für Miete, Besitzer und Inhalt. Neue Fächer anlegen darf jeder außer Hangarounds (der eigene Rang muss Zugriff behalten); bearbeiten, löschen und Zugriff ändern bleiben bei President, Vice und Sergeant at Arms.
+Suche und Filter: Oben stehen die Zähler „Bezahlt“, „Läuft bald ab“, „Muss erneuert werden“ (und „Zahlung unbekannt“); ein Klick filtert danach. Dazu gibt es ein Suchfeld (Name, Nummer, Besitzer, Standort, Notiz) und Filter für Miete, Besitzer („Meine Fächer“, ein Mitglied oder „Ohne Besitzer“) und Inhalt. Neue Fächer anlegen darf jeder außer Hangarounds (der eigene Rang muss Zugriff behalten); bearbeiten, löschen und Zugriff ändern bleiben bei President, Vice und Sergeant at Arms.
 
-Miete: Jedes Fach muss alle 14 Tage bezahlt werden, sonst ist es nicht zugänglich. Aus „bezahlt am“ berechnet die App die Frist und zeigt sie als Ampel (bezahlt bis …, fällig in X Tagen, überfällig). Überfällige Fächer stehen oben und erscheinen auf dem Dashboard. Mit „Heute bezahlt“ trägt jedes Mitglied ab Fullpatch die Zahlung ein. Die Frist steht in `src/features/lockers/rent.ts` (`RENT_PERIOD_DAYS`).
+Miete: Jedes Fach muss alle 14 Tage bezahlt werden, sonst ist es nicht zugänglich. Aus „bezahlt am“ berechnet die App die Frist und zeigt sie als Ampel (bezahlt bis …, fällig in X Tagen, überfällig). Überfällige Fächer stehen oben. Jeder bezahlt sein eigenes Fach, die Clubkasse bleibt außen vor: „Heute bezahlt“ (und „Bezahlt am“ im Formular) gibt es nur für den Besitzer selbst; Admins dürfen es zum Korrigieren. Fächer ohne Besitzer kann niemand als bezahlt eintragen, bis einer eingetragen ist. Auf dem Dashboard sieht jeder nur seine eigenen fälligen Fächer, mit dem Knopf „Heute bezahlt“ direkt daneben. Früher war der Besitzer ein freier Text; beim Update wurde er einem Mitglied zugeordnet, wenn er eindeutig zu Charaktername, Vorname, Road Name oder Benutzername passte, sonst steht er als „Besitzer (alt): …“ in den Notizen. Die Frist steht in `src/features/lockers/rent.ts` (`RENT_PERIOD_DAYS`).
 
 Wichtig: Wird `SECRET_KEY` geändert, lassen sich vorhandene PINs nicht mehr entschlüsseln und müssen neu eingetragen werden.
 

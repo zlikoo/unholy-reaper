@@ -387,19 +387,20 @@ async function main() {
     number: string;
     location: string | null;
     code: string;
+    /** Mitglied (Schlüssel), auf das das Fach läuft; null = noch keiner eingetragen */
     owner: string | null;
     paidAt: Date | null;
     roles: Role[];
     notes: string | null;
   }> = [
     // Die beiden ersten echten Fächer aus der Club-Liste
-    { key: "ezekiel", name: "Moonshine", number: "84043155", location: null, code: "0000", owner: "Ezekiel", paidAt: daysAgo(16, 12), roles: fullMembers, notes: null },
-    { key: "adjovi", name: "Hasch / Muffins", number: "73925557", location: null, code: "0000", owner: "Adjovi", paidAt: daysAgo(12, 12), roles: fullMembers, notes: null },
+    { key: "ezekiel", name: "Moonshine", number: "84043155", location: null, code: "0000", owner: "spoke", paidAt: daysAgo(16, 12), roles: fullMembers, notes: null },
+    { key: "adjovi", name: "Hasch / Muffins", number: "73925557", location: null, code: "0000", owner: "rust", paidAt: daysAgo(12, 12), roles: fullMembers, notes: null },
     // Beispiel-Fächer für das Waffenlager
-    { key: "keller", name: "Clubhaus Keller", number: "01", location: "Clubhaus Sandy Shores, Keller", code: "4471", owner: "Club", paidAt: daysAgo(3, 12), roles: fullMembers, notes: "Standardfach für ausgabefähige Waffen." },
-    { key: "kammer", name: "Waffenkammer", number: "02", location: "Clubhaus Sandy Shores, Hinterzimmer", code: "9013", owner: "Club", paidAt: daysAgo(6, 12), roles: ["PRESIDENT", "VICE_PRESIDENT", "SERGEANT_AT_ARMS"], notes: "Nur für Officers mit Waffenverantwortung." },
-    { key: "werkstatt", name: "Werkstatt-Spind", number: "03", location: "Clubhaus Sandy Shores, Werkstatt", code: "1234", owner: "Club", paidAt: null, roles: allRoles, notes: "Auch für Prospects." },
-    { key: "reserve", name: "Notreserve Paleto", number: "07", location: "Paleto Bay, Lagerhalle 4", code: "666", owner: "Club", paidAt: daysAgo(14, 12), roles: ["PRESIDENT", "VICE_PRESIDENT"], notes: "Nur im Ernstfall öffnen." },
+    { key: "keller", name: "Clubhaus Keller", number: "01", location: "Clubhaus Sandy Shores, Keller", code: "4471", owner: "bones", paidAt: daysAgo(3, 12), roles: fullMembers, notes: "Standardfach für ausgabefähige Waffen." },
+    { key: "kammer", name: "Waffenkammer", number: "02", location: "Clubhaus Sandy Shores, Hinterzimmer", code: "9013", owner: "bones", paidAt: daysAgo(6, 12), roles: ["PRESIDENT", "VICE_PRESIDENT", "SERGEANT_AT_ARMS"], notes: "Nur für Officers mit Waffenverantwortung." },
+    { key: "werkstatt", name: "Werkstatt-Spind", number: "03", location: "Clubhaus Sandy Shores, Werkstatt", code: "1234", owner: null, paidAt: null, roles: allRoles, notes: "Auch für Prospects." },
+    { key: "reserve", name: "Notreserve Paleto", number: "07", location: "Paleto Bay, Lagerhalle 4", code: "666", owner: "grim", paidAt: daysAgo(14, 12), roles: ["PRESIDENT", "VICE_PRESIDENT"], notes: "Nur im Ernstfall öffnen." },
   ];
   const lockers: Record<string, { id: string; name: string }> = {};
   for (const l of lockerData) {
@@ -408,7 +409,7 @@ async function main() {
         name: l.name,
         number: l.number,
         location: l.location,
-        owner: l.owner,
+        ownerId: l.owner ? u(l.owner) : null,
         paidAt: l.paidAt,
         codeEncrypted: encryptSecret(l.code),
         notes: l.notes,

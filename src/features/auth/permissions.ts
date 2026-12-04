@@ -41,8 +41,6 @@ export const PERMISSIONS = {
   "recipes.manage": [...FULL_MEMBERS, PROSPECT],
   /** Funkkanäle (Primary, Secondary, Auto) sehen und ändern: alle außer Hangarounds */
   "radio.manage": [...FULL_MEMBERS, PROSPECT],
-  /** Miete eines sichtbaren Schließfachs als bezahlt eintragen */
-  "lockers.pay": FULL_MEMBERS,
   /** Neue Schließfächer anlegen (eigener Rang muss Zugriff behalten): alle außer Hangarounds */
   "lockers.create": [...FULL_MEMBERS, PROSPECT],
   /** Schließfächer bearbeiten, löschen, Zugriff ändern (nur für Fächer, die man selbst sehen darf) */
@@ -96,6 +94,14 @@ export function isAdmin(actor: Actor) {
 export function can(actor: Actor, permission: Permission) {
   if (isAdmin(actor)) return true;
   return (PERMISSIONS[permission] as readonly Role[]).includes(actor.role);
+}
+
+/**
+ * Miete eines Schließfachs als bezahlt eintragen: nur der Besitzer selbst (jeder bezahlt sein eigenes Fach,
+ * die Clubkasse bleibt außen vor). Admins dürfen es zum Korrigieren. Fächer ohne Besitzer: niemand.
+ */
+export function canPayLocker(actor: Actor & { id: string }, ownerId: string | null) {
+  return isAdmin(actor) || (ownerId !== null && ownerId === actor.id);
 }
 
 /** President, Vice President und Admins sehen alle Schließfächer, unabhängig von deren Freigaben. */

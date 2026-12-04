@@ -10,7 +10,7 @@ import { CopyButton } from "@/components/ui/copy-button";
 import { ActionButton } from "@/components/ui/form";
 import { AccessDenied, Alert, EmptyState } from "@/components/ui/misc";
 import { PageHeader } from "@/components/ui/page-header";
-import { can } from "@/features/auth/permissions";
+import { can, canPayLocker } from "@/features/auth/permissions";
 import { requireUser } from "@/features/auth/session";
 import { lockerWhere } from "@/features/lockers/access";
 import { markLockerPaidAction } from "@/features/lockers/actions";
@@ -21,7 +21,7 @@ import { compareRent, RENT_FILTERS, RENT_PERIOD_DAYS, rentStatus } from "@/featu
 import { db } from "@/lib/db";
 import { textContains } from "@/lib/search";
 import { getParam, pickEnum } from "@/lib/search-params";
-import { ROLE_LABELS, ROLES } from "@/lib/labels";
+import { memberDisplayName, ROLE_LABELS, ROLES } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Schließfächer" };
@@ -44,13 +44,23 @@ export default async function LockersPage({ searchParams }: PageProps<"/schliess
       where: lockerWhere(user),
       include: {
         access: true,
+        owner: { select: { id: true, name: true, roadName: true } },
         weapons: { where: { status: "IN_STOCK" }, select: { name: true, quantity: true } },
       },
     })
   ).sort((a, b) => compareRent(a.paidAt, b.paidAt) || (a.number ?? "").localeCompare(b.number ?? "", "de", { numeric: true }));
 
-  const owners = [...new Set(visible.map((l) => l.owner).filter((o): o is string => Boolean(o)))].sort((a, b) => a.localeCompare(b, "de"));
-  const owner = pickEnum(getParam(params, "besitzer"), owners);
+  // Besitzer-Filter: man selbst zuerst, dann alle anderen; „ohne“ für Fächer ohne Besitzer.
+  const ownerMap = new Map(visible.flatMap((l) => (l.owner ? [[l.owner.id, memberDisplayName(l.owner)] as const] : [])));
+  const ownerOptions = [
+    ...(ownerMap.has(user.id) ? [{ value: user.id, label: "Meine Fächer" }] : []),
+    ...[...ownerMap]
+      .filter(([id]) => id !== user.id)
+      .map(([value, label]) => ({ value, label }))
+      .sort((a, b) => a.label.localeCompare(b.label, "de")),
+    ...(visible.some((l) => !l.ownerId) ? [{ value: "ohne", label: "Ohne Besitzer" }] : []),
+  ];
+  const owner = pickEnum(getParam(params, "besitzer"), ownerOptions.map((o) => o.value));
 
   // … und davon die Treffer der Suche und Filter.
   const searchWhere: Prisma.LockerWhereInput | null = q
@@ -61,7 +71,7 @@ export default async function LockersPage({ searchParams }: PageProps<"/schliess
             OR: [
               { name: textContains(q) },
               { number: textContains(q) },
-              { owner: textContains(q) },
+              { owner: { is: { OR: [{ name: textContains(q) }, { roadName: textContains(q) }] } } },
               { location: textContains(q) },
               { notes: textContains(q) },
             ],
@@ -75,7 +85,7 @@ export default async function LockersPage({ searchParams }: PageProps<"/schliess
     (l) =>
       (!matchingIds || matchingIds.has(l.id)) &&
       (!rentState || rentStatus(l.paidAt).state === rentState) &&
-      (!owner || l.owner === owner) &&
+      (!owner || (owner === "ohne" ? !l.ownerId : l.ownerId === owner)) &&
       (!contentKey || (contentKey === "belegt" ? l.weapons.length > 0 : l.weapons.length === 0)),
   );
   const filtered = Boolean(q || rentKey || owner || contentKey);
@@ -84,7 +94,6 @@ export default async function LockersPage({ searchParams }: PageProps<"/schliess
   const countBy = (state: string) => states.filter((s) => s === state).length;
   const overdue = countBy("overdue");
   const soon = countBy("soon");
-  const canPay = can(user, "lockers.pay");
   const filterHref = (key: string | null) => {
     const search = new URLSearchParams({ q, miete: key ?? "", besitzer: owner ?? "", inhalt: contentKey ?? "" });
     for (const [k, v] of [...search.entries()]) if (!v) search.delete(k);
@@ -96,7 +105,7 @@ export default async function LockersPage({ searchParams }: PageProps<"/schliess
     <>
       <PageHeader
         title="Schließfächer"
-        description={`Schließfachnummer, PIN und Miete. Jedes Fach muss alle ${RENT_PERIOD_DAYS} Tage bezahlt werden, sonst ist es nicht zugänglich. Du siehst nur die Fächer, die für deinen Rang freigegeben sind.`}
+        description={`Schließfachnummer, PIN und Miete. Jedes Fach muss alle ${RENT_PERIOD_DAYS} Tage bezahlt werden, sonst ist es nicht zugänglich; das erledigt jeder für sein eigenes Fach selbst. Du siehst die Fächer, die für deinen Rang freigegeben sind, und deine eigenen.`}
         actions={
           can(user, "lockers.create") && (
             <LinkButton href="/schliessfaecher/neu">
@@ -132,9 +141,7 @@ export default async function LockersPage({ searchParams }: PageProps<"/schliess
           <FilterForm action="/schliessfaecher" className="mb-5">
             <SearchInput defaultValue={q} placeholder="Name, Nummer, Besitzer, Standort" />
             <FilterSelect name="miete" label="Miete" defaultValue={rentKey} options={RENT_FILTERS.map((f) => ({ value: f.key, label: f.label }))} />
-            {owners.length > 0 && (
-              <FilterSelect name="besitzer" label="Besitzer" defaultValue={owner} options={owners.map((o) => ({ value: o, label: o }))} />
-            )}
+            {ownerOptions.length > 0 && <FilterSelect name="besitzer" label="Besitzer" defaultValue={owner} options={ownerOptions} />}
             <FilterSelect
               name="inhalt"
               label="Inhalt"
@@ -176,25 +183,29 @@ export default async function LockersPage({ searchParams }: PageProps<"/schliess
                       <CopyButton value={locker.number} label={`Schließfachnummer ${locker.number} kopieren`} />
                     </p>
                   )}
-                  {(locker.owner || locker.location) && (
-                    <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ash">
-                      {locker.owner && (
-                        <span className="inline-flex items-center gap-1.5" title="Besitzer">
-                          <UserRound className="size-3.5 shrink-0" aria-label="Besitzer" /> {locker.owner}
+                  <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ash">
+                    <span className="inline-flex items-center gap-1.5" title="Besitzer" data-testid="locker-owner">
+                      <UserRound className="size-3.5 shrink-0" aria-label="Besitzer" />
+                      {locker.owner ? (
+                        <span className={cn(locker.owner.id === user.id && "text-bone")}>
+                          {memberDisplayName(locker.owner)}
+                          {locker.owner.id === user.id && " (du)"}
                         </span>
+                      ) : (
+                        <span className="text-amber-300">Kein Besitzer</span>
                       )}
-                      {locker.location && (
-                        <span className="inline-flex items-center gap-1.5" title="Standort">
-                          <MapPin className="size-3.5 shrink-0" aria-label="Standort" /> {locker.location}
-                        </span>
-                      )}
-                    </p>
-                  )}
+                    </span>
+                    {locker.location && (
+                      <span className="inline-flex items-center gap-1.5" title="Standort">
+                        <MapPin className="size-3.5 shrink-0" aria-label="Standort" /> {locker.location}
+                      </span>
+                    )}
+                  </p>
                 </div>
                 <div className="flex flex-1 flex-col gap-4 px-5 py-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <RentBadge paidAt={locker.paidAt} />
-                    {canPay && (
+                    {canPayLocker(user, locker.ownerId) && (
                       <ActionButton
                         action={markLockerPaidAction.bind(null, locker.id)}
                         confirmMessage={`Miete für Fach ${locker.number ?? locker.name} heute bezahlt?`}

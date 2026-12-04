@@ -152,6 +152,7 @@ model User {
 
   sessions                 Session[]
   vehicles                 Vehicle[]           @relation("VehicleOwner")
+  lockersOwned             Locker[]            @relation("LockerOwner")
   transactions             Transaction[]       @relation("TransactionMember")
   createdTransactions      Transaction[]       @relation("TransactionCreatedBy")
   reviewedTransactions     Transaction[]       @relation("TransactionReviewedBy")
@@ -297,9 +298,9 @@ model Locker {
   /// Schließfachnummer im Spiel
   number            String?
   location          String?
-  /// Wofür das Fach genutzt wird, z. B. "Moonshine / Muffins"
-  /// Besitzer: auf wen das Fach läuft (Spalte heißt aus historischen Gründen "purpose")
-  owner             String?   @map("purpose")
+  /// Besitzer: das Mitglied, auf das das Fach läuft. Nur er oder sie trägt die Miete als bezahlt ein.
+  ownerId           String?
+  owner             User?     @relation("LockerOwner", fields: [ownerId], references: [id], onDelete: SetNull)
   /// Wann die Miete zuletzt bezahlt wurde
   paidAt            DateTime?
   /// Zahlenschloss-Code, AES-256-GCM verschlüsselt
@@ -313,6 +314,8 @@ model Locker {
   access    LockerAccess[]
   weapons   Weapon[]
   movements WeaponMovement[]
+
+  @@index([ownerId])
 }
 
 /// Welche Ränge ein Schließfach sehen dürfen.

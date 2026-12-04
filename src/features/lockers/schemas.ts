@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ROLES } from "@/lib/labels";
-import { optionalText, requiredText } from "@/lib/validation";
+import { optionalId, optionalText, requiredText } from "@/lib/validation";
 import { parseDateInput } from "@/lib/dates";
 
 const asString = (value: unknown) => (typeof value === "string" ? value.trim() : "");
@@ -9,7 +9,8 @@ export const lockerSchema = z.object({
   name: requiredText("Name", 60),
   number: requiredText("Schließfachnummer", 20),
   location: optionalText("Standort", 120),
-  owner: optionalText("Besitzer", 120),
+  /** Mitglied, auf das das Fach läuft (leer = noch keiner eingetragen) */
+  ownerId: optionalId,
   /** Leer = nicht bezahlt / unbekannt */
   paidAt: z.preprocess(asString, z.string()).transform((value, ctx) => {
     if (value === "") return null;

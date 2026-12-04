@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarClock, Church, Crosshair, Gavel, Motorbike, Users, Wallet } from "lucide-react";
+import { CalendarCheck, CalendarClock, Church, Crosshair, Gavel, Motorbike, Users, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
@@ -16,7 +16,9 @@ import { getDuesAmount } from "@/features/dues/settings";
 import { RadioCard } from "@/features/radio/components/radio-card";
 import { getRadio } from "@/features/radio/settings";
 import { lockerWhere, weaponWhere } from "@/features/lockers/access";
+import { markLockerPaidAction } from "@/features/lockers/actions";
 import { RentBadge } from "@/features/lockers/components/rent-badge";
+import { ActionButton } from "@/components/ui/form";
 import { compareRent, rentStatus } from "@/features/lockers/rent";
 import { getBalance } from "@/features/treasury/queries";
 import { casinoAccess } from "@/features/casino/access";
@@ -57,7 +59,11 @@ export default async function DashboardPage() {
       }),
       db.weapon.findMany({ where: { holderId: user.id, status: "ISSUED" }, orderBy: { issuedAt: "desc" } }),
       db.vehicle.findMany({ where: { ownerId: user.id }, orderBy: { model: "asc" } }),
-      db.locker.findMany({ where: lockerWhere(user), select: { id: true, name: true, number: true, paidAt: true } }),
+      // Nur eigene Fächer: jeder bezahlt sein Fach selbst.
+      db.locker.findMany({
+        where: { AND: [lockerWhere(user), { ownerId: user.id }] },
+        select: { id: true, name: true, number: true, paidAt: true },
+      }),
     ]);
 
   const owesDues = isDuesMember({ role: user.role, active: true });
@@ -203,22 +209,33 @@ export default async function DashboardPage() {
           {dueLockers.length > 0 && (
             <Card className="border-blood/40">
               <CardHeader
-                title="Schließfächer fällig"
+                title={dueLockers.length === 1 ? "Dein Schließfach ist fällig" : "Deine Schließfächer sind fällig"}
+                description="Die Miete bezahlst du selbst und trägst sie hier ein."
                 actions={
-                  <Link href="/schliessfaecher" className="text-sm text-ash underline-offset-4 hover:text-bone hover:underline">
-                    Alle Fächer
+                  <Link
+                    href={`/schliessfaecher?besitzer=${user.id}`}
+                    className="text-sm text-ash underline-offset-4 hover:text-bone hover:underline"
+                  >
+                    Meine Fächer
                   </Link>
                 }
               />
-              <ul className="divide-y divide-line/60">
+              <ul className="divide-y divide-line/60" data-testid="dashboard-lockers">
                 {dueLockers.map((l) => (
-                  <li key={l.id}>
-                    <Link href={`/schliessfaecher/${l.id}`} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 hover:bg-panel-2/40">
-                      <span className="text-sm text-bone">
-                        {l.number ? `Fach ${l.number}` : "Fach"} · {l.name}
-                      </span>
-                      <RentBadge paidAt={l.paidAt} />
+                  <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3">
+                    <Link href={`/schliessfaecher/${l.id}`} className="text-sm text-bone hover:text-red-300">
+                      {l.number ? `Fach ${l.number}` : "Fach"} · {l.name}
                     </Link>
+                    <span className="flex flex-wrap items-center gap-2">
+                      <RentBadge paidAt={l.paidAt} />
+                      <ActionButton
+                        action={markLockerPaidAction.bind(null, l.id)}
+                        confirmMessage={`Miete für Fach ${l.number ?? l.name} heute bezahlt?`}
+                        variant="ghost"
+                      >
+                        <CalendarCheck className="size-3.5" /> Heute bezahlt
+                      </ActionButton>
+                    </span>
                   </li>
                 ))}
               </ul>
