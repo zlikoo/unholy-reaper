@@ -77,6 +77,8 @@ export const PERMISSIONS = {
   "intel.view": FULL_MEMBERS,
   /** Akte pflegen (Vorstand): Gruppen, Turfs, Karte, Mitglieder, Ankäufe; sieht vertrauliche Einträge */
   "intel.manage": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, ENFORCER, TREASURER],
+  /** Teilen-Link der Notfallkontakte (z. B. für EMS) erstellen, erneuern und sperren */
+  "emergency.share": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER],
   /** Ränge vergeben und ändern */
   "members.manage": [PRESIDENT, VICE_PRESIDENT],
   /** Konten verwalten: anlegen, Passwort zurücksetzen, (de)aktivieren */

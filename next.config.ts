@@ -7,6 +7,19 @@ const nextConfig: NextConfig = {
   // Das Logo steht oben im PDF der Notfallkontakte; die Route liest es von der Platte.
   outputFileTracingIncludes: {
     "/api/notfall/pdf": ["./public/logo.png"],
+    "/kontakte/**": ["./public/logo.png"],
+  },
+  // Teilen-Link der Notfallkontakte: nicht in Suchmaschinen, Link nicht per Referrer weitergeben
+  async headers() {
+    return [
+      {
+        source: "/kontakte/:path*",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
+      },
+    ];
   },
   turbopack: {
     rules: {

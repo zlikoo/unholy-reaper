@@ -10,7 +10,9 @@ export function proxy(request: NextRequest) {
   const hasSession = request.cookies.has(SESSION_COOKIE);
 
   // /api/cron/… ruft Vercel ohne Sitzung auf, die Route prüft selbst CRON_SECRET.
-  const isPublic = pathname === "/login" || pathname === "/setup" || pathname.startsWith("/api/cron/");
+  // /kontakte/<Schlüssel> ist der Teilen-Link der Notfallkontakte; die Seite prüft den Schlüssel selbst.
+  const isPublic =
+    pathname === "/login" || pathname === "/setup" || pathname.startsWith("/api/cron/") || pathname.startsWith("/kontakte/");
   if (!hasSession && !isPublic) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
