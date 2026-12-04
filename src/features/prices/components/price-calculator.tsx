@@ -20,7 +20,7 @@ type Item = {
   range: number | null;
   legal: boolean;
 };
-type Category = { id: string; name: string; items: Item[] };
+type Category = { id: string; name: string; showLegal: boolean; items: Item[] };
 
 /** Preisliste mit Mengen: rechnet die Bestellung je Kategorie und gesamt aus. */
 export function PriceCalculator({ categories }: { categories: Category[] }) {
@@ -86,9 +86,11 @@ export function PriceCalculator({ categories }: { categories: Category[] }) {
                         <td className="px-4 py-1.5">
                           <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                             <span className="text-bone">{item.name}</span>
-                            <Badge tone={item.legal ? "green" : "red"} className="px-1 py-0 text-[0.65rem] uppercase tracking-wide">
-                              <span data-testid="legal-badge">{item.legal ? "legal" : "illegal"}</span>
-                            </Badge>
+                            {c.showLegal && (
+                              <Badge tone={item.legal ? "green" : "red"} className="px-1 py-0 text-[0.65rem] uppercase tracking-wide">
+                                <span data-testid="legal-badge">{item.legal ? "legal" : "illegal"}</span>
+                              </Badge>
+                            )}
                           </span>
                           {details && <span className="block text-xs text-ash">{details}</span>}
                         </td>

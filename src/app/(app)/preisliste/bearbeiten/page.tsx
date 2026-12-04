@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Square, SquareCheck, Trash2 } from "lucide-react";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { ActionButton, ActionForm, Field, Input, SubmitButton } from "@/components/ui/form";
 import { AccessDenied, BackLink } from "@/components/ui/misc";
@@ -12,6 +12,7 @@ import {
   deletePriceCategoryAction,
   movePriceCategoryAction,
   renamePriceCategoryAction,
+  togglePriceCategoryLegalAction,
   updatePriceItemAction,
 } from "@/features/prices/actions";
 import { PriceItemRow, PriceRowHeader } from "@/features/prices/components/price-item-row";
@@ -32,7 +33,7 @@ export default async function EditPriceListPage() {
     <>
       <PageHeader
         title="Preisliste bearbeiten"
-        description="Jede Zeile einzeln speichern. Leere Felder bleiben leer (z. B. Preis noch unbekannt). Jede Änderung steht im Log."
+        description="Jede Zeile einzeln speichern. Leere Felder bleiben leer (z. B. Preis noch unbekannt). „Legal/illegal“ schaltet pro Kategorie das Häkchen ein, ohne Häkchen gilt ein Eintrag als illegal. Jede Änderung steht im Log."
         back={<BackLink href="/preisliste">Zur Preisliste</BackLink>}
       />
 
@@ -57,6 +58,15 @@ export default async function EditPriceListPage() {
                 </div>
               </ActionForm>
               <div className="flex items-start gap-1">
+                <ActionButton
+                  action={togglePriceCategoryLegalAction.bind(null, c.id)}
+                  variant="ghost"
+                  title={c.showLegal ? "Markierung legal/illegal ausschalten" : "Einträge dieser Kategorie als legal/illegal markieren"}
+                  className={cn(c.showLegal && "text-bone")}
+                >
+                  {c.showLegal ? <SquareCheck className="size-3.5 text-blood-bright" /> : <Square className="size-3.5" />}
+                  Legal/illegal
+                </ActionButton>
                 <ActionButton action={movePriceCategoryAction.bind(null, c.id, "up")} variant="ghost" title="Kategorie nach oben" className={cn("px-2", index === 0 && "invisible")}>
                   <ArrowUp className="size-3.5" />
                   <span className="sr-only">Nach oben</span>
@@ -83,7 +93,7 @@ export default async function EditPriceListPage() {
               </div>
             </div>
             <div className="space-y-2 px-4 py-3 sm:px-5">
-              <PriceRowHeader />
+              <PriceRowHeader showLegal={c.showLegal} />
               {c.items.map((item, i) => (
                 <PriceItemRow
                   key={item.id}
@@ -93,10 +103,11 @@ export default async function EditPriceListPage() {
                   categories={options}
                   first={i === 0}
                   last={i === c.items.length - 1}
+                  showLegal={c.showLegal}
                 />
               ))}
               <div className="border-t border-dashed border-line pt-3">
-                <PriceItemRow action={createPriceItemAction} categoryId={c.id} categories={options} />
+                <PriceItemRow action={createPriceItemAction} categoryId={c.id} categories={options} showLegal={c.showLegal} />
               </div>
             </div>
           </Card>

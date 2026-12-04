@@ -227,13 +227,14 @@ async function main() {
     "AMK 47": { ammo: "762 NATO", rounds: 30, joule: 55, range: 200 },
     L95A2: { ammo: "12,7 NATO", rounds: 5, joule: 150, range: 800 },
   };
-  // Demo: ein paar Waffen sind im Spiel legal, der Rest gilt als illegal
-  const demoLegal = new Set(["Bretta", "EM 1911", "Western Pisole", "Double Barrel", "25 ACP", "45 ACP", "65 SCHROT"]);
+  // Demo: ein paar Pistolen und Schrotflinten sind im Spiel legal, der Rest gilt als illegal
+  const demoLegal = new Set(["Bretta", "EM 1911", "Western Pisole", "Double Barrel"]);
   for (const [ci, category] of DEFAULT_PRICE_LIST.entries()) {
     await db.priceCategory.create({
       data: {
         name: category.name,
         sortOrder: ci,
+        showLegal: category.showLegal ?? false,
         items: {
           create: category.items.map((item, ii) => ({
             name: item.name,

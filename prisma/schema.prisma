@@ -496,6 +496,8 @@ model PriceCategory {
   id        String      @id @default(cuid())
   name      String      @unique
   sortOrder Int         @default(0)
+  /// Einträge als legal/illegal markieren (z. B. nur Pistolen und Schrot)
+  showLegal Boolean     @default(false)
   items     PriceItem[]
   createdAt DateTime    @default(now())
 }

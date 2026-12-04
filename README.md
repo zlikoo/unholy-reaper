@@ -14,7 +14,7 @@ Funktionen:
 - Church-Protokoll: Anwesenheit, Protokolltext und Beschlüsse mit Abstimmungsergebnis
 - Verwarnungen und Strikes mit Vorfall, Stellungnahme und Konsequenz
 - Waffenlager mit Aus- und Rückgabe (auch Teilmengen), „Wer hat was“ und Bestand getrennt nach Waffen, Munition und Ausrüstung
-- Preisliste für Waffen und Munition (Munition, Schuss, Joule, Reichweite, legal oder illegal) mit Bestellrechner
+- Preisliste für Waffen und Munition (Munition, Schuss, Joule, Reichweite; Pistolen und Schrot mit legal oder illegal) mit Bestellrechner
 - Rezepte (z. B. Moonshine, Hashmuffins): Schritte mit Teilen, was dabei herauskommt, Erlös und Abnehmer
 - Akte: andere Gangs und Clubs mit eigener Farbe, ihre Turfs auf der Server-Karte (Zoom bis auf Straßenebene, Turfs direkt einzeichnen), Orte wie Dealer und Verstecke als Pins und eine Kartei pro Gruppe mit Mitgliedern (Foto), Ankäufen, Ringen und Vorfällen
 - Spielhalle: Slot-Maschine gegen die Clubkasse, Guthaben schalten Treasurer, President und Vice frei, Ein- und Auszahlungen landen automatisch in der Kasse
@@ -198,9 +198,9 @@ Mengen wie „6x“ werden hervorgehoben, Zeilen ohne Doppelpunkt erscheinen als
 
 ## Preisliste und Bestellrechner
 
-Unter „Preisliste“ (für alle sichtbar, auch für Hangarounds) stehen alle Waffen und die Munition nach Kategorien (Pistolen, Auto Waffen, Schrot, SMG groß, Sniper, Ammo), jeweils mit Preis und optional Munition, Schuss, Joule und Reichweite. Jeder Eintrag ist als „legal“ (grün) oder „illegal“ (rot) markiert, je nachdem, ob man ihn im Spiel legal besitzen darf. Mengen eintragen rechnet die Bestellung je Kategorie und gesamt aus; „Bestellung kopieren“ legt eine fertige Textliste in die Zwischenablage (z. B. für Discord). Posten ohne Preis werden markiert und nicht mitgerechnet.
+Unter „Preisliste“ (für alle sichtbar, auch für Hangarounds) stehen alle Waffen und die Munition nach Kategorien (Pistolen, Auto Waffen, Schrot, SMG groß, Sniper, Ammo), jeweils mit Preis und optional Munition, Schuss, Joule und Reichweite. Bei Pistolen und Schrot ist jeder Eintrag als „legal“ (grün) oder „illegal“ (rot) markiert, je nachdem, ob man ihn im Spiel legal besitzen darf; die anderen Kategorien haben keine Markierung. Mengen eintragen rechnet die Bestellung je Kategorie und gesamt aus; „Bestellung kopieren“ legt eine fertige Textliste in die Zwischenablage (z. B. für Discord). Posten ohne Preis werden markiert und nicht mitgerechnet.
 
-Nur der Vorstand (President, Vice, Sergeant at Arms, Secretary/Treasurer) und Admins pflegen die Liste unter „Preise bearbeiten“: Preise und Details je Zeile ändern, mit dem Häkchen „Legal“ festlegen, ob ein Eintrag legal ist (ohne Häkchen gilt er als illegal; beim Update auf diese Version sind alle vorhandenen Einträge erst einmal illegal), Einträge hinzufügen, löschen, sortieren oder in eine andere Kategorie schieben, Kategorien anlegen, umbenennen und sortieren. Jede Änderung steht im Log (z. B. „Preis von „Bretta“ geändert: 4.500 $ → 5.000 $“). Die Startliste mit den Namen aus der Excel-Tabelle legt die Datenbank-Migration an, Preise sind anfangs leer.
+Nur der Vorstand (President, Vice, Sergeant at Arms, Secretary/Treasurer) und Admins pflegen die Liste unter „Preise bearbeiten“: Preise und Details je Zeile ändern, mit dem Häkchen „Legal“ festlegen, ob ein Eintrag legal ist (ohne Häkchen gilt er als illegal), mit „Legal/illegal“ im Kopf einer Kategorie die Markierung für diese Kategorie ein- oder ausschalten (eingeschaltet sind Pistolen und Schrot), Einträge hinzufügen, löschen, sortieren oder in eine andere Kategorie schieben, Kategorien anlegen, umbenennen und sortieren. Jede Änderung steht im Log (z. B. „Preis von „Bretta“ geändert: 4.500 $ → 5.000 $“). Die Startliste mit den Namen aus der Excel-Tabelle legt die Datenbank-Migration an, Preise sind anfangs leer.
 
 ## Buchungen übernehmen (alte Excel-Kasse)
 

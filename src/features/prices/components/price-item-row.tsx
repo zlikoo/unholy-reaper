@@ -23,7 +23,7 @@ type Item = {
 /** Breite der Knöpfe rechts (hoch, runter, entfernen), auch als Platzhalter für Kopfzeile und neue Zeile. */
 const ACTIONS_WIDTH = "w-[6.75rem]";
 
-export function PriceRowHeader() {
+export function PriceRowHeader({ showLegal = false }: { showLegal?: boolean }) {
   return (
     <div className="hidden items-end gap-2 xl:flex">
       <div className={cn(PRICE_ROW_GRID, "min-w-0 flex-1 px-1 text-xs font-medium text-ash")}>
@@ -33,7 +33,7 @@ export function PriceRowHeader() {
         <span>Schuss</span>
         <span>Joule</span>
         <span>Reichweite m</span>
-        <span>Legal</span>
+        <span>{showLegal ? "Legal" : ""}</span>
         <span>Kategorie</span>
         <span />
       </div>
@@ -50,6 +50,7 @@ export function PriceItemRow({
   categories,
   first = false,
   last = false,
+  showLegal = false,
 }: {
   action: (state: ActionState, formData: FormData) => Promise<ActionState>;
   item?: Item;
@@ -57,6 +58,8 @@ export function PriceItemRow({
   categories: { id: string; name: string }[];
   first?: boolean;
   last?: boolean;
+  /** Häkchen „Legal“ zeigen (nur in Kategorien mit Markierung legal/illegal) */
+  showLegal?: boolean;
 }) {
   const key = item?.id ?? `new-${categoryId}`;
   const num = (value: number | null | undefined) => (value === null || value === undefined ? "" : String(value));
@@ -70,10 +73,14 @@ export function PriceItemRow({
           <Input name="rounds" id={`${key}-rounds`} aria-label="Schuss" placeholder="Schuss" inputMode="numeric" defaultValue={num(item?.rounds)} />
           <Input name="joule" id={`${key}-joule`} aria-label="Joule" placeholder="Joule" inputMode="numeric" defaultValue={num(item?.joule)} />
           <Input name="range" id={`${key}-range`} aria-label="Reichweite in Metern" placeholder="Reichweite m" inputMode="numeric" defaultValue={num(item?.range)} />
-          {/* Häkchen = im Spiel legal; ohne Häkchen gilt der Eintrag als illegal */}
-          <div className="flex h-10 items-center px-1 xl:justify-center xl:px-0">
-            <Checkbox name="legal" id={`${key}-legal`} label={<span className="xl:sr-only">Legal</span>} defaultChecked={item?.legal ?? false} />
-          </div>
+          {/* Häkchen = im Spiel legal; ohne Häkchen gilt der Eintrag als illegal. Ohne Markierung bleibt die Spalte leer. */}
+          {showLegal ? (
+            <div className="flex h-10 items-center px-1 xl:justify-center xl:px-0">
+              <Checkbox name="legal" id={`${key}-legal`} label={<span className="xl:sr-only">Legal</span>} defaultChecked={item?.legal ?? false} />
+            </div>
+          ) : (
+            <div className="hidden xl:block" aria-hidden />
+          )}
           {item ? (
             <Select name="categoryId" id={`${key}-category`} aria-label="Kategorie" defaultValue={categoryId}>
               {categories.map((c) => (

@@ -2,9 +2,10 @@
 // werden in der App gepflegt; diese Liste dient nur für neue Datenbanken und den Seed.
 export type DefaultPriceItem = { name: string; ammo?: string; rounds?: number; joule?: number; range?: number };
 
-export const DEFAULT_PRICE_LIST: Array<{ name: string; items: DefaultPriceItem[] }> = [
+export const DEFAULT_PRICE_LIST: Array<{ name: string; showLegal?: boolean; items: DefaultPriceItem[] }> = [
   {
     name: "Pistolen",
+    showLegal: true,
     items: [
       "Tropic Igel",
       "Billigpistole",
@@ -20,7 +21,7 @@ export const DEFAULT_PRICE_LIST: Array<{ name: string; items: DefaultPriceItem[]
     ].map((name) => ({ name })),
   },
   { name: "Auto Waffen", items: ["Klog A", "Kek9", "Spider", "Scorp", "Thick Saui MPX", "Otzi"].map((name) => ({ name })) },
-  { name: "Schrot", items: ["Double Barrel", "Abgesägte", "Bamington", "Bamington MK2", "Bamington Slug", "Molli"].map((name) => ({ name })) },
+  { name: "Schrot", showLegal: true, items: ["Double Barrel", "Abgesägte", "Bamington", "Bamington MK2", "Bamington Slug", "Molli"].map((name) => ({ name })) },
   {
     name: "SMG groß",
     items: ["MP V", "AMK S 47", "Thicksauer PDW", "EM 4", "EM 16", "AMK 47", "SCUR H", "PFAL", "MUSKETE"].map((name) => ({ name })),

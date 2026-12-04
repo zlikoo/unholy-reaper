@@ -22,7 +22,7 @@ export default async function PriceListPage() {
     <>
       <PageHeader
         title="Preisliste"
-        description={`Waffen und Munition mit aktuellen Preisen, jeweils als legal oder illegal markiert. Mengen eintragen, um eine Bestellung auszurechnen.${updated ? ` Zuletzt geändert: ${formatDateTime(updated)}.` : ""}`}
+        description={`Waffen und Munition mit aktuellen Preisen, bei Pistolen und Schrot mit legal oder illegal. Mengen eintragen, um eine Bestellung auszurechnen.${updated ? ` Zuletzt geändert: ${formatDateTime(updated)}.` : ""}`}
         actions={
           can(user, "prices.manage") && (
             <LinkButton href="/preisliste/bearbeiten" variant="secondary">
@@ -38,6 +38,7 @@ export default async function PriceListPage() {
           categories={categories.map((c) => ({
             id: c.id,
             name: c.name,
+            showLegal: c.showLegal,
             items: c.items.map((i) => ({ id: i.id, name: i.name, price: i.price, ammo: i.ammo, rounds: i.rounds, joule: i.joule, range: i.range, legal: i.legal })),
           }))}
         />

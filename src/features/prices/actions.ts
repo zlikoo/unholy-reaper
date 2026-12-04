@@ -37,13 +37,15 @@ export async function createPriceItemAction(_prev: ActionState, formData: FormDa
   if (!category) return actionError("Kategorie nicht gefunden.");
 
   const last = await db.priceItem.findFirst({ where: { categoryId: category.id }, orderBy: { sortOrder: "desc" } });
-  const item = await db.priceItem.create({ data: { ...data, sortOrder: (last?.sortOrder ?? -1) + 1 } });
+  // Das Häkchen gibt es nur in Kategorien mit Markierung legal/illegal
+  const legal = category.showLegal ? data.legal : false;
+  const item = await db.priceItem.create({ data: { ...data, legal, sortOrder: (last?.sortOrder ?? -1) + 1 } });
   await logActivity({
     userId: user.id,
     action: "price.create",
     entityType: "PRICES",
     entityId: item.id,
-    summary: `„${item.name}“ in die Preisliste (${category.name}) aufgenommen: ${money(item.price)}, ${legalLabel(item.legal)}`,
+    summary: `„${item.name}“ in die Preisliste (${category.name}) aufgenommen: ${money(item.price)}${category.showLegal ? `, ${legalLabel(item.legal)}` : ""}`,
   });
 
   revalidatePrices();
@@ -59,7 +61,8 @@ export async function updatePriceItemAction(itemId: string, _prev: ActionState, 
 
   const parsed = priceItemSchema.safeParse(formToObject(formData));
   if (!parsed.success) return validationError(parsed.error);
-  const data = parsed.data;
+  // Das Häkchen steht nur in Kategorien mit Markierung legal/illegal; sonst bleibt der alte Wert
+  const data = { ...parsed.data, legal: item.category.showLegal ? parsed.data.legal : item.legal };
 
   let category = item.category;
   let sortOrder = item.sortOrder;
@@ -194,6 +197,27 @@ export async function renamePriceCategoryAction(categoryId: string, _prev: Actio
 
   revalidatePrices();
   return actionSuccess("Umbenannt.");
+}
+
+/** Markierung legal/illegal für eine Kategorie ein- oder ausschalten (z. B. nur Pistolen und Schrot). */
+export async function togglePriceCategoryLegalAction(categoryId: string): Promise<ActionState> {
+  const user = await guard();
+  if (!user) return noPermission();
+
+  const category = await db.priceCategory.findUnique({ where: { id: categoryId } });
+  if (!category) return actionError("Kategorie nicht gefunden.");
+  const showLegal = !category.showLegal;
+  await db.priceCategory.update({ where: { id: category.id }, data: { showLegal } });
+  await logActivity({
+    userId: user.id,
+    action: "price.category.legal",
+    entityType: "PRICES",
+    entityId: category.id,
+    summary: `Kategorie „${category.name}“: Markierung legal/illegal ${showLegal ? "eingeschaltet" : "ausgeschaltet"}`,
+  });
+
+  revalidatePrices();
+  return actionSuccess(showLegal ? "Markierung eingeschaltet." : "Markierung ausgeschaltet.");
 }
 
 export async function deletePriceCategoryAction(categoryId: string): Promise<ActionState> {
