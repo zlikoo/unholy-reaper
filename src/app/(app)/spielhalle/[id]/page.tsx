@@ -44,7 +44,7 @@ export default async function CasinoSessionPage({ params }: PageProps<"/spielhal
 
   const [spins, totals] = await Promise.all([
     db.casinoSpin.findMany({ where: { sessionId: session.id }, orderBy: { createdAt: "desc" }, take: 200 }),
-    db.casinoSpin.aggregate({ where: { sessionId: session.id }, _sum: { bet: true, payout: true } }),
+    db.casinoSpin.aggregate({ where: { sessionId: session.id }, _sum: { bet: true, payout: true, ladder: true } }),
   ]);
   const current = session.status === "CLOSED" ? (session.payout ?? 0) : session.balance;
   const net = current - session.stake;
@@ -79,7 +79,7 @@ export default async function CasinoSessionPage({ params }: PageProps<"/spielhal
                 <DetailItem label="Eingezahlt">{formatMoney(session.stake)}</DetailItem>
                 <DetailItem label={session.status === "CLOSED" ? "Ausgezahlt" : "Guthaben"}>{formatMoney(current)}</DetailItem>
                 <DetailItem label="Eingesetzt">{formatMoney(totals._sum.bet ?? 0)}</DetailItem>
-                <DetailItem label="Gewinne">{formatMoney(totals._sum.payout ?? 0)}</DetailItem>
+                <DetailItem label="Gewinne">{formatMoney((totals._sum.payout ?? 0) + (totals._sum.ladder ?? 0))}</DetailItem>
                 <DetailItem label="Ergebnis für den Spieler" className="col-span-2">
                   <span className={cn("font-display text-2xl tabular-nums", net >= 0 ? "text-emerald-300" : "text-red-300")}>
                     {net === 0 ? "± 0 $" : formatSignedMoney(net)}
@@ -158,8 +158,13 @@ export default async function CasinoSessionPage({ params }: PageProps<"/spielhal
                         <span className="flex gap-1">{reels?.map((r, k) => <SlotSymbolIcon key={k} symbol={r} size={20} />)}</span>
                       </TD>
                       <TD className="text-right tabular-nums">{formatMoney(s.bet)}</TD>
-                      <TD className={cn("text-right tabular-nums", s.payout > 0 ? "text-brass" : "text-ash")}>
-                        {s.payout > 0 ? formatMoney(s.payout) : "–"}
+                      <TD className={cn("text-right tabular-nums", s.payout + s.ladder > 0 ? "text-brass" : "text-ash")}>
+                        {s.payout + s.ladder > 0 ? formatMoney(s.payout + s.ladder) : "–"}
+                        {s.ladderSteps > 0 && (
+                          <span className="block text-xs text-ash" data-testid="spin-ladder">
+                            {s.ladder < 0 ? `${formatMoney(s.payout)} auf der Leiter verloren` : `Leiter ${s.ladderSteps}× von ${formatMoney(s.payout)}`}
+                          </span>
+                        )}
                       </TD>
                       <TD className="text-right tabular-nums">{formatMoney(s.balanceAfter)}</TD>
                     </TR>

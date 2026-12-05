@@ -569,6 +569,8 @@ model CasinoSession {
   status       CasinoSessionStatus @default(ACTIVE)
   /// Beim Abschluss ausgezahlter Betrag
   payout       Int?
+  /// Dreh, dessen Gewinn gerade auf der Risikoleiter steht (null = nichts zu riskieren)
+  ladderSpinId String?
   openedById   String?
   openedBy     User?               @relation("CasinoOpenedBy", fields: [openedById], references: [id], onDelete: SetNull)
   closedById   String?
@@ -593,6 +595,10 @@ model CasinoSpin {
   /// Symbole der drei Walzen, z. B. "PATCH,SKULL,BEER"
   reels        String
   payout       Int
+  /// Risikoleiter: was dazukam (positiv) oder verloren ging (negativ). Endgewinn = payout + ladder
+  ladder       Int           @default(0)
+  /// Wie oft die Leiter gedrückt wurde
+  ladderSteps  Int           @default(0)
   balanceAfter Int
   createdAt    DateTime      @default(now())
 

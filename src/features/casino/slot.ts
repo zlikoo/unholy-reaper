@@ -107,3 +107,25 @@ const paytableRows: PaytableRow[] = [
   { symbols: ["PATCH", null, null], label: "1 × Patch, egal wo", multiplier: ONE_PATCH },
 ];
 export const PAYTABLE = paytableRows.sort((x, y) => y.multiplier - x.multiplier);
+
+// ---------------------------------------------------------------- Risikoleiter
+// Nach einem Gewinn kann man „Leiter drücken“: 50:50, ob sich der Gewinn verdoppelt oder ganz weg ist.
+// Weil die Chance fair ist, bleibt die Auszahlungsquote der Maschine im Schnitt bei PAYOUT_RATE.
+
+/** Chance, beim Drücken eine Stufe höher zu kommen */
+export const LADDER_CHANCE = 0.5;
+/** Höchste Stufe der Leiter als Vielfaches des Einsatzes (schützt die Clubkasse) */
+export const LADDER_MAX_MULTIPLIER = 100;
+
+/** Stufen der Leiter ab dem ursprünglichen Gewinn, jede doppelt so hoch, bis zur obersten Stufe. */
+export function ladderRungs(base: number, bet: number): number[] {
+  const rungs: number[] = [];
+  if (base <= 0) return rungs;
+  for (let value = base; value <= bet * LADDER_MAX_MULTIPLIER; value *= 2) rungs.push(value);
+  return rungs;
+}
+
+/** Ob es über value noch eine Stufe gibt. */
+export function canClimb(value: number, bet: number) {
+  return value > 0 && value * 2 <= bet * LADDER_MAX_MULTIPLIER;
+}

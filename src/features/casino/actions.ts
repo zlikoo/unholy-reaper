@@ -13,8 +13,8 @@ import { casinoAccess } from "./access";
 import { getCashierNames, getFreeBank, getOpenSession } from "./queries";
 import { casinoSettingsSchema, openSessionSchema } from "./schemas";
 import { getCasinoSettings, saveCasinoSettings } from "./settings";
-import { MAX_MULTIPLIER, multiplierFor, type Reels } from "./slot";
-import { drawReels } from "./spin";
+import { canClimb, MAX_MULTIPLIER, multiplierFor, type Reels } from "./slot";
+import { drawLadder, drawReels } from "./spin";
 
 function revalidateCasino(sessionId?: string) {
   revalidatePath("/spielhalle");
@@ -178,6 +178,7 @@ export async function payoutSessionAction(sessionId: string): Promise<ActionStat
       data: {
         status: "CLOSED",
         payout: amount,
+        ladderSpinId: null,
         closedById: user.id,
         closedAt: new Date(),
       },
@@ -273,6 +274,8 @@ export type SpinResult =
       multiplier: number;
       payout: number;
       balance: number;
+      /** Gewinn steht auf der Risikoleiter */
+      ladder: boolean;
     }
   | { ok: false; error: string };
 
@@ -312,12 +315,13 @@ export async function spinAction(bet: number): Promise<SpinResult> {
 
   const done = await db.$transaction(async (tx) => {
     // Schutz gegen Doppelklicks: nur weiter, wenn das Guthaben noch das geladene ist
+    // Ein neuer Dreh nimmt einen Gewinn auf der Leiter automatisch an
     const { count } = await tx.casinoSession.updateMany({
       where: { id: session.id, status: "ACTIVE", balance: session.balance },
-      data: { balance },
+      data: { balance, ladderSpinId: null },
     });
     if (count === 0) return false;
-    await tx.casinoSpin.create({
+    const spin = await tx.casinoSpin.create({
       data: {
         sessionId: session.id,
         bet,
@@ -326,6 +330,7 @@ export async function spinAction(bet: number): Promise<SpinResult> {
         balanceAfter: balance,
       },
     });
+    if (payout > 0) await tx.casinoSession.update({ where: { id: session.id }, data: { ladderSpinId: spin.id } });
     return true;
   });
   if (!done)
@@ -334,7 +339,80 @@ export async function spinAction(bet: number): Promise<SpinResult> {
       error: "Da lief gerade schon ein Dreh. Bitte noch einmal.",
     };
 
-  return { ok: true, reels, bet, multiplier, payout, balance };
+  return { ok: true, reels, bet, multiplier, payout, balance, ladder: payout > 0 && canClimb(payout, bet) };
+}
+
+export type LadderResult =
+  | {
+      ok: true;
+      /** Eine Stufe höher (sonst ist der Gewinn weg) */
+      won: boolean;
+      /** Gewinn auf der Leiter nach dem Drücken, 0 = verloren */
+      value: number;
+      /** So oft wurde die Leiter für diesen Gewinn gedrückt */
+      steps: number;
+      balance: number;
+      /** Leiter vorbei: verloren oder oberste Stufe erreicht (Gewinn wird automatisch angenommen) */
+      done: boolean;
+    }
+  | { ok: false; error: string };
+
+/**
+ * Risikoleiter: den Gewinn des letzten Drehs riskieren. 50:50, ob er sich verdoppelt oder weg ist.
+ * Der Gewinn steckt schon im Guthaben; das Drücken bucht nur den Unterschied.
+ */
+export async function riskLadderAction(): Promise<LadderResult> {
+  const user = await requireUser();
+  const { access } = await loadAccess(user);
+  if (!access.play) return { ok: false, error: "Dafür fehlt dir die Berechtigung." };
+
+  const session = await getOpenSession(user.id);
+  if (!session || session.status !== "ACTIVE") return { ok: false, error: "Du hast gerade keine laufende Session." };
+  if (!session.ladderSpinId) return { ok: false, error: "Gerade steht kein Gewinn auf der Leiter." };
+  const spin = await db.casinoSpin.findUnique({ where: { id: session.ladderSpinId } });
+  if (!spin || spin.sessionId !== session.id) return { ok: false, error: "Gerade steht kein Gewinn auf der Leiter." };
+
+  const value = spin.payout + spin.ladder;
+  if (!canClimb(value, spin.bet)) return { ok: false, error: "Die oberste Stufe ist schon erreicht." };
+  if (session.balance < value) return { ok: false, error: "Gerade steht kein Gewinn auf der Leiter." };
+  if (!session.test) {
+    // Gewinnt der Spieler, schuldet ihm die Kasse value mehr
+    const free = await getFreeBank();
+    if (value > free) return { ok: false, error: "Die Clubkasse kann die nächste Stufe gerade nicht abdecken. Nimm den Gewinn." };
+  }
+
+  const won = drawLadder();
+  const next = won ? value * 2 : 0;
+  const balance = session.balance - value + next;
+  const done = !won || !canClimb(next, spin.bet);
+
+  const ok = await db.$transaction(async (tx) => {
+    // Schutz gegen Doppelklicks und parallele Drehs
+    const { count } = await tx.casinoSession.updateMany({
+      where: { id: session.id, status: "ACTIVE", balance: session.balance, ladderSpinId: spin.id },
+      data: { balance, ladderSpinId: done ? null : spin.id },
+    });
+    if (count === 0) return false;
+    await tx.casinoSpin.update({
+      where: { id: spin.id },
+      data: { ladder: { increment: next - value }, ladderSteps: { increment: 1 }, balanceAfter: balance },
+    });
+    return true;
+  });
+  if (!ok) return { ok: false, error: "Da lief gerade schon etwas. Bitte noch einmal." };
+
+  return { ok: true, won, value: next, steps: spin.ladderSteps + 1, balance, done };
+}
+
+/** Gewinn von der Leiter nehmen (er steckt schon im Guthaben, die Leiter verschwindet nur). */
+export async function collectLadderAction(): Promise<{ ok: boolean }> {
+  const user = await requireUser();
+  const { access } = await loadAccess(user);
+  if (!access.play) return { ok: false };
+  const session = await getOpenSession(user.id);
+  if (!session?.ladderSpinId) return { ok: true };
+  await db.casinoSession.updateMany({ where: { id: session.id, ladderSpinId: session.ladderSpinId }, data: { ladderSpinId: null } });
+  return { ok: true };
 }
 
 /** Spieler beendet seine Session. Testsessions und leere Sessions enden sofort, sonst wartet sie auf die Auszahlung. */
@@ -353,10 +431,11 @@ export async function requestCashoutAction(): Promise<ActionState> {
       ? {
           status: "CLOSED",
           payout: session.balance,
+          ladderSpinId: null,
           closedAt: new Date(),
           closedById: user.id,
         }
-      : { status: "CASHOUT", cashoutAt: new Date() },
+      : { status: "CASHOUT", cashoutAt: new Date(), ladderSpinId: null },
   });
   if (count === 0) return actionError("Da lief gerade noch ein Dreh. Bitte noch einmal.");
 

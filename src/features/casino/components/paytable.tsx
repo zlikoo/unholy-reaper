@@ -1,5 +1,5 @@
 import { formatNumber } from "@/lib/format";
-import { HIT_RATE, JACKPOT_EVERY, PAYOUT_RATE, PAYTABLE } from "../slot";
+import { HIT_RATE, JACKPOT_EVERY, LADDER_MAX_MULTIPLIER, PAYOUT_RATE, PAYTABLE } from "../slot";
 import { SlotSymbolIcon } from "./slot-symbol";
 
 const percent = (value: number, digits = 0) =>
@@ -32,6 +32,11 @@ export function Paytable() {
         Gewinne inklusive Einsatz: 10× heißt bei 500 $ Einsatz 5.000 $ zurück. Im Schnitt zahlt die Maschine {percent(PAYOUT_RATE)} der
         Einsätze zurück, der Rest geht an den Club. Etwa {percent(HIT_RATE)} der Drehs gewinnen, der Jackpot fällt rechnerisch einmal in{" "}
         {formatNumber(JACKPOT_EVERY)} Drehs.
+      </p>
+      <p className="border-t border-line px-4 py-3 text-xs leading-relaxed text-ash sm:px-5">
+        <span className="text-bone">Risikoleiter:</span> Nach jedem Gewinn kannst du die Leiter drücken. 50:50, ob sich der Gewinn
+        verdoppelt oder ganz weg ist, bis höchstens {LADDER_MAX_MULTIPLIER}× Einsatz. Aussteigen geht jederzeit. An der Quote ändert das
+        nichts.
       </p>
     </div>
   );

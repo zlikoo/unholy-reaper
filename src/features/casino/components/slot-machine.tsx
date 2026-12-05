@@ -5,11 +5,14 @@ import { buttonClasses } from "@/components/ui/button";
 import { ActionButton } from "@/components/ui/form";
 import { formatMoney, formatSignedMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { requestCashoutAction, spinAction, type SpinResult } from "../actions";
-import { MAX_MULTIPLIER, type Reels, type SlotSymbol, winningReels } from "../slot";
+import { collectLadderAction, type LadderResult, requestCashoutAction, riskLadderAction, spinAction, type SpinResult } from "../actions";
+import { LADDER_CHANCE, ladderRungs, MAX_MULTIPLIER, type Reels, type SlotSymbol, winningReels } from "../slot";
 import { SlotSymbolIcon } from "./slot-symbol";
 
-export type SpinHistoryItem = { id: string; reels: Reels; bet: number; payout: number };
+/** payout = Endgewinn inklusive Risikoleiter */
+export type SpinHistoryItem = { id: string; reels: Reels; bet: number; payout: number; ladderSteps?: number };
+/** Gewinn auf der Risikoleiter: base = ursprünglicher Gewinn, value = aktuelle Stufe */
+export type LadderState = { base: number; value: number; bet: number; steps: number };
 
 // Feste Bildstreifen für die Dreh-Animation (das Ergebnis kommt vom Server)
 const STRIPS: SlotSymbol[][] = [
@@ -37,6 +40,7 @@ export function SlotMachine({
   test,
   initialReels,
   initialHistory,
+  initialLadder = null,
 }: {
   initialBalance: number;
   /** Eingezahlt in dieser Session (für die Bilanz) */
@@ -47,6 +51,8 @@ export function SlotMachine({
   test: boolean;
   initialReels: Reels;
   initialHistory: SpinHistoryItem[];
+  /** Gewinn, der beim Laden der Seite noch auf der Leiter steht */
+  initialLadder?: LadderState | null;
 }) {
   const [balance, setBalance] = useState(initialBalance);
   const playable = (b: number, money: number) => b <= money && (maxBet === null || b <= maxBet);
@@ -54,7 +60,15 @@ export function SlotMachine({
   const [reels, setReels] = useState<Reels>(initialReels);
   const [spinning, setSpinning] = useState([false, false, false]);
   const [spinId, setSpinId] = useState(0);
-  const [result, setResult] = useState<{ bet: number; payout: number; multiplier: number } | null>(null);
+  const [result, setResult] = useState<{ bet: number; payout: number; multiplier: number; ladderSteps: number } | null>(() =>
+    initialLadder
+      ? { bet: initialLadder.bet, payout: initialLadder.value, multiplier: initialLadder.base / initialLadder.bet, ladderSteps: initialLadder.steps }
+      : null,
+  );
+  // Risikoleiter: aktueller Gewinn darauf, läuft gerade ein Drücken, wie ist sie ausgegangen
+  const [ladder, setLadder] = useState<LadderState | null>(initialLadder);
+  const [pressing, setPressing] = useState(false);
+  const [ladderEnd, setLadderEnd] = useState<"lost" | "top" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState(initialHistory);
   const busyRef = useRef(false);
@@ -73,7 +87,7 @@ export function SlotMachine({
 
   const busy = spinning.some(Boolean);
   const auto = autoLeft > 0;
-  const locked = busy || auto;
+  const locked = busy || auto || pressing;
   const canAfford = playable(bet, balance);
   const broke = !bets.some((b) => playable(b, balance));
   const highlight = result && result.payout > 0 && !busy ? winningReels(reels) : [false, false, false];
@@ -84,6 +98,8 @@ export function SlotMachine({
     busyRef.current = true;
     setError(null);
     setResult(null);
+    setLadder(null);
+    setLadderEnd(null);
     setSpinId((n) => n + 1);
     setSpinning([true, true, true]);
     const reduced = reducedMotion();
@@ -116,7 +132,8 @@ export function SlotMachine({
     }
 
     setBalance(outcome.balance);
-    setResult({ bet: outcome.bet, payout: outcome.payout, multiplier: outcome.multiplier });
+    setResult({ bet: outcome.bet, payout: outcome.payout, multiplier: outcome.multiplier, ladderSteps: 0 });
+    setLadder(outcome.ladder ? { base: outcome.payout, value: outcome.payout, bet: outcome.bet, steps: 0 } : null);
     setHistory((h) => [{ id: `${Date.now()}`, reels: outcome.reels, bet: outcome.bet, payout: outcome.payout }, ...h].slice(0, 8));
     if (!playable(outcome.bet, outcome.balance)) {
       const fallback = [...bets].reverse().find((b) => playable(b, outcome.balance));
@@ -152,6 +169,56 @@ export function SlotMachine({
   function stopAuto() {
     autoRef.current = 0;
     setAutoLeft(0);
+  }
+
+  /** Risikoleiter drücken: der Server würfelt 50:50, ob sich der Gewinn verdoppelt oder weg ist. */
+  async function pressLadder() {
+    if (!ladder || busyRef.current) return;
+    busyRef.current = true;
+    setPressing(true);
+    setError(null);
+    const minBlink = startTimer();
+    let res: LadderResult;
+    try {
+      res = await riskLadderAction();
+    } catch {
+      res = { ok: false, error: "Verbindung unterbrochen. Bitte noch einmal." };
+    }
+    // Die Lichter laufen kurz zwischen nächster Stufe und 0 hin und her
+    await (reducedMotion() ? sleep(0) : minBlink(1100));
+    busyRef.current = false;
+    if (!mountedRef.current) return;
+    setPressing(false);
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
+    const r = res;
+    setBalance(r.balance);
+    setResult((prev) => prev && { ...prev, payout: r.value, ladderSteps: r.steps });
+    setHistory((h) => (h.length === 0 ? h : [{ ...h[0], payout: r.value, ladderSteps: r.steps }, ...h.slice(1)]));
+    if (r.done) {
+      setLadder(null);
+      setLadderEnd(r.won ? "top" : "lost");
+    } else {
+      setLadder({ ...ladder, value: r.value, steps: r.steps });
+    }
+    if (!playable(bet, r.balance)) {
+      const fallback = [...bets].reverse().find((b) => playable(b, r.balance));
+      if (fallback) setBet(fallback);
+    }
+  }
+
+  /** Gewinn nehmen: er ist schon im Guthaben, die Leiter verschwindet nur. */
+  async function collectLadder() {
+    if (!ladder || busyRef.current) return;
+    setLadder(null);
+    setError(null);
+    try {
+      await collectLadderAction();
+    } catch {
+      // egal: der nächste Dreh nimmt den Gewinn ohnehin an
+    }
   }
 
   const sessionResult = balance - stake;
@@ -211,11 +278,22 @@ export function SlotMachine({
           ) : result ? (
             result.payout > 0 ? (
               <div>
-                {result.multiplier === MAX_MULTIPLIER && <p className="font-brand text-2xl text-brass">Jackpot!</p>}
+                {ladderEnd === "top" ? (
+                  <p className="font-brand text-2xl text-brass">Oberste Stufe!</p>
+                ) : (
+                  result.multiplier === MAX_MULTIPLIER && <p className="font-brand text-2xl text-brass">Jackpot!</p>
+                )}
                 <p className="font-display text-3xl tabular-nums text-brass">{formatSignedMoney(result.payout - result.bet)}</p>
                 <p className="text-xs text-ash">
-                  {result.multiplier}× Einsatz, {formatMoney(result.payout)} zurück
+                  {result.ladderSteps > 0
+                    ? `Leiter ${result.ladderSteps}× gedrückt, ${formatMoney(result.payout)} zurück`
+                    : `${result.multiplier}× Einsatz, ${formatMoney(result.payout)} zurück`}
                 </p>
+              </div>
+            ) : result.ladderSteps > 0 ? (
+              <div>
+                <p className="font-display text-2xl text-red-300">Leiter verloren</p>
+                <p className="text-xs text-ash">{formatSignedMoney(-result.bet)}</p>
               </div>
             ) : (
               <div>
@@ -228,6 +306,10 @@ export function SlotMachine({
           )}
         </div>
       </div>
+
+      {ladder && !busy && !auto && (
+        <RiskLadder ladder={ladder} pressing={pressing} onPress={pressLadder} onCollect={collectLadder} />
+      )}
 
       {/* Einsatz und Drehen */}
       <div className="space-y-3">
@@ -272,7 +354,7 @@ export function SlotMachine({
           <button
             type="button"
             onClick={() => spin(bet, balance)}
-            disabled={busy || !canAfford}
+            disabled={busy || pressing || !canAfford}
             className={buttonClasses("primary", "md", "h-12 w-full text-base")}
             data-testid="casino-spin"
           >
@@ -287,7 +369,7 @@ export function SlotMachine({
                 key={n}
                 type="button"
                 onClick={() => startAuto(n)}
-                disabled={busy || !canAfford}
+                disabled={busy || pressing || !canAfford}
                 className="h-8 min-w-11 rounded-md border border-line px-2.5 text-sm tabular-nums text-ash transition-colors hover:border-ash/50 hover:text-bone disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {n}×
@@ -333,7 +415,10 @@ export function SlotMachine({
                     <SlotSymbolIcon key={k} symbol={s} size={20} />
                   ))}
                 </span>
-                <span className="flex-1 text-xs text-ash">Einsatz {formatMoney(h.bet)}</span>
+                <span className="flex-1 text-xs text-ash">
+                  Einsatz {formatMoney(h.bet)}
+                  {(h.ladderSteps ?? 0) > 0 && " · Leiter"}
+                </span>
                 <span className={cn("text-sm tabular-nums", h.payout > h.bet ? "text-brass" : h.payout === h.bet ? "text-ash" : "text-ash/70")}>
                   {h.payout === h.bet ? "± 0 $" : formatSignedMoney(h.payout - h.bet)}
                 </span>
@@ -342,6 +427,68 @@ export function SlotMachine({
           </ul>
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * Risikoleiter nach einem Gewinn: unten 0, darüber die Stufen (jede doppelt so hoch).
+ * Beim Drücken blinken die nächste Stufe und die 0 im Wechsel, bis der Server entschieden hat.
+ */
+function RiskLadder({
+  ladder,
+  pressing,
+  onPress,
+  onCollect,
+}: {
+  ladder: LadderState;
+  pressing: boolean;
+  onPress: () => void;
+  onCollect: () => void;
+}) {
+  const rungs = ladderRungs(ladder.base, ladder.bet);
+  const next = ladder.value * 2;
+  const rung = "flex h-7 items-center justify-center rounded border text-sm tabular-nums transition-colors";
+  return (
+    <div className="rounded-lg border border-brass/40 bg-brass/5 p-3 sm:p-4" data-testid="ladder" aria-busy={pressing}>
+      <div className="flex gap-4">
+        <ol className="flex w-28 shrink-0 flex-col-reverse gap-1 sm:w-36" aria-label="Risikoleiter">
+          <li className={cn(rung, "border-line text-ash", pressing && "motion-safe:animate-ladder-lose")}>0 $</li>
+          {rungs.map((value) => (
+            <li
+              key={value}
+              aria-current={value === ladder.value ? "step" : undefined}
+              data-testid={value === ladder.value ? "ladder-current" : undefined}
+              className={cn(
+                rung,
+                value === ladder.value
+                  ? "border-brass bg-brass/25 font-semibold text-bone"
+                  : value < ladder.value
+                    ? "border-line/40 text-ash/40"
+                    : "border-line text-ash",
+                value === next && pressing && "motion-safe:animate-ladder-win",
+              )}
+            >
+              {formatMoney(value)}
+            </li>
+          ))}
+        </ol>
+        <div className="flex min-w-0 flex-1 flex-col justify-center gap-3">
+          <div>
+            <p className="font-display text-lg text-bone">Risikoleiter</p>
+            <p className="text-xs text-ash">
+              {LADDER_CHANCE === 0.5 ? "50:50" : `${Math.round(LADDER_CHANCE * 100)} %`}: {formatMoney(ladder.value)} verdoppeln auf{" "}
+              {formatMoney(next)} oder alles weg. Weiterdrehen nimmt den Gewinn automatisch.
+            </p>
+          </div>
+          <button type="button" onClick={onPress} disabled={pressing} className={buttonClasses("primary", "md", "w-full")} data-testid="ladder-risk">
+            {pressing ? "Leiter läuft …" : "Leiter drücken"}
+          </button>
+          <button type="button" onClick={onCollect} disabled={pressing} className={buttonClasses("secondary", "md", "w-full")} data-testid="ladder-collect">
+            {formatMoney(ladder.value)} nehmen
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

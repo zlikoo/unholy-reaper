@@ -47,8 +47,11 @@ export default async function CasinoPage() {
   ]);
   const history: SpinHistoryItem[] = spins.flatMap((s) => {
     const reels = parseReels(s.reels);
-    return reels ? [{ id: s.id, reels, bet: s.bet, payout: s.payout }] : [];
+    return reels ? [{ id: s.id, reels, bet: s.bet, payout: s.payout + s.ladder, ladderSteps: s.ladderSteps }] : [];
   });
+  // Gewinn, der noch auf der Risikoleiter steht (z. B. nach dem Neuladen der Seite)
+  const ladderSpin = session?.ladderSpinId ? spins.find((s) => s.id === session.ladderSpinId) : undefined;
+  const initialLadder = ladderSpin ? { base: ladderSpin.payout, value: ladderSpin.payout + ladderSpin.ladder, bet: ladderSpin.bet, steps: ladderSpin.ladderSteps } : null;
   const maxBet = freeBank === null ? null : Math.max(0, Math.floor(freeBank / (MAX_MULTIPLIER - 1)));
 
   return (
@@ -91,6 +94,7 @@ export default async function CasinoPage() {
                 test={session.test}
                 initialReels={history[0]?.reels ?? DEFAULT_REELS}
                 initialHistory={history}
+                initialLadder={initialLadder}
               />
             ) : session?.status === "CASHOUT" ? (
               <EmptyState title={`Auszahlung von ${formatMoney(session.balance)} angefordert`}>

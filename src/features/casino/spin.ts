@@ -17,3 +17,8 @@ function drawSymbol(): SlotSymbol {
 export function drawReels(): Reels {
   return [drawSymbol(), drawSymbol(), drawSymbol()];
 }
+
+/** Risikoleiter: true = eine Stufe höher, false = Gewinn weg (50:50, kryptografischer Zufall). */
+export function drawLadder(): boolean {
+  return randomInt(2) === 1;
+}

@@ -21,6 +21,9 @@
   /* Spielhalle: laufende Walze und kurzes Nachfedern beim Anhalten */
   --animate-reel-spin: reel-spin 0.45s linear infinite;
   --animate-reel-stop: reel-stop 0.28s ease-out;
+  /* Risikoleiter: nächste Stufe (gold) und 0 (rot) blinken im Wechsel */
+  --animate-ladder-win: ladder-win 0.36s linear infinite;
+  --animate-ladder-lose: ladder-lose 0.36s linear infinite;
 
   @keyframes reel-spin {
     from {
@@ -28,6 +31,32 @@
     }
     to {
       transform: translateY(-50%);
+    }
+  }
+
+  @keyframes ladder-win {
+    0%,
+    49% {
+      background-color: color-mix(in oklab, var(--color-brass) 45%, transparent);
+      border-color: var(--color-brass);
+      color: var(--color-bone);
+    }
+    50%,
+    100% {
+      background-color: transparent;
+    }
+  }
+
+  @keyframes ladder-lose {
+    0%,
+    49% {
+      background-color: transparent;
+    }
+    50%,
+    100% {
+      background-color: color-mix(in oklab, var(--color-blood-bright) 40%, transparent);
+      border-color: var(--color-blood-bright);
+      color: var(--color-bone);
     }
   }
 

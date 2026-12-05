@@ -40,13 +40,14 @@ export async function getPlayerSummary(memberId: string) {
 /** Kennzahlen für die Verwaltung (ohne Testsessions). */
 export async function getCasinoStats() {
   const [spins, open, cashouts, kasse] = await Promise.all([
-    db.casinoSpin.aggregate({ where: { session: { test: false } }, _count: true, _sum: { bet: true, payout: true } }),
+    db.casinoSpin.aggregate({ where: { session: { test: false } }, _count: true, _sum: { bet: true, payout: true, ladder: true } }),
     db.casinoSession.aggregate({ where: { test: false, status: OPEN }, _count: { _all: true }, _sum: { balance: true } }),
     db.casinoSession.count({ where: { status: "CASHOUT" } }),
     db.transaction.groupBy({ by: ["type"], where: { category: "CASINO", status: "APPROVED" }, _sum: { amount: true } }),
   ]);
   const wagered = spins._sum.bet ?? 0;
-  const won = spins._sum.payout ?? 0;
+  // Gewinne inklusive Risikoleiter (dort kann auch etwas verloren gehen)
+  const won = (spins._sum.payout ?? 0) + (spins._sum.ladder ?? 0);
   return {
     spins: spins._count,
     wagered,
