@@ -73,6 +73,7 @@ export function SlotMachine({
   // Risikoleiter: aktueller Gewinn darauf, läuft gerade ein Drücken, wie ist sie ausgegangen
   const [ladder, setLadder] = useState<LadderState | null>(initialLadder);
   const [pressing, setPressing] = useState(false);
+  const [landing, setLanding] = useState<"win" | "lose" | null>(null);
   const [ladderEnd, setLadderEnd] = useState<"lost" | "top" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState(initialHistory);
@@ -176,29 +177,39 @@ export function SlotMachine({
     setAutoLeft(0);
   }
 
-  /** Risikoleiter drücken: der Server würfelt 50:50, ob sich der Gewinn verdoppelt oder weg ist. */
+  /**
+   * Risikoleiter anhalten (Knopf oder Leertaste). Wo das Licht stehen bleibt, würfelt der Server 50:50,
+   * nicht der Zeitpunkt des Drückens. Danach läuft es kurz langsamer weiter und bleibt auf dem Ergebnis stehen.
+   */
   async function pressLadder() {
     if (!ladder || busyRef.current) return;
     busyRef.current = true;
     setPressing(true);
     setError(null);
-    const minBlink = startTimer();
+    const reduced = reducedMotion();
+    const minSwing = startTimer();
     let res: LadderResult;
     try {
       res = await riskLadderAction();
     } catch {
       res = { ok: false, error: "Verbindung unterbrochen. Bitte noch einmal." };
     }
-    // Die Lichter laufen kurz zwischen nächster Stufe und 0 hin und her
-    await (reducedMotion() ? sleep(0) : minBlink(1100));
-    busyRef.current = false;
-    if (!mountedRef.current) return;
-    setPressing(false);
+    await (reduced ? sleep(0) : minSwing(1000));
     if (!res.ok) {
+      busyRef.current = false;
+      if (!mountedRef.current) return;
+      setPressing(false);
       setError(res.error);
       return;
     }
     const r = res;
+    // Licht bleibt auf der nächsten Stufe (gewonnen) oder auf 0 (verloren) stehen
+    if (mountedRef.current) setLanding(r.won ? "win" : "lose");
+    await sleep(reduced ? 400 : 800);
+    busyRef.current = false;
+    if (!mountedRef.current) return;
+    setLanding(null);
+    setPressing(false);
     setBalance(r.balance);
     setResult((prev) => prev && { ...prev, payout: r.value, ladderSteps: r.steps });
     setHistory((h) => (h.length === 0 ? h : [{ ...h[0], payout: r.value, ladderSteps: r.steps }, ...h.slice(1)]));
@@ -342,7 +353,7 @@ export function SlotMachine({
       </div>
 
       {showLadder && ladder && (
-        <RiskLadder ladder={ladder} pressing={pressing} onPress={pressLadder} onCollect={collectLadder} />
+        <RiskLadder ladder={ladder} pressing={pressing} landing={landing} onPress={pressLadder} onCollect={collectLadder} />
       )}
 
       {/* Einsatz und Drehen */}
@@ -466,28 +477,69 @@ export function SlotMachine({
 }
 
 /**
+ * Licht der Risikoleiter: springt zwischen nächster Stufe ("up") und 0 ("down") hin und her,
+ * solange die Leiter offen ist. Nach dem Drücken (slowing) wird es langsamer, bis das Ergebnis da ist.
+ */
+function useSwing(active: boolean, slowing: boolean) {
+  const [lit, setLit] = useState<"up" | "down">("up");
+  useEffect(() => {
+    if (!active) return;
+    let delay = 240;
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      setLit((l) => (l === "up" ? "down" : "up"));
+      if (slowing) delay = Math.min(delay * 1.2, 600);
+      timer = setTimeout(tick, delay);
+    };
+    timer = setTimeout(tick, delay);
+    return () => clearTimeout(timer);
+  }, [active, slowing]);
+  return lit;
+}
+
+/**
  * Risikoleiter nach einem Gewinn: unten 0, darüber die Stufen (jede doppelt so hoch).
- * Beim Drücken blinken die nächste Stufe und die 0 im Wechsel, bis der Server entschieden hat.
+ * Das Licht springt zwischen nächster Stufe und 0, bis man drückt; dann bleibt es auf dem Ergebnis stehen.
+ * Bei „weniger Bewegung“ im System springt nichts, das Ergebnis wird trotzdem angezeigt.
  */
 function RiskLadder({
   ladder,
   pressing,
+  landing,
   onPress,
   onCollect,
 }: {
   ladder: LadderState;
   pressing: boolean;
+  landing: "win" | "lose" | null;
   onPress: () => void;
   onCollect: () => void;
 }) {
   const rungs = ladderRungs(ladder.base, ladder.bet);
   const next = ladder.value * 2;
-  const rung = "flex h-7 items-center justify-center rounded border text-sm tabular-nums transition-colors";
+  const lit = useSwing(landing === null, pressing);
+  const rung = "flex h-7 items-center justify-center rounded border text-sm tabular-nums";
+  const upOn = "motion-safe:border-brass motion-safe:bg-brass/45 motion-safe:text-bone";
+  const downOn = "motion-safe:border-blood-bright motion-safe:bg-blood-bright/40 motion-safe:text-bone";
   return (
     <div className="rounded-lg border border-brass/40 bg-brass/5 p-3 sm:p-4" data-testid="ladder" aria-busy={pressing}>
       <div className="flex gap-4">
-        <ol className="flex w-28 shrink-0 flex-col-reverse gap-1 sm:w-36" aria-label="Risikoleiter">
-          <li className={cn(rung, "border-line text-ash", pressing && "motion-safe:animate-ladder-lose")}>0 $</li>
+        <ol
+          className="flex w-28 shrink-0 flex-col-reverse gap-1 sm:w-36"
+          aria-label="Risikoleiter"
+          data-lit={landing ? "" : lit}
+          data-landing={landing ?? ""}
+        >
+          <li
+            className={cn(
+              rung,
+              "border-line text-ash",
+              landing === "lose" && "border-blood-bright bg-blood-bright/50 font-semibold text-bone",
+              !landing && lit === "down" && downOn,
+            )}
+          >
+            0 $
+          </li>
           {rungs.map((value) => (
             <li
               key={value}
@@ -500,7 +552,8 @@ function RiskLadder({
                   : value < ladder.value
                     ? "border-line/40 text-ash/40"
                     : "border-line text-ash",
-                value === next && pressing && "motion-safe:animate-ladder-win",
+                value === next && landing === "win" && "border-brass bg-brass/60 font-semibold text-bone",
+                value === next && !landing && lit === "up" && upOn,
               )}
             >
               {formatMoney(value)}
@@ -511,8 +564,8 @@ function RiskLadder({
           <div>
             <p className="font-display text-lg text-bone">Risikoleiter</p>
             <p className="text-xs text-ash">
-              {LADDER_CHANCE === 0.5 ? "50:50" : `${Math.round(LADDER_CHANCE * 100)} %`}: {formatMoney(ladder.value)} verdoppeln auf{" "}
-              {formatMoney(next)} oder alles weg. Weiterdrehen nimmt den Gewinn automatisch.
+              Das Licht springt zwischen {formatMoney(next)} und 0 $. Drücken hält es an; wo es stehen bleibt, ist Zufall (
+              {LADDER_CHANCE === 0.5 ? "50:50" : `${Math.round(LADDER_CHANCE * 100)} % für oben`}). Weiterdrehen nimmt den Gewinn automatisch.
             </p>
           </div>
           <button type="button" onClick={onPress} disabled={pressing} className={buttonClasses("primary", "md", "w-full")} data-testid="ladder-risk">
