@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { ActionButton } from "@/components/ui/form";
 import { formatMoney, formatSignedMoney } from "@/lib/format";
@@ -28,6 +28,11 @@ function startTimer() {
   const started = performance.now();
   return (ms: number) => sleep(Math.max(0, ms - (performance.now() - started)));
 }
+
+const isSpace = (e: KeyboardEvent) => e.code === "Space" || e.key === " ";
+/** Tippt gerade jemand in ein Feld? Dann gehört die Leertaste dem Feld. */
+const isTyping = (target: EventTarget | null) =>
+  target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
 
 /** Wahlmöglichkeiten für Auto-Spin (Anzahl Drehs) */
 const AUTO_COUNTS = [10, 25, 50, 100];
@@ -209,6 +214,35 @@ export function SlotMachine({
     }
   }
 
+  // Leertaste drückt die Leiter hoch, solange sie zu sehen ist (Klicken geht genauso)
+  const showLadder = ladder !== null && !busy && !auto;
+  const spaceHandled = useRef(false);
+  const onSpace = useEffectEvent(() => {
+    void pressLadder();
+  });
+  useEffect(() => {
+    if (!showLadder) return;
+    function down(e: KeyboardEvent) {
+      if (!isSpace(e) || e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;
+      // Nicht scrollen und keinen fokussierten Knopf auslösen (z. B. „Drehen“ nach dem letzten Klick)
+      e.preventDefault();
+      spaceHandled.current = true;
+      if (!e.repeat) onSpace();
+    }
+    window.addEventListener("keydown", down);
+    return () => window.removeEventListener("keydown", down);
+  }, [showLadder]);
+  useEffect(() => {
+    // Auch das Loslassen abfangen, sonst klickt der Browser den fokussierten Knopf
+    function up(e: KeyboardEvent) {
+      if (!isSpace(e) || !spaceHandled.current) return;
+      e.preventDefault();
+      spaceHandled.current = false;
+    }
+    window.addEventListener("keyup", up);
+    return () => window.removeEventListener("keyup", up);
+  }, []);
+
   /** Gewinn nehmen: er ist schon im Guthaben, die Leiter verschwindet nur. */
   async function collectLadder() {
     if (!ladder || busyRef.current) return;
@@ -307,7 +341,7 @@ export function SlotMachine({
         </div>
       </div>
 
-      {ladder && !busy && !auto && (
+      {showLadder && ladder && (
         <RiskLadder ladder={ladder} pressing={pressing} onPress={pressLadder} onCollect={collectLadder} />
       )}
 
@@ -482,7 +516,16 @@ function RiskLadder({
             </p>
           </div>
           <button type="button" onClick={onPress} disabled={pressing} className={buttonClasses("primary", "md", "w-full")} data-testid="ladder-risk">
-            {pressing ? "Leiter läuft …" : "Leiter drücken"}
+            {pressing ? (
+              "Leiter läuft …"
+            ) : (
+              <>
+                Leiter drücken
+                <kbd className="ml-1 hidden rounded border border-bone/30 px-1.5 py-0.5 font-sans text-[0.65rem] font-normal text-bone/80 sm:inline">
+                  Leertaste
+                </kbd>
+              </>
+            )}
           </button>
           <button type="button" onClick={onCollect} disabled={pressing} className={buttonClasses("secondary", "md", "w-full")} data-testid="ladder-collect">
             {formatMoney(ladder.value)} nehmen
