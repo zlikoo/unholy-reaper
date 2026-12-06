@@ -23,6 +23,7 @@ import { getBalance, getDailySeries } from "@/features/treasury/queries";
 import { getApprovalThreshold } from "@/features/treasury/settings";
 import { db } from "@/lib/db";
 import { textContains } from "@/lib/search";
+import { CASINO_ENABLED } from "@/features/casino/access";
 import { getCasinoSettings } from "@/features/casino/settings";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import {
@@ -56,7 +57,7 @@ export default async function TreasuryPage({ searchParams }: PageProps<"/kasse">
   // Wer Clubbeitrag gezahlt hat, sehen nur President, Vice und Treasurer (Buchung und Betrag sehen alle).
   const seesDues = can(user, "dues.view");
   // Die Kategorie Spielhalle erst nach deren Freigabe im Filter anbieten
-  const casinoReleased = (await getCasinoSettings()).released;
+  const casinoReleased = CASINO_ENABLED && (await getCasinoSettings()).released;
 
   const where: Prisma.TransactionWhereInput = {
     ...(typeKey ? { type: TYPE_FILTER[typeKey] } : {}),

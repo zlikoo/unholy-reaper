@@ -252,6 +252,8 @@ Mitglieder, Ankäufe und den Steckbrief pflegt der Vorstand; Vorfälle melden da
 
 ## Spielhalle
 
+> **Zurzeit ausgeschaltet.** In `src/features/casino/access.ts` steht `CASINO_ENABLED = false`. Damit sieht niemand die Spielhalle, auch Treasurer und Admins nicht: kein Menüpunkt, kein Hinweis im Dashboard, die Seiten liefern 404 und alle Aktionen sind gesperrt. Sessions, Guthaben und Einstellungen bleiben gespeichert. Zum Einschalten auf `true` setzen und deployen.
+
 Unter „Spielhalle“ spielen Mitglieder an einer Slot-Maschine gegen die Clubkasse. Gespielt wird nur mit Guthaben, das vorher bezahlt wurde:
 
 1. Das Mitglied gibt Treasurer, President oder Vice das Geld. Die schalten unter „Spielhalle → Verwaltung“ eine Session mit diesem Betrag frei. Das bucht eine Einzahlung in die Kasse (Kategorie „Spielhalle“). Läuft schon eine Session, wird sie aufgeladen.

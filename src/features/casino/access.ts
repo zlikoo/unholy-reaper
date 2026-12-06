@@ -10,10 +10,20 @@ export type CasinoAccess = {
 };
 
 /**
+ * Hauptschalter: Solange das hier `false` ist, ist die Spielhalle für alle ausgeblendet,
+ * auch für Treasurer und Admins (kein Menüpunkt, Seiten liefern 404, Aktionen sind gesperrt).
+ * Guthaben, Sessions und Einstellungen bleiben in der Datenbank. Zum Einschalten auf `true` setzen.
+ */
+export const CASINO_ENABLED = false;
+
+const NO_ACCESS: CasinoAccess = { visible: false, play: false, manage: false };
+
+/**
  * Vor der Freigabe sieht nur der Treasurer (und Admins) die Spielhalle, zum Testen.
  * Danach spielen alle ab Prospect; Treasurer, President und Vice verwalten.
  */
 export function casinoAccess(actor: Actor, released: boolean): CasinoAccess {
+  if (!CASINO_ENABLED) return NO_ACCESS;
   if (!released) {
     const insider = actor.role === "TREASURER" || isAdmin(actor);
     return { visible: insider, play: insider, manage: insider };
