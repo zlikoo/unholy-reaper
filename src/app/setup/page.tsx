@@ -9,7 +9,7 @@ import { ActionForm, Field, Input, Select, SubmitButton } from "@/components/ui/
 import { PASSWORD_MIN_LENGTH } from "@/features/auth/password";
 import { setupAction } from "@/features/setup/actions";
 import { setupAvailable, setupCodeRequired } from "@/features/setup/status";
-import { ROLE_LABELS, ROLES } from "@/lib/labels";
+import { MEMBER_ROLES, ROLE_LABELS } from "@/lib/labels";
 
 export const metadata: Metadata = { title: "Ersteinrichtung" };
 
@@ -45,7 +45,7 @@ export default async function SetupPage() {
                 </Field>
                 <Field name="role" label="Dein Club-Rang" hint="Die Admin-Rechte gelten unabhängig vom Rang.">
                   <Select name="role" defaultValue="PRESIDENT">
-                    {ROLES.filter((r) => r !== "HANGAROUND").map((r) => (
+                    {MEMBER_ROLES.map((r) => (
                       <option key={r} value={r}>
                         {ROLE_LABELS[r]}
                       </option>

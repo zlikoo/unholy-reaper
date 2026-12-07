@@ -6,7 +6,7 @@ import type { Weapon } from "@/generated/prisma/client";
 import type { WeaponMovementType } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import { actionError, actionSuccess, noPermission, validationError, type ActionState } from "@/lib/action-state";
-import { memberDisplayName, WEAPON_KIND_LABELS } from "@/lib/labels";
+import { MEMBER_ROLES, memberDisplayName, WEAPON_KIND_LABELS } from "@/lib/labels";
 import { formToObject } from "@/lib/validation";
 import { collectChanges, describeChanges, logActivity } from "@/features/activity/log";
 import { can } from "@/features/auth/permissions";
@@ -200,7 +200,7 @@ export async function issueWeaponAction(weaponId: string, _prev: ActionState, fo
   }
 
   const member = await db.user.findUnique({ where: { id: data.memberId } });
-  if (!member || !member.active || !can(member, "club.view")) {
+  if (!member || !member.active || !MEMBER_ROLES.includes(member.role)) {
     return actionError("Ausgabe nur an aktive Mitglieder ab Prospect.", { memberId: ["Ungültig."] });
   }
   const fromLocker = await lockerName(weapon.lockerId);

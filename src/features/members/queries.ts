@@ -1,18 +1,18 @@
 import "server-only";
 import type { Role } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
-import { memberDisplayName, ROLES } from "@/lib/labels";
+import { MEMBER_ROLES, memberDisplayName, ROLES } from "@/lib/labels";
 
 export type MemberOption = { id: string; label: string };
 
 /**
  * Aktive Mitglieder für Auswahlfelder, sortiert nach Rang und Name.
  * `include`: IDs, die zusätzlich auftauchen sollen (z. B. inaktiver Besitzer eines Fahrzeugs).
- * `roles`: nur diese Ränge (Standard: alle außer Hangarounds).
+ * `roles`: nur diese Ränge (Standard: Mitglieder ab Prospect, ohne Hangarounds und Unity).
  */
 export async function getMemberOptions({
   include = [],
-  roles = ROLES.filter((r) => r !== "HANGAROUND"),
+  roles = MEMBER_ROLES,
 }: { include?: Array<string | null | undefined>; roles?: readonly Role[] } = {}): Promise<MemberOption[]> {
   const extra = include.filter((id): id is string => Boolean(id));
   const members = await db.user.findMany({

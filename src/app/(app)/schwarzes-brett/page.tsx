@@ -81,6 +81,7 @@ export default async function BoardPage({ searchParams }: PageProps<"/schwarzes-
               canPin={moderator}
               userId={user.id}
               now={now}
+              canRsvp={can(user, "board.rsvp")}
             />
           ))}
         </div>

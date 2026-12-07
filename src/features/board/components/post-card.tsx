@@ -21,6 +21,7 @@ export function PostCard({
   compact = false,
   userId,
   now,
+  canRsvp = true,
 }: {
   post: PostWithAuthor;
   canEdit?: boolean;
@@ -30,6 +31,8 @@ export function PostCard({
   userId?: string;
   /** Aktuelle Zeit (vom Server), um vergangene Termine zu erkennen */
   now?: Date;
+  /** Darf zu- oder absagen (Unity liest nur mit) */
+  canRsvp?: boolean;
 }) {
   return (
     <Card className={cn("relative overflow-hidden", post.pinned && "border-brass/40")}>
@@ -57,7 +60,7 @@ export function PostCard({
         )}
         <RichText text={post.content} className={compact ? "line-clamp-4" : undefined} />
         {post.eventAt && post.rsvps && userId && now && (
-          <RsvpPanel postId={post.id} open={post.eventAt >= now} rsvps={post.rsvps} userId={userId} compact={compact} />
+          <RsvpPanel postId={post.id} open={post.eventAt >= now} canRespond={canRsvp} rsvps={post.rsvps} userId={userId} compact={compact} />
         )}
         {(canEdit || canPin) && !compact && (
           <div className="flex flex-wrap gap-2 border-t border-line pt-3">

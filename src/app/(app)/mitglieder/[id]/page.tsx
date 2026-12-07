@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { RankBadge } from "@/components/ui/rank-badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { ActionForm, Field, Input, SubmitButton } from "@/components/ui/form";
-import { BackLink, DetailItem, Plate } from "@/components/ui/misc";
+import { Alert, BackLink, DetailItem, Plate } from "@/components/ui/misc";
 import { AccessDenied } from "@/components/ui/misc";
 import { PageHeader } from "@/components/ui/page-header";
 import {
@@ -20,7 +20,7 @@ import {
 } from "@/features/auth/permissions";
 import { PASSWORD_MIN_LENGTH } from "@/features/auth/password";
 import { requireUser } from "@/features/auth/session";
-import { resetMemberPasswordAction, updateMemberAction } from "@/features/members/actions";
+import { kickMemberAction, resetMemberPasswordAction, updateMemberAction } from "@/features/members/actions";
 import { MemberForm } from "@/features/members/components/member-form";
 import { getMemberOptions } from "@/features/members/queries";
 import { DuesBadge } from "@/features/dues/components/dues-badge";
@@ -72,6 +72,13 @@ export default async function MemberPage({ params }: PageProps<"/mitglieder/[id]
   const [coveredUntil, weeklyAmount] = showDues ? await Promise.all([getCoveredUntil(member.id), getDuesAmount()]) : [null, 0];
   const seesWarnings = can(user, "warnings.view");
   const openWarnings = seesWarnings ? (await getOpenCounts(member.id)).get(member.id) : undefined;
+  const canKick = editable && !isSelf && !member.kickedAt;
+  const lockersOwned = canKick ? await db.locker.count({ where: { ownerId: member.id } }) : 0;
+  const stillHolds = [
+    issuedWeapons.length > 0 && `${issuedWeapons.length} ${issuedWeapons.length === 1 ? "Waffe" : "Waffen"}`,
+    member.vehicles.length > 0 && `${member.vehicles.length} ${member.vehicles.length === 1 ? "Fahrzeug" : "Fahrzeuge"}`,
+    lockersOwned > 0 && `${lockersOwned} ${lockersOwned === 1 ? "Schließfach" : "Schließfächer"}`,
+  ].filter(Boolean);
 
   return (
     <>
@@ -82,12 +89,20 @@ export default async function MemberPage({ params }: PageProps<"/mitglieder/[id]
         actions={
           <div className="flex gap-2">
             <RankBadge role={member.role} isAdmin={member.isAdmin} />
-            {member.active ? <Badge tone="green">Aktiv</Badge> : <Badge tone="zinc">Inaktiv</Badge>}
+            {member.active ? <Badge tone="green">Aktiv</Badge> : member.kickedAt ? <Badge tone="red">Gekickt</Badge> : <Badge tone="zinc">Inaktiv</Badge>}
           </div>
         }
       />
 
-      <div className={editable ? "grid gap-6 xl:grid-cols-3" : "grid gap-6 md:grid-cols-2"}>
+      {member.kickedAt && (
+        <div className="mb-5" data-testid="member-kicked">
+          <Alert tone="error">
+            Am {formatDate(member.kickedAt)} aus dem Club geworfen{member.kickedReason ? `: ${member.kickedReason}` : "."}
+          </Alert>
+        </div>
+      )}
+
+      <div className={editable ? "grid grid-cols-1 gap-6 xl:grid-cols-3" : "grid grid-cols-1 gap-6 md:grid-cols-2"}>
         <div className={editable ? "space-y-6 xl:col-span-1" : "contents"}>
           <Card>
             <CardHeader title="Steckbrief" />
@@ -245,6 +260,32 @@ export default async function MemberPage({ params }: PageProps<"/mitglieder/[id]
                 </ActionForm>
               </CardBody>
             </Card>
+
+            {canKick && (
+              <Card className="border-blood/40" data-testid="member-kick">
+                <CardHeader
+                  title="Aus dem Club werfen"
+                  description="Das Konto wird deaktiviert und sofort auf allen Geräten abgemeldet. Kasse, Log und Verwarnungen bleiben erhalten. Rückgängig über „Bearbeiten“ → Aktiv."
+                />
+                <CardBody className="space-y-3">
+                  {stillHolds.length > 0 && (
+                    <Alert tone="info">Hat noch {stillHolds.join(", ")} vom Club eingetragen. Vorher einsammeln oder umtragen.</Alert>
+                  )}
+                  <ActionForm
+                    action={kickMemberAction.bind(null, member.id)}
+                    confirmMessage={`${member.roadName ?? member.name} wirklich aus dem Club werfen?`}
+                    className="flex flex-wrap items-start gap-3"
+                  >
+                    <Field name="reason" label="Grund (optional)" className="min-w-60 flex-1">
+                      <Input name="reason" maxLength={300} placeholder="z. B. Beschluss der Church vom …" />
+                    </Field>
+                    <SubmitButton variant="danger" pendingText="Kickt …" className="sm:mt-5">
+                      Kicken
+                    </SubmitButton>
+                  </ActionForm>
+                </CardBody>
+              </Card>
+            )}
           </div>
         )}
       </div>

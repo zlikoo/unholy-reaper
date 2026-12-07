@@ -20,7 +20,7 @@ import {
   SPONSOR_ROLES,
 } from "@/features/auth/permissions";
 import { destroyAllSessionsOf, requireUser } from "@/features/auth/session";
-import { createMemberSchema, memberSchema, phoneSchema, resetPasswordSchema } from "./schemas";
+import { createMemberSchema, kickSchema, memberSchema, phoneSchema, resetPasswordSchema } from "./schemas";
 
 /** Prüft den Sponsor: muss existieren, mindestens Fullpatch sein und darf nicht das Mitglied selbst sein. */
 async function checkSponsor(sponsorId: string | null, memberId?: string) {
@@ -131,7 +131,9 @@ export async function updateMemberAction(memberId: string, _prev: ActionState, f
   if (!sponsorCheck.ok) return actionError(sponsorCheck.error, { sponsorId: [sponsorCheck.error] });
 
   try {
-    await db.user.update({ where: { id: member.id }, data: { ...data, isAdmin: isAdminValue } });
+    // Wieder aktiv setzen hebt einen Kick auf.
+    const unkick = data.active && member.kickedAt ? { kickedAt: null, kickedReason: null } : {};
+    await db.user.update({ where: { id: member.id }, data: { ...data, isAdmin: isAdminValue, ...unkick } });
   } catch (error) {
     if (isUniqueViolation(error)) return actionError("Dieser Benutzername ist schon vergeben.", { username: ["Bereits vergeben."] });
     throw error;
@@ -144,7 +146,7 @@ export async function updateMemberAction(memberId: string, _prev: ActionState, f
     Telefon: [member.phone, data.phone],
     Rang: [ROLE_LABELS[member.role], ROLE_LABELS[data.role]],
     Beitritt: [formatDate(member.joinedAt), formatDate(data.joinedAt)],
-    Status: [member.active ? "aktiv" : "inaktiv", data.active ? "aktiv" : "inaktiv"],
+    Status: [member.kickedAt ? "gekickt" : member.active ? "aktiv" : "inaktiv", data.active ? "aktiv" : member.kickedAt ? "gekickt" : "inaktiv"],
     Admin: [member.isAdmin ? "ja" : "nein", isAdminValue ? "ja" : "nein"],
     Sponsor: [await sponsorLabel(member.sponsorId), sponsorCheck.label],
     Notizen: [member.notes, data.notes],
@@ -233,4 +235,43 @@ export async function resetMemberPasswordAction(
   });
 
   return actionSuccess("Neues Passwort gesetzt. Das Mitglied wurde auf allen Geräten abgemeldet.");
+}
+
+/**
+ * Mitglied aus dem Club werfen: Konto wird deaktiviert und auf allen Geräten abgemeldet, Admin-Rechte entfallen.
+ * Datum und Grund bleiben am Mitglied stehen; Kasse, Log und Verwarnungen bleiben unverändert.
+ * Rückgängig: in „Bearbeiten“ wieder auf aktiv setzen.
+ */
+export async function kickMemberAction(memberId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  const user = await requireUser();
+  if (!can(user, "members.accounts")) return noPermission();
+
+  const member = await db.user.findUnique({ where: { id: memberId } });
+  if (!member) return actionError("Mitglied nicht gefunden.");
+  if (member.id === user.id) return actionError("Du kannst dich nicht selbst kicken.");
+  if (!canEditMember(user, member)) return actionError(`Einen ${ROLE_LABELS[member.role]} kannst du nicht kicken.`);
+  if (member.kickedAt) return actionError("Das Mitglied ist schon gekickt.");
+
+  const parsed = kickSchema.safeParse(formToObject(formData));
+  if (!parsed.success) return validationError(parsed.error);
+  const { reason } = parsed.data;
+
+  await db.user.update({
+    where: { id: member.id },
+    data: { active: false, isAdmin: false, kickedAt: new Date(), kickedReason: reason },
+  });
+  await destroyAllSessionsOf(member.id);
+  await logActivity({
+    userId: user.id,
+    action: "member.kick",
+    entityType: "MEMBER",
+    entityId: member.id,
+    summary: `Mitglied „${member.name}“ aus dem Club geworfen${member.isAdmin ? " (Admin-Rechte entzogen)" : ""}${reason ? `: ${reason}` : ""}`,
+  });
+
+  revalidatePath("/mitglieder");
+  revalidatePath(`/mitglieder/${member.id}`);
+  revalidatePath("/notfall");
+  revalidatePath("/");
+  return actionSuccess(`${member.roadName ?? member.name} ist gekickt und wurde abgemeldet.`);
 }

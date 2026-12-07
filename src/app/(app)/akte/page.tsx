@@ -26,6 +26,7 @@ export default async function IntelPage({ searchParams }: PageProps<"/akte">) {
   const user = await requireUser();
   if (!can(user, "intel.view")) return <AccessDenied message="Die Akte sehen alle Vollmitglieder." />;
   const canEdit = can(user, "intel.manage");
+  const seesConfidential = can(user, "intel.confidential");
   const params = await searchParams;
 
   const [rows, map, placeRows] = await Promise.all([
@@ -33,14 +34,14 @@ export default async function IntelPage({ searchParams }: PageProps<"/akte">) {
       include: {
         turfs: { orderBy: { createdAt: "asc" }, select: { id: true, name: true, points: true } },
         // Vertrauliche Personen nur für den Vorstand (auch nicht in der Suche)
-        persons: { where: canEdit ? {} : { confidential: false }, select: { name: true, nickname: true, phone: true, vehicles: true } },
+        persons: { where: seesConfidential ? {} : { confidential: false }, select: { name: true, nickname: true, phone: true, vehicles: true } },
       },
       orderBy: { name: "asc" },
     }),
     getMapInfo(),
     // Vertrauliche Orte (z. B. eigene Verstecke) nur für den Vorstand
     db.mapPlace.findMany({
-      where: canEdit ? {} : { confidential: false },
+      where: seesConfidential ? {} : { confidential: false },
       select: { id: true, type: true, name: true, x: true, y: true, groupId: true, notes: true, confidential: true },
       orderBy: { createdAt: "asc" },
     }),

@@ -26,7 +26,7 @@ import { countPendingCashouts } from "@/features/casino/queries";
 import { getCasinoSettings } from "@/features/casino/settings";
 import { db } from "@/lib/db";
 import { formatDateTime, formatMoney, formatNumber } from "@/lib/format";
-import { POST_CATEGORY_LABELS, ROLE_LABELS, VEHICLE_STATUS_LABELS, VEHICLE_STATUS_TONES } from "@/lib/labels";
+import { MEMBER_ROLES, POST_CATEGORY_LABELS, ROLE_LABELS, VEHICLE_STATUS_LABELS, VEHICLE_STATUS_TONES } from "@/lib/labels";
 
 const author = { select: { name: true, roadName: true } } as const;
 
@@ -67,6 +67,7 @@ export default async function DashboardPage() {
     ]);
 
   const owesDues = isDuesMember({ role: user.role, active: true });
+  const canRsvp = can(user, "board.rsvp");
   const casino = casinoAccess(user, (await getCasinoSettings()).released);
   const [myCoveredUntil, weeklyAmount, duesRows, nextChurch, myOpenWarnings, radio, casinoCashouts] = await Promise.all([
     owesDues ? getCoveredUntil(user.id) : null,
@@ -89,7 +90,7 @@ export default async function DashboardPage() {
   const vehiclesBy = (status: string) => vehicleGroups.find((g) => g.status === status)?._count ?? 0;
   const weaponsBy = (status: string, kind?: string) =>
     weaponGroups.filter((g) => g.status === status && (!kind || g.kind === kind)).reduce((sum, g) => sum + (g._sum.quantity ?? 0), 0);
-  const activeMembers = memberGroups.filter((g) => g.role !== "HANGAROUND").reduce((sum, g) => sum + g._count, 0);
+  const activeMembers = memberGroups.filter((g) => MEMBER_ROLES.includes(g.role)).reduce((sum, g) => sum + g._count, 0);
   const prospects = memberGroups.find((g) => g.role === "PROSPECT")?._count ?? 0;
   const hangarounds = memberGroups.find((g) => g.role === "HANGAROUND")?._count ?? 0;
 
@@ -97,7 +98,7 @@ export default async function DashboardPage() {
     <>
       <PageHeader title="Dashboard" description={greeting} />
 
-      {!myPhone && user.role !== "HANGAROUND" && (
+      {!myPhone && MEMBER_ROLES.includes(user.role) && (
         <div className="mb-5" data-testid="phone-missing">
           <Alert tone="info">
             Trag deine Telefonnummer ein, damit du in den Notfallkontakten stehst.{" "}
@@ -208,7 +209,7 @@ export default async function DashboardPage() {
             ) : (
               <div className="grid gap-4 md:grid-cols-2">
                 {posts.map((post) => (
-                  <PostCard key={post.id} post={post} compact userId={user.id} now={now} />
+                  <PostCard key={post.id} post={post} compact userId={user.id} now={now} canRsvp={canRsvp} />
                 ))}
               </div>
             )}
@@ -303,7 +304,7 @@ export default async function DashboardPage() {
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <RsvpCounts rsvps={event.rsvps} />
-                      <RsvpButtons postId={event.id} mine={event.rsvps.find((r) => r.memberId === user.id)?.status ?? null} iconsOnly />
+                      {canRsvp && <RsvpButtons postId={event.id} mine={event.rsvps.find((r) => r.memberId === user.id)?.status ?? null} iconsOnly />}
                     </div>
                   </div>
                 </li>

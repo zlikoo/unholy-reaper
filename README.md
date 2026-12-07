@@ -112,6 +112,7 @@ Nach `npm run db:seed` gibt es diese Konten, alle mit dem Passwort `reaper123`:
 | smoke | Fullpatch (inaktiv, Login gesperrt) |
 | rookie | Prospect |
 | dust | Hangaround |
+| unity | Unity (Server-Team, nur lesen) |
 
 Der Seed bricht ab, wenn schon Mitglieder existieren. `npm run db:seed -- --force` löscht vorher **alle** Daten.
 
@@ -119,47 +120,54 @@ Für den echten Einsatz mit einer leeren Datenbank starten: Dev-Server stoppen, 
 
 ## Rechte
 
-Lesen dürfen alle ab Prospect. Hangarounds sind keine Mitglieder und sehen nur Dashboard, Schwarzes Brett (Aushänge „für alle“) und die Clubregeln.
+Lesen dürfen alle ab Prospect. Hangarounds sind keine Mitglieder und sehen nur Dashboard, Schwarzes Brett (Aushänge „für alle“) und die Clubregeln. **Unity** ist der Rang für den Admin des Servers, der das Tool kontrolliert: sieht alles, was der President sieht (außer dem Aktivitätslog), kann aber nichts ändern.
 
-| Bereich | Hangaround | Prospect | Fullpatch | Enforcer | Road Captain | Secretary/Treasurer | Sergeant at Arms | Vice | President | Admin |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Fahrzeuge anlegen, bearbeiten, ein-/auslagern | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Fahrzeuge löschen | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ | ✓ |
-| Waffen ausgeben, als verloren melden | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Waffen einlagern, Rückgaben annehmen, Posten bearbeiten | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
-| Waffen-Posten löschen | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
-| Schließfächer anlegen | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Miete eintragen (nur für das eigene Fach)³ | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Schließfächer bearbeiten, löschen, Zugriff ändern | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
-| Alle Schließfächer sehen (unabhängig von der Freigabe) | – | – | – | – | – | – | – | ✓ | ✓ | ✓ |
-| Preisliste sehen und Bestellung ausrechnen | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Rezepte anlegen, bearbeiten, löschen | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Funkkanäle ändern (Dashboard) | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Preisliste pflegen (Preise, Einträge, Kategorien) | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Kasse buchen und Buchungen löschen | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
-| Große Auszahlungen freigeben, Freigabegrenze ändern | – | – | – | – | – | ✓ | – | – | ✓ | ✓ |
-| Church-Protokolle lesen | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Church anlegen, Anwesenheit und Beschlüsse eintragen | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
-| Verwarnungen und Strikes aller Mitglieder sehen | – | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Verwarnungen und Strikes eintragen, bearbeiten, erledigen | – | – | – | ✓ | – | – | ✓ | ✓ | ✓ | ✓ |
-| Beitragsliste sehen (wer bis wann bezahlt hat) | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
-| Beiträge buchen, Wochenbeitrag ändern | – | – | – | – | – | ✓ | – | – | ✓ | ✓ |
-| Akte lesen (Gruppen, Turfs, Orte, Kartei) und Vorfälle melden | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Akte pflegen: Gruppen, Turfs, Orte, Karte, Mitglieder, Ankäufe; Vertrauliches sehen | – | – | – | ✓ | – | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Spielhalle: spielen (mit freigeschaltetem Guthaben)² | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Spielhalle: Guthaben freischalten, auszahlen, Einstellungen² | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
-| Notfallkontakte sehen (eigene Nummer im Profil eintragen kann jeder) | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Teilen-Link der Notfallkontakte (z. B. für EMS) erstellen, erneuern, sperren | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Mitglieder aufnehmen, Ränge vergeben, Passwörter zurücksetzen | – | – | – | – | – | – | – | ✓¹ | ✓ | ✓ |
-| Aushänge veröffentlichen (eigene bearbeiten) | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Alle Aushänge bearbeiten, anpinnen | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ | ✓ |
-| Aushänge „nur Officers“ sehen | – | – | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Clubregeln pflegen | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ |
-| Aktivitätslog einsehen | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
+| Bereich | Hangaround | Prospect | Fullpatch | Enforcer | Road Captain | Secretary/Treasurer | Sergeant at Arms | Vice | President | Unity | Admin |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Fahrzeuge anlegen, bearbeiten, ein-/auslagern | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ |
+| Fahrzeuge löschen | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ | – | ✓ |
+| Waffen ausgeben, als verloren melden | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ |
+| Waffen einlagern, Rückgaben annehmen, Posten bearbeiten | – | – | – | – | – | – | ✓ | ✓ | ✓ | – | ✓ |
+| Waffen-Posten löschen | – | – | – | – | – | – | ✓ | ✓ | ✓ | – | ✓ |
+| Schließfächer anlegen | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ |
+| Miete eintragen (nur für das eigene Fach)³ | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ |
+| Schließfächer bearbeiten, löschen, Zugriff ändern | – | – | – | – | – | – | ✓ | ✓ | ✓ | – | ✓ |
+| Alle Schließfächer sehen (unabhängig von der Freigabe) | – | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
+| Preisliste sehen und Bestellung ausrechnen | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Rezepte anlegen, bearbeiten, löschen | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ |
+| Funkkanäle ändern (Dashboard) | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ |
+| Preisliste pflegen (Preise, Einträge, Kategorien) | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ | – | ✓ |
+| Kasse buchen und Buchungen löschen | – | – | – | – | – | ✓ | – | ✓ | ✓ | – | ✓ |
+| Große Auszahlungen freigeben, Freigabegrenze ändern | – | – | – | – | – | ✓ | – | – | ✓ | – | ✓ |
+| Church-Protokolle lesen | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Church anlegen, Anwesenheit und Beschlüsse eintragen | – | – | – | – | – | ✓ | – | ✓ | ✓ | – | ✓ |
+| Verwarnungen und Strikes aller Mitglieder sehen | – | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Verwarnungen und Strikes eintragen, bearbeiten, erledigen | – | – | – | ✓ | – | – | ✓ | ✓ | ✓ | – | ✓ |
+| Beitragsliste sehen (wer bis wann bezahlt hat) | – | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ | ✓ |
+| Beiträge buchen, Wochenbeitrag ändern | – | – | – | – | – | ✓ | – | – | ✓ | – | ✓ |
+| Akte lesen (Gruppen, Turfs, Orte, Kartei) | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Vorfälle in der Akte melden (eigene bearbeiten) | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ |
+| Vertrauliches in der Akte sehen | – | – | – | ✓ | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Akte pflegen: Gruppen, Turfs, Orte, Karte, Mitglieder, Ankäufe | – | – | – | ✓ | – | ✓ | ✓ | ✓ | ✓ | – | ✓ |
+| Spielhalle: spielen (mit freigeschaltetem Guthaben)² | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ |
+| Spielhalle: Guthaben freischalten, auszahlen, Einstellungen² | – | – | – | – | – | ✓ | – | ✓ | ✓ | – | ✓ |
+| Notfallkontakte sehen (eigene Nummer im Profil eintragen kann jeder) | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Teilen-Link der Notfallkontakte (z. B. für EMS) erstellen, erneuern, sperren | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ | – | ✓ |
+| Mitglieder aufnehmen, Ränge vergeben, Passwörter zurücksetzen, kicken | – | – | – | – | – | – | – | ✓¹ | ✓ | – | ✓ |
+| Aushänge veröffentlichen (eigene bearbeiten) | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ |
+| Bei Terminen zu- oder absagen | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ |
+| Alle Aushänge bearbeiten, anpinnen | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ | – | ✓ |
+| Aushänge „nur Officers“ sehen | – | – | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Clubregeln pflegen | – | – | – | – | – | ✓ | – | ✓ | ✓ | – | ✓ |
+| Aktivitätslog einsehen | – | – | – | – | – | – | ✓ | ✓ | ✓ | – | ✓ |
 
-**Admin (IT)** ist kein Rang, sondern ein Häkchen am Mitglied: Es gibt alle Rechte, unabhängig vom Club-Rang (z. B. „Fullpatch + Admin“). Admins dürfen auch ihren eigenen Rang ändern; das eigene Admin-Häkchen entziehen kann man sich nicht selbst. Der Vice President sieht alles, was der President sieht (auch Beitragsliste und alle Schließfächer). ¹ Der Vice vergibt weder den Rang President noch das Admin-Häkchen und kann President- und Admin-Konten nicht bearbeiten (auch kein Passwort-Reset). ² Erst nach der Freigabe der Spielhalle; vorher sieht sie nur der Treasurer (und Admins). ³ Jeder nur für das Fach, das auf ihn läuft; Admins für alle (zum Korrigieren).
+**Admin (IT)** ist kein Rang, sondern ein Häkchen am Mitglied: Es gibt alle Rechte, unabhängig vom Club-Rang (z. B. „Fullpatch + Admin“). Admins dürfen auch ihren eigenen Rang ändern; das eigene Admin-Häkchen entziehen kann man sich nicht selbst. Der Vice President sieht alles, was der President sieht (auch Beitragsliste und alle Schließfächer). ¹ Der Vice vergibt weder die Ränge President und Unity noch das Admin-Häkchen und kann President-, Unity- und Admin-Konten nicht bearbeiten oder kicken (auch kein Passwort-Reset). ² Erst nach der Freigabe der Spielhalle; vorher sieht sie nur der Treasurer (und Admins). ³ Jeder nur für das Fach, das auf ihn läuft; Admins für alle (zum Korrigieren).
 
 Zusätzliche Regeln bei Mitgliedern: Nur der President vergibt den Rang President und bearbeitet President-Konten. Niemand kann den eigenen Rang ändern oder sich selbst deaktivieren. Deaktivierte Mitglieder werden sofort abgemeldet.
+
+Unity-Konten zahlen keine Beiträge und stehen nicht in Notfallkontakten, Church-Anwesenheit und Auswahllisten (Fahrzeugbesitzer, Waffenausgabe, Sponsor).
+
+**Kicken:** Auf der Seite eines Mitglieds unter „Aus dem Club werfen“ (President, Vice, Admins; mit Grund, freiwillig). Das Konto wird deaktiviert und sofort abgemeldet, ein Admin-Häkchen fällt weg. Datum und Grund stehen beim Mitglied, im Log und in der Mitgliederliste (Filter „Gekickt“). Kasse, Log und Verwarnungen bleiben erhalten. Hält das Mitglied noch Waffen, Fahrzeuge oder ein Schließfach, zeigt die Seite das vorher an. Rückgängig: unter „Bearbeiten“ wieder auf aktiv setzen.
 
 Alle Rechte stehen an einer Stelle: `src/features/auth/permissions.ts`. Jede Seite und jede Server Action prüft sie serverseitig, die Buttons in der Oberfläche werden nur zusätzlich ausgeblendet.
 

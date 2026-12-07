@@ -2,13 +2,13 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import type { Role } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
-import { ROLES } from "@/lib/labels";
+import { MEMBER_ROLES, ROLES } from "@/lib/labels";
 import { duesStatus, type DuesStatus } from "./status";
 
 type Client = Prisma.TransactionClient | typeof db;
 
-/** Beitragspflichtig sind alle aktiven Mitglieder ab Prospect (Hangarounds nicht). */
-export const DUES_ROLES: readonly Role[] = ROLES.filter((r) => r !== "HANGAROUND");
+/** Beitragspflichtig sind alle aktiven Mitglieder ab Prospect (Hangarounds und Unity nicht). */
+export const DUES_ROLES: readonly Role[] = MEMBER_ROLES;
 
 export function isDuesMember(member: { role: Role; active: boolean }) {
   return member.active && DUES_ROLES.includes(member.role);

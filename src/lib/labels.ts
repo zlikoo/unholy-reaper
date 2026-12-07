@@ -32,7 +32,11 @@ export const ROLES: Role[] = [
   Role.MEMBER,
   Role.PROSPECT,
   Role.HANGAROUND,
+  Role.UNITY,
 ];
+
+/** Club-Mitglieder ab Prospect: ohne Hangarounds und ohne Unity (Server-Team, nur lesend). */
+export const MEMBER_ROLES: Role[] = ROLES.filter((r) => r !== Role.HANGAROUND && r !== Role.UNITY);
 
 export const ROLE_LABELS: Record<Role, string> = {
   PRESIDENT: "President",
@@ -44,6 +48,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   MEMBER: "Fullpatch",
   PROSPECT: "Prospect",
   HANGAROUND: "Hangaround",
+  UNITY: "Unity",
 };
 
 export const ROLE_TONES: Record<Role, BadgeTone> = {
@@ -56,6 +61,7 @@ export const ROLE_TONES: Record<Role, BadgeTone> = {
   MEMBER: "bone",
   PROSPECT: "blue",
   HANGAROUND: "zinc",
+  UNITY: "violet",
 };
 
 export const VEHICLE_TYPES: VehicleType[] = [VehicleType.MOTORCYCLE, VehicleType.CAR, VehicleType.OTHER];

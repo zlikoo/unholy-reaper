@@ -23,6 +23,8 @@ enum Role {
   MEMBER
   PROSPECT
   HANGAROUND
+  /// Server-Team (Unity): sieht alles, was der President sieht, ändert aber nichts
+  UNITY
 }
 
 enum VehicleType {
@@ -141,6 +143,9 @@ model User {
   phone        String?
   role         Role     @default(PROSPECT)
   active       Boolean  @default(true)
+  /// Aus dem Club geworfen: wann und warum (gekickte Mitglieder sind immer inaktiv)
+  kickedAt     DateTime?
+  kickedReason String?
   /// Admin (IT): alle Rechte in der App, unabhängig vom Club-Rang
   isAdmin      Boolean  @default(false)
   joinedAt     DateTime @default(now())

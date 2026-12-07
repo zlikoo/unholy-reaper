@@ -326,7 +326,7 @@ export async function deletePurchaseAction(purchaseId: string): Promise<ActionSt
 /** Vorfälle melden darf jedes Vollmitglied; ändern und löschen der Vorstand oder wer ihn gemeldet hat. */
 export async function saveIncidentAction(groupId: string, incidentId: string | null, _prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user, "intel.view")) return noPermission();
+  if (!can(user, "intel.report")) return noPermission();
   const manage = can(user, "intel.manage");
   const name = await groupName(groupId);
   if (!name) return actionError("Gruppe nicht gefunden.");
@@ -356,7 +356,7 @@ export async function saveIncidentAction(groupId: string, incidentId: string | n
 
 export async function deleteIncidentAction(incidentId: string): Promise<ActionState> {
   const user = await requireUser();
-  if (!can(user, "intel.view")) return noPermission();
+  if (!can(user, "intel.report")) return noPermission();
   const incident = await db.intelIncident.findUnique({ where: { id: incidentId }, include: { group: { select: { name: true } } } });
   if (!incident) return actionError("Vorfall nicht gefunden.");
   if (!can(user, "intel.manage") && incident.createdById !== user.id) return noPermission();

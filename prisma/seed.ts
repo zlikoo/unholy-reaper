@@ -109,6 +109,7 @@ async function main() {
     { key: "smoke", username: "smoke", phone: "555-0150", name: "Jesse Carter", roadName: "Smoke", role: "MEMBER", joinedDaysAgo: 200, active: false, notes: "Seit Oktober inaktiv (Charakter pausiert)." },
     { key: "rookie", username: "rookie", name: "Kid Morales", roadName: "Rookie", role: "PROSPECT", joinedDaysAgo: 21, notes: "Prospect seit drei Wochen.", sponsor: "spoke" },
     { key: "dust", username: "dust", phone: "555-0199", name: "Danny Reyes", roadName: "Dust", role: "HANGAROUND", joinedDaysAgo: 6, notes: "Hilft in der Werkstatt aus.", sponsor: "rust" },
+    { key: "unity", username: "unity", name: "Sam Becker", roadName: "Unity", role: "UNITY", joinedDaysAgo: 2, notes: "Server-Team (Unity): sieht alles wie der President, ändert nichts." },
   ];
 
   const users: Record<string, { id: string; name: string }> = {};

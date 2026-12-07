@@ -1,8 +1,8 @@
 import type { Role } from "@/generated/prisma/enums";
 import { OFFICER_ROLES } from "@/features/auth/permissions";
-import { ROLE_LABELS, ROLES } from "@/lib/labels";
+import { MEMBER_ROLES, ROLE_LABELS, ROLES } from "@/lib/labels";
 
-const MEMBERS = ROLES.filter((r) => r !== "HANGAROUND");
+const MEMBERS = MEMBER_ROLES;
 const FULLPATCH_AND_UP = MEMBERS.filter((r) => r !== "PROSPECT");
 
 /** Kurzfassung der Freigaben, z. B. "alle Mitglieder", "ab Fullpatch" oder "President, Vice President". */

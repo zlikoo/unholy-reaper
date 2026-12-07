@@ -24,7 +24,7 @@ export default async function BuyingPricesPage({ searchParams }: PageProps<"/akt
   const q = getParam(await searchParams, "q");
 
   const rows = await db.intelPurchase.findMany({
-    where: { ...(manage ? {} : { confidential: false }), ...(q ? { OR: [{ item: textContains(q) }, { group: { name: textContains(q) } }] } : {}) },
+    where: { ...(can(user, "intel.confidential") ? {} : { confidential: false }), ...(q ? { OR: [{ item: textContains(q) }, { group: { name: textContains(q) } }] } : {}) },
     include: { group: { select: { id: true, name: true, color: true, color2: true } } },
   });
   const byItem = new Map<string, typeof rows>();

@@ -3,7 +3,7 @@ import { ActionForm, Checkbox, Field, Input, Select, SubmitButton, Textarea } fr
 import type { ActionState } from "@/lib/action-state";
 import { toDateInputValue } from "@/lib/dates";
 import { formatDate } from "@/lib/format";
-import { ROLE_LABELS, ROLES } from "@/lib/labels";
+import { MEMBER_ROLES, ROLE_LABELS } from "@/lib/labels";
 
 type LockerDefaults = {
   name: string;
@@ -36,7 +36,7 @@ export function LockerForm({
   canSetPaid: boolean;
   submitLabel: string;
 }) {
-  const selectable = ROLES.filter((r) => r !== "HANGAROUND");
+  const selectable = MEMBER_ROLES;
   const defaultRoles = locker?.roles ?? ["PRESIDENT", "VICE_PRESIDENT", "SERGEANT_AT_ARMS", currentRole];
 
   return (

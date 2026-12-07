@@ -27,6 +27,9 @@ export const phoneField = optionalText("Die Telefonnummer", 20).refine(
 
 export const phoneSchema = z.object({ phone: phoneField });
 
+/** Kick: Grund ist freiwillig, steht aber im Log und beim Mitglied. */
+export const kickSchema = z.object({ reason: optionalText("Der Grund", 300) });
+
 export const memberSchema = z.object({
   username: usernameField,
   name: requiredText("Name", 80),

@@ -120,7 +120,7 @@ export async function togglePinAction(postId: string): Promise<ActionState> {
 export async function setRsvpAction(postId: string, status: RsvpStatus | null): Promise<ActionState> {
   const user = await requireUser();
   const post = await db.post.findUnique({ where: { id: postId }, select: { id: true, audience: true, eventAt: true } });
-  if (!post || !visibleAudiences(user).includes(post.audience)) return noPermission();
+  if (!post || !visibleAudiences(user).includes(post.audience) || !can(user, "board.rsvp")) return noPermission();
   if (!post.eventAt) return actionError("Dieser Aushang ist kein Termin.");
   if (post.eventAt.getTime() < Date.now()) return actionError("Der Termin hat schon begonnen.");
   if (status !== null && !RSVP_STATUSES.includes(status)) return actionError("Ungültige Antwort.");

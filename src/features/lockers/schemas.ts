@@ -32,9 +32,9 @@ export const lockerSchema = z.object({
   ),
   roles: z
     .array(z.enum(ROLES as [(typeof ROLES)[number], ...(typeof ROLES)[number][]]))
-    // President und Vice haben immer Zugriff (Admins sehen ohnehin alles), Hangarounds nie.
+    // President und Vice haben immer Zugriff (Admins und Unity sehen ohnehin alles), Hangarounds nie.
     .transform((roles) => [
-      ...new Set([...roles.filter((r) => r !== "HANGAROUND"), "PRESIDENT" as const, "VICE_PRESIDENT" as const]),
+      ...new Set([...roles.filter((r) => r !== "HANGAROUND" && r !== "UNITY"), "PRESIDENT" as const, "VICE_PRESIDENT" as const]),
     ]),
 });
 

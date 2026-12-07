@@ -5,7 +5,8 @@ import { memberDisplayName, ROLES } from "@/lib/labels";
 import { PERMISSIONS } from "@/features/auth/permissions";
 
 /** Stimmberechtigt und in der Anwesenheitsliste: alle, die die Church sehen (ab Fullpatch). */
-export const CHURCH_ROLES: readonly Role[] = PERMISSIONS["church.view"];
+/** Wer in der Anwesenheit steht: Vollmitglieder (Unity liest nur mit). */
+export const CHURCH_ROLES: readonly Role[] = PERMISSIONS["church.view"].filter((r) => r !== "UNITY");
 
 export type ChurchMember = { id: string; label: string; role: Role; active: boolean };
 

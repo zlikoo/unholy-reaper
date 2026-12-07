@@ -22,7 +22,7 @@ import {
 import { IssueForm, LostForm, ReturnForm, WeaponEditForm } from "@/features/weapons/components/weapon-forms";
 import { db } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
-import { memberDisplayName, ROLES, WEAPON_MOVEMENT_LABELS, WEAPON_STATUS_LABELS, WEAPON_STATUS_TONES } from "@/lib/labels";
+import { memberDisplayName, WEAPON_MOVEMENT_LABELS, WEAPON_STATUS_LABELS, WEAPON_STATUS_TONES } from "@/lib/labels";
 
 export const metadata: Metadata = { title: "Waffe" };
 
@@ -52,7 +52,7 @@ export default async function WeaponPage({ params }: PageProps<"/waffenlager/[id
     }),
     canStock ? getLockerOptions(user) : Promise.resolve([]),
     canEdit && weapon.status === "IN_STOCK"
-      ? getMemberOptions({ roles: ROLES.filter((r) => r !== "HANGAROUND") })
+      ? getMemberOptions()
       : Promise.resolve([]),
     weapon.status === "ISSUED"
       ? db.weaponMovement.findFirst({ where: { weaponId: weapon.id, type: "ISSUE" }, orderBy: { date: "desc" } })

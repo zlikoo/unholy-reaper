@@ -24,6 +24,7 @@ export const metadata: Metadata = { title: "Mitglieder" };
 const STATUS_OPTIONS = [
   { value: "aktiv", label: "Aktiv" },
   { value: "inaktiv", label: "Inaktiv" },
+  { value: "gekickt", label: "Gekickt" },
 ];
 
 export default async function MembersPage({ searchParams }: PageProps<"/mitglieder">) {
@@ -36,7 +37,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/mitglied
 
   const where: Prisma.UserWhereInput = {
     ...(role ? { role } : {}),
-    ...(status === "aktiv" ? { active: true } : status === "inaktiv" ? { active: false } : {}),
+    ...(status === "aktiv" ? { active: true } : status === "inaktiv" ? { active: false } : status === "gekickt" ? { kickedAt: { not: null } } : {}),
     ...(q
       ? { OR: [{ name: textContains(q) }, { roadName: textContains(q) }, { username: textContains(q) }] }
       : {}),
@@ -96,7 +97,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/mitglied
                     </div>
                     <RankBadge role={m.role} isAdmin={m.isAdmin} />
                   </div>
-                  {!m.active && <p className="mt-2 text-xs text-ash">Inaktiv</p>}
+                  {!m.active && <p className="mt-2 text-xs text-ash">{m.kickedAt ? `Gekickt am ${formatDate(m.kickedAt)}` : "Inaktiv"}</p>}
                   {m.notes && <p className="mt-2 line-clamp-2 text-sm text-ash">{m.notes}</p>}
                 </Card>
               </Link>
@@ -132,7 +133,15 @@ export default async function MembersPage({ searchParams }: PageProps<"/mitglied
                       <RankBadge role={m.role} isAdmin={m.isAdmin} />
                     </TD>
                     <TD className="whitespace-nowrap text-ash">{formatDate(m.joinedAt)}</TD>
-                    <TD>{m.active ? <span className="text-sm text-ash">aktiv</span> : <Badge tone="zinc">Inaktiv</Badge>}</TD>
+                    <TD>
+                      {m.active ? (
+                        <span className="text-sm text-ash">aktiv</span>
+                      ) : m.kickedAt ? (
+                        <Badge tone="red">Gekickt</Badge>
+                      ) : (
+                        <Badge tone="zinc">Inaktiv</Badge>
+                      )}
+                    </TD>
                     <TD className="max-w-xs truncate text-ash" title={m.notes ?? undefined}>
                       {m.notes ?? "–"}
                     </TD>

@@ -123,7 +123,9 @@ export default async function ProfilePage() {
           <CardHeader
             title="Telefonnummer"
             description={
-              member.role === "HANGAROUND"
+              member.role === "UNITY"
+                ? "Unity-Konten stehen nicht in den Notfallkontakten. Leer lassen und speichern entfernt sie."
+                : member.role === "HANGAROUND"
                 ? "Kommt in die Notfallkontakte, sobald du Prospect bist. Leer lassen und speichern entfernt sie."
                 : "Steht in den Notfallkontakten, die alle ab Prospect sehen. Leer lassen und speichern entfernt sie."
             }

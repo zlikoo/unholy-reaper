@@ -9,13 +9,17 @@
 // Enforcer: kein Vorstand. Fullpatch-Rechte plus Verwarnungen (Sicherheit, Disziplin,
 //   Durchsetzung der Clubregeln, handelt auf Anweisung des Vorstands).
 // Vice President: sieht alles, was der President sieht (auch Beiträge und alle Schließfächer).
+// Unity: Admin des Servers, kein Club-Mitglied, kontrolliert das Tool. Sieht alles, was der President
+//   sieht (außer dem Aktivitätslog), ändert aber nichts (keine Buchungen, Zusagen oder Vorfälle).
+//   Zahlt keine Beiträge, steht nicht in Notfallkontakten, Church-Anwesenheit und Auswahllisten.
+//   Vergeben und bearbeiten dürfen den Rang nur President und Admins.
 // Admin (IT): kein Rang, sondern ein Häkchen am Mitglied. Gibt alle Rechte, unabhängig vom
 //   Club-Rang (z. B. Fullpatch + Admin). Admin-Konten bearbeiten und das Häkchen vergeben
 //   dürfen nur Admins und der President.
 import type { PostAudience } from "@/generated/prisma/enums";
 import { Role } from "@/generated/prisma/enums";
 
-const { PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER, ROAD_CAPTAIN, ENFORCER, MEMBER, PROSPECT, HANGAROUND } = Role;
+const { PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER, ROAD_CAPTAIN, ENFORCER, MEMBER, PROSPECT, HANGAROUND, UNITY } = Role;
 
 const FULL_MEMBERS = [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER, ROAD_CAPTAIN, ENFORCER, MEMBER] as const;
 
@@ -24,7 +28,7 @@ export type Actor = { role: Role; isAdmin?: boolean | null };
 
 export const PERMISSIONS = {
   /** Club-Interna lesen: Fahrzeuge, Kasse, Waffenlager, Schließfächer, Mitglieder */
-  "club.view": [...FULL_MEMBERS, PROSPECT],
+  "club.view": [...FULL_MEMBERS, PROSPECT, UNITY],
   /** Fahrzeuge anlegen, bearbeiten, ein- und auslagern */
   "vehicles.edit": FULL_MEMBERS,
   /** Fahrzeuge löschen */
@@ -45,6 +49,8 @@ export const PERMISSIONS = {
   "lockers.create": [...FULL_MEMBERS, PROSPECT],
   /** Schließfächer bearbeiten, löschen, Zugriff ändern (nur für Fächer, die man selbst sehen darf) */
   "lockers.manage": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS],
+  /** Bei Terminen am Schwarzen Brett zu- oder absagen (alle außer Unity) */
+  "board.rsvp": [...FULL_MEMBERS, PROSPECT, HANGAROUND],
   /** Aushänge am Schwarzen Brett veröffentlichen und eigene bearbeiten */
   "board.post": FULL_MEMBERS,
   /** Alle Aushänge bearbeiten, löschen und anpinnen */
@@ -58,24 +64,28 @@ export const PERMISSIONS = {
   /** Freigabegrenze ändern */
   "treasury.settings": [PRESIDENT, TREASURER],
   /** Beitragsliste sehen: wer bis wann bezahlt hat */
-  "dues.view": [PRESIDENT, VICE_PRESIDENT, TREASURER],
+  "dues.view": [PRESIDENT, VICE_PRESIDENT, TREASURER, UNITY],
   /** Beiträge buchen, löschen, Wochenbeitrag ändern */
   "dues.manage": [PRESIDENT, TREASURER],
   /** Church-Protokolle lesen */
-  "church.view": FULL_MEMBERS,
+  "church.view": [...FULL_MEMBERS, UNITY],
   /** Church anlegen, Anwesenheit, Protokoll und Beschlüsse pflegen (Secretary dokumentiert) */
   "church.manage": [PRESIDENT, VICE_PRESIDENT, TREASURER],
   /** Verwarnungen und Strikes aller Mitglieder einsehen */
-  "warnings.view": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER, ROAD_CAPTAIN, ENFORCER],
+  "warnings.view": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER, ROAD_CAPTAIN, ENFORCER, UNITY],
   /** Verwarnungen anlegen und bearbeiten (Sergeant at Arms untersucht Regelverstöße, Enforcer setzt sie durch) */
   "warnings.manage": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, ENFORCER],
   /** Spielhalle: mit freigeschaltetem Guthaben an der Slot-Maschine spielen (erst nach der Freigabe, siehe casino/access.ts) */
   "casino.play": [...FULL_MEMBERS, PROSPECT],
   /** Spielhalle: Sessions freischalten (Geld angenommen), Gewinne auszahlen, Statistik, Einstellungen */
   "casino.manage": [PRESIDENT, VICE_PRESIDENT, TREASURER],
-  /** Akte lesen (Gruppen, Turfs, Kartei) und Vorfälle melden */
-  "intel.view": FULL_MEMBERS,
-  /** Akte pflegen (Vorstand): Gruppen, Turfs, Karte, Mitglieder, Ankäufe; sieht vertrauliche Einträge */
+  /** Akte lesen (Gruppen, Turfs, Kartei) */
+  "intel.view": [...FULL_MEMBERS, UNITY],
+  /** Vorfälle in der Akte melden und eigene bearbeiten */
+  "intel.report": FULL_MEMBERS,
+  /** Vertrauliche Einträge der Akte sehen (Personen, Orte, Vorfälle, Ankäufe) */
+  "intel.confidential": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, ENFORCER, TREASURER, UNITY],
+  /** Akte pflegen (Vorstand): Gruppen, Turfs, Karte, Mitglieder, Ankäufe; Vorfälle anderer bearbeiten */
   "intel.manage": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, ENFORCER, TREASURER],
   /** Teilen-Link der Notfallkontakte (z. B. für EMS) erstellen, erneuern und sperren */
   "emergency.share": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER],
@@ -106,9 +116,9 @@ export function canPayLocker(actor: Actor & { id: string }, ownerId: string | nu
   return isAdmin(actor) || (ownerId !== null && ownerId === actor.id);
 }
 
-/** President, Vice President und Admins sehen alle Schließfächer, unabhängig von deren Freigaben. */
+/** President, Vice President, Unity und Admins sehen alle Schließfächer, unabhängig von deren Freigaben. */
 export function seesAllLockers(actor: Actor) {
-  return actor.role === PRESIDENT || actor.role === VICE_PRESIDENT || isAdmin(actor);
+  return actor.role === PRESIDENT || actor.role === VICE_PRESIDENT || actor.role === UNITY || isAdmin(actor);
 }
 
 /** Officers des Clubs (für Aushänge "nur Officers"). */
@@ -123,7 +133,7 @@ export function isOfficer(role: Role) {
 
 /** Welche Aushänge jemand am Schwarzen Brett sieht. */
 export function visibleAudiences(actor: Actor): PostAudience[] {
-  if (isAdmin(actor) || isOfficer(actor.role)) return ["ALL", "PROSPECTS", "MEMBERS", "OFFICERS"];
+  if (isAdmin(actor) || isOfficer(actor.role) || actor.role === UNITY) return ["ALL", "PROSPECTS", "MEMBERS", "OFFICERS"];
   if (actor.role === HANGAROUND) return ["ALL"];
   if (actor.role === PROSPECT) return ["ALL", "PROSPECTS"];
   return ["ALL", "PROSPECTS", "MEMBERS"];
@@ -139,15 +149,15 @@ function isTopLevel(actor: Actor) {
 /** Welche Ränge jemand beim Anlegen oder Ändern vergeben darf. */
 export function assignableRoles(editor: Actor, allRoles: readonly Role[]): Role[] {
   if (isTopLevel(editor)) return [...allRoles];
-  if (editor.role === VICE_PRESIDENT) return allRoles.filter((r) => r !== PRESIDENT);
+  if (editor.role === VICE_PRESIDENT) return allRoles.filter((r) => r !== PRESIDENT && r !== UNITY);
   return [];
 }
 
 /** Darf `editor` das Konto von `target` bearbeiten (Stammdaten, Passwort, Status)? */
 export function canEditMember(editor: Actor, target: Actor) {
   if (isTopLevel(editor)) return true;
-  // Der Vice kann President- und Admin-Konten nicht bearbeiten (auch kein Passwort-Reset).
-  if (editor.role === VICE_PRESIDENT) return target.role !== PRESIDENT && !isAdmin(target);
+  // Der Vice kann President-, Unity- und Admin-Konten nicht bearbeiten (auch kein Passwort-Reset).
+  if (editor.role === VICE_PRESIDENT) return target.role !== PRESIDENT && target.role !== UNITY && !isAdmin(target);
   return false;
 }
 

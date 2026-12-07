@@ -58,6 +58,7 @@ export function RsvpButtons({ postId, mine, iconsOnly = false }: { postId: strin
 export function RsvpPanel({
   postId,
   open,
+  canRespond = true,
   rsvps,
   userId,
   compact = false,
@@ -65,6 +66,8 @@ export function RsvpPanel({
   postId: string;
   /** Termin liegt noch in der Zukunft: Antworten möglich */
   open: boolean;
+  /** Eigene Antwort möglich (Unity liest nur mit) */
+  canRespond?: boolean;
   rsvps: RsvpEntry[];
   userId: string;
   compact?: boolean;
@@ -76,7 +79,7 @@ export function RsvpPanel({
         <p className="text-xs font-medium text-ash">{open ? "Zusagen" : "Termin vorbei"}</p>
         <RsvpCounts rsvps={rsvps} />
       </div>
-      {open && <RsvpButtons postId={postId} mine={mine} />}
+      {open && canRespond && <RsvpButtons postId={postId} mine={mine} />}
       {!compact && rsvps.length > 0 && (
         <dl className="space-y-1 text-xs">
           {RSVP_STATUSES.map((status) => {

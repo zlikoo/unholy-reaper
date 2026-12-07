@@ -57,8 +57,9 @@ export default async function KarteiPage({ params }: PageProps<"/akte/gruppen/[i
   if (!can(user, "intel.view")) return <AccessDenied message="Die Akte sehen alle Vollmitglieder." />;
   const manage = can(user, "intel.manage");
   const { id } = await params;
-  // Vertrauliches sieht nur der Vorstand
-  const visible = manage ? {} : { confidential: false };
+  const canReport = can(user, "intel.report");
+  // Vertrauliches sieht nur der Vorstand (und Unity)
+  const visible = can(user, "intel.confidential") ? {} : { confidential: false };
 
   const group = await db.intelGroup.findUnique({
     where: { id },
@@ -327,11 +328,13 @@ export default async function KarteiPage({ params }: PageProps<"/akte/gruppen/[i
           {/* Vorfälle */}
           <Card>
             <CardHeader title="Vorfälle" description="Neueste zuerst. Änderungen am Verhältnis stehen automatisch hier." />
-            <CardBody className="border-b border-line">
-              <Disclosure summary="Vorfall melden">
-                <IncidentForm action={saveIncidentAction.bind(null, group.id, null)} canConfidential={manage} idPrefix="new-incident" />
-              </Disclosure>
-            </CardBody>
+            {canReport && (
+              <CardBody className="border-b border-line">
+                <Disclosure summary="Vorfall melden">
+                  <IncidentForm action={saveIncidentAction.bind(null, group.id, null)} canConfidential={manage} idPrefix="new-incident" />
+                </Disclosure>
+              </CardBody>
+            )}
             {group.incidents.length === 0 ? (
               <CardBody>
                 <p className="text-sm text-ash">Noch keine Vorfälle.</p>
