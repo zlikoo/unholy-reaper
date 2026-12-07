@@ -2,9 +2,10 @@
 // geprüft wird aber immer zusätzlich auf dem Server.
 //
 // Lesen: Alle ab Prospect sehen Fahrzeuge, Rezepte, Mitglieder, Notfallkontakte und die
-// Schließfächer, für die ihr Rang freigeschaltet ist. Kasse, Waffenlager und Preisliste erst
-// ab Fullpatch. Hangarounds sind keine Mitglieder und sehen nur Dashboard, Schwarzes Brett
-// (Aushänge "für alle") und Clubregeln.
+// Schließfächer, für die ihr Rang freigeschaltet ist. Die Preisliste erst ab Fullpatch, die Kasse
+// nur Officers und Enforcer (nicht Fullpatch), das Waffenlager nur President, Vice, Sergeant at
+// Arms und Enforcer. Hangarounds sind keine Mitglieder und sehen nur Dashboard, Schwarzes Brett
+// (Aushänge "für alle") und Clubregeln. Admins sehen immer alles.
 //
 // Road Captain: Officer für Ausfahrten und Fahrzeuge.
 // Enforcer: kein Vorstand. Fullpatch-Rechte plus Verwarnungen (Sicherheit, Disziplin,
@@ -24,16 +25,22 @@ const { PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER, ROAD_CAPTAIN, EN
 
 const FULL_MEMBERS = [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER, ROAD_CAPTAIN, ENFORCER, MEMBER] as const;
 
+/** Alle Ränge über Fullpatch: Officers und Enforcer. */
+const ABOVE_FULLPATCH = [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER, ROAD_CAPTAIN, ENFORCER] as const;
+
+/** Wer mit dem Waffenlager arbeitet: President, Vice, Sergeant at Arms und Enforcer (nicht Treasurer, Road Captain, Fullpatch). */
+const ARMORY = [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, ENFORCER] as const;
+
 /** Wer handelt: Club-Rang plus Admin-Häkchen. */
 export type Actor = { role: Role; isAdmin?: boolean | null };
 
 export const PERMISSIONS = {
   /** Club-Interna lesen: Fahrzeuge, Rezepte, Schließfächer, Mitglieder, Notfallkontakte */
   "club.view": [...FULL_MEMBERS, PROSPECT, UNITY],
-  /** Kasse lesen (Kontostand, Buchungen): ab Fullpatch, nicht für Prospects */
-  "treasury.view": [...FULL_MEMBERS, UNITY],
-  /** Waffenlager lesen: ab Fullpatch, nicht für Prospects */
-  "weapons.view": [...FULL_MEMBERS, UNITY],
+  /** Kasse lesen (Kontostand, Buchungen): Officers und Enforcer, nicht Fullpatch und Prospects */
+  "treasury.view": [...ABOVE_FULLPATCH, UNITY],
+  /** Waffenlager lesen: President, Vice, Sergeant at Arms, Enforcer (und Unity) */
+  "weapons.view": [...ARMORY, UNITY],
   /** Preisliste und Bestellrechner sehen: ab Fullpatch, nicht für Prospects und Hangarounds */
   "prices.view": [...FULL_MEMBERS, UNITY],
   /** Fahrzeuge anlegen, bearbeiten, ein- und auslagern */
@@ -41,7 +48,7 @@ export const PERMISSIONS = {
   /** Fahrzeuge löschen */
   "vehicles.delete": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, ROAD_CAPTAIN],
   /** Waffen ausgeben und als verloren melden */
-  "weapons.edit": FULL_MEMBERS,
+  "weapons.edit": ARMORY,
   /** Einlagern: neue Posten anlegen, Posten bearbeiten (Menge, Fach), Rückgaben und Wiedergefundenes annehmen */
   "weapons.stock": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS],
   /** Lagerposten löschen */

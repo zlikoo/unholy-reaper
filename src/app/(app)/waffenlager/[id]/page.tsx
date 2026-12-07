@@ -30,7 +30,7 @@ const person = { select: { id: true, name: true, roadName: true } } as const;
 
 export default async function WeaponPage({ params }: PageProps<"/waffenlager/[id]">) {
   const user = await requireUser();
-  if (!can(user, "weapons.view")) return <AccessDenied message="Das Waffenlager sehen alle ab Fullpatch." />;
+  if (!can(user, "weapons.view")) return <AccessDenied message="Das Waffenlager sehen nur President, Vice President, Sergeant at Arms und Enforcer." />;
   const { id } = await params;
 
   const weapon = await db.weapon.findFirst({

@@ -120,21 +120,21 @@ Für den echten Einsatz mit einer leeren Datenbank starten: Dev-Server stoppen, 
 
 ## Rechte
 
-Lesen dürfen alle ab Prospect, Kasse, Waffenlager und Preisliste aber erst ab Fullpatch. Hangarounds sind keine Mitglieder und sehen nur Dashboard, Schwarzes Brett (Aushänge „für alle“) und die Clubregeln. **Unity** ist der Rang für den Admin des Servers, der das Tool kontrolliert: sieht alles, was der President sieht, kann aber nichts ändern.
+Lesen dürfen alle ab Prospect, die Preisliste aber erst ab Fullpatch. Die Kasse sehen nur Officers und Enforcer (nicht Fullpatch), das Waffenlager nur President, Vice, Sergeant at Arms und Enforcer. Admins sehen immer alles. Hangarounds sind keine Mitglieder und sehen nur Dashboard, Schwarzes Brett (Aushänge „für alle“) und die Clubregeln. **Unity** ist der Rang für den Admin des Servers, der das Tool kontrolliert: sieht alles, was der President sieht, kann aber nichts ändern.
 
 | Bereich | Hangaround | Prospect | Fullpatch | Enforcer | Road Captain | Secretary/Treasurer | Sergeant at Arms | Vice | President | Unity | Admin |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Fahrzeuge anlegen, bearbeiten, ein-/auslagern | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ |
 | Fahrzeuge löschen | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ | – | ✓ |
-| Waffen ausgeben, als verloren melden | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ |
+| Waffen ausgeben, als verloren melden | – | – | – | ✓ | – | – | ✓ | ✓ | ✓ | – | ✓ |
 | Waffen einlagern, Rückgaben annehmen, Posten bearbeiten | – | – | – | – | – | – | ✓ | ✓ | ✓ | – | ✓ |
 | Waffen-Posten löschen | – | – | – | – | – | – | ✓ | ✓ | ✓ | – | ✓ |
 | Schließfächer anlegen | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ |
 | Miete eintragen (nur für das eigene Fach)³ | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ |
 | Schließfächer bearbeiten, löschen, Zugriff ändern | – | – | – | – | – | – | ✓ | ✓ | ✓ | – | ✓ |
 | Alle Schließfächer sehen (unabhängig von der Freigabe) | – | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
-| Kasse sehen (Kontostand, Buchungen) | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Waffenlager sehen | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Kasse sehen (Kontostand, Buchungen) | – | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Waffenlager sehen | – | – | – | ✓ | – | – | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Preisliste sehen und Bestellung ausrechnen | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Rezepte anlegen, bearbeiten, löschen | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ |
 | Funkkanäle ändern (Dashboard) | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ |
@@ -288,7 +288,7 @@ Miete: Jedes Fach muss alle 14 Tage bezahlt werden, sonst ist es nicht zugängli
 
 Wichtig: Wird `SECRET_KEY` geändert, lassen sich vorhandene PINs nicht mehr entschlüsseln und müssen neu eingetragen werden.
 
-Waffen im Lager liegen in einem Schließfach. Wer ein Fach nicht sehen darf, sieht auch dessen Inhalt nicht. Ausgegebene Waffen sind bei der Person und für alle Mitglieder sichtbar. Wird nur ein Teil eines Postens ausgegeben (z. B. 5 von 30 Schachteln Munition), teilt die App den Posten auf; bei der Rückgabe wird er wieder mit dem gleichen Posten im Fach zusammengeführt. Seriennummern gibt es im Spiel nicht, die App fragt daher keine ab. Die Historie bleibt dabei vollständig erhalten.
+Das Waffenlager sehen nur President, Vice, Sergeant at Arms und Enforcer (dazu Unity und Admins). Alle anderen sehen nur, was ihnen selbst ausgegeben ist (Dashboard, eigene Mitgliederseite), und den Inhalt der Fächer, auf die sie Zugriff haben. Waffen im Lager liegen in einem Schließfach. Wer ein Fach nicht sehen darf, sieht auch dessen Inhalt nicht. Ausgegebene Waffen sind bei der Person und für alle mit Zugriff aufs Waffenlager sichtbar. Wird nur ein Teil eines Postens ausgegeben (z. B. 5 von 30 Schachteln Munition), teilt die App den Posten auf; bei der Rückgabe wird er wieder mit dem gleichen Posten im Fach zusammengeführt. Seriennummern gibt es im Spiel nicht, die App fragt daher keine ab. Die Historie bleibt dabei vollständig erhalten.
 
 Beim Einlagern wählt man die Art: Waffe, Munition oder Ausrüstung (z. B. Molotovs, Granaten, Nagelbänder, Westen). Die Bezeichnung ist frei; das Feld schlägt die Einträge der Preisliste und alle schon benutzten Namen der gewählten Art vor, bei Munition also die Varianten wie 25/38/45 ACP, 556/762/12,7 NATO, 65/76 Schrot und Slug. Neues trägt man einfach mit Namen ein, beim nächsten Mal steht es als Vorschlag da. Solange man die Art nicht selbst anklickt, wählt die App sie anhand des Namens vor (ACP, NATO, Schrot → Munition; Molotov, Granate, Nagelband, Dietrich, Weste → Ausrüstung; Regeln in `src/features/weapons/kind.ts`). Unter „Bearbeiten“ lässt sich die Art jederzeit ändern. Der Lagerbestand zeigt je Art einen eigenen Abschnitt, Munition sortiert nach ACP, NATO und Schrot; oben stehen Waffen und Munition als eigene Kennzahlen, „Alle Posten“ lässt sich nach Art filtern. Beim Update auf diese Version wurden vorhandene Posten nach denselben Regeln eingeordnet, alles andere gilt als Waffe.
 
