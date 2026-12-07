@@ -46,7 +46,7 @@ const person = { select: { id: true, name: true, roadName: true } } as const;
 
 export default async function TreasuryPage({ searchParams }: PageProps<"/kasse">) {
   const user = await requireUser();
-  if (!can(user, "club.view")) return <AccessDenied />;
+  if (!can(user, "treasury.view")) return <AccessDenied message="Die Kasse sehen alle ab Fullpatch." />;
 
   const params = await searchParams;
   const q = getParam(params, "q");

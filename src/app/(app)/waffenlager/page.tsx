@@ -35,7 +35,7 @@ const KIND_FILTER = { waffe: "WEAPON", munition: "AMMO", ausruestung: "GEAR" } a
 
 export default async function WeaponsPage({ searchParams }: PageProps<"/waffenlager">) {
   const user = await requireUser();
-  if (!can(user, "club.view")) return <AccessDenied />;
+  if (!can(user, "weapons.view")) return <AccessDenied message="Das Waffenlager sehen alle ab Fullpatch." />;
 
   const params = await searchParams;
   const q = getParam(params, "q");

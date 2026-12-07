@@ -17,8 +17,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     ...(clubAccess
       ? ([
           { href: "/fahrzeuge", label: "Fahrzeuge", icon: "vehicles" },
-          { href: "/kasse", label: "Kasse", icon: "treasury" },
-          { href: "/waffenlager", label: "Waffenlager", icon: "weapons" },
+          ...(can(user, "treasury.view") ? ([{ href: "/kasse", label: "Kasse", icon: "treasury" }] satisfies NavItem[]) : []),
+          ...(can(user, "weapons.view") ? ([{ href: "/waffenlager", label: "Waffenlager", icon: "weapons" }] satisfies NavItem[]) : []),
           { href: "/rezepte", label: "Rezepte", icon: "recipes" },
           { href: "/schliessfaecher", label: "Schließfächer", icon: "lockers" },
           { href: "/mitglieder", label: "Mitglieder", icon: "members" },
@@ -30,8 +30,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     ...(can(user, "warnings.view") ? ([{ href: "/verwarnungen", label: "Verwarnungen", icon: "warnings" }] satisfies NavItem[]) : []),
     ...(can(user, "intel.view") ? ([{ href: "/akte", label: "Akte", icon: "intel" }] satisfies NavItem[]) : []),
     ...(casino.visible ? ([{ href: "/spielhalle", label: "Spielhalle", icon: "casino" }] satisfies NavItem[]) : []),
-    // Die Preisliste sehen alle, auch Hangarounds; bearbeiten nur der Vorstand.
-    { href: "/preisliste", label: "Preisliste", icon: "prices" },
+    // Die Preisliste sehen alle ab Fullpatch; bearbeiten nur der Vorstand.
+    ...(can(user, "prices.view") ? ([{ href: "/preisliste", label: "Preisliste", icon: "prices" }] satisfies NavItem[]) : []),
     { href: "/clubregeln", label: "Clubregeln", icon: "rules" },
   ];
   if (can(user, "log.view")) nav.push({ href: "/log", label: "Log", icon: "log" });

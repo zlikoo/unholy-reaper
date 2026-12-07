@@ -49,6 +49,8 @@ export default async function MemberPage({ params }: PageProps<"/mitglieder/[id]
   const { id } = await params;
   // Wer wann Beitrag gezahlt hat, sehen nur President, Vice und Treasurer.
   const seesDues = can(user, "dues.view");
+  const seesTreasury = can(user, "treasury.view");
+  const seesWeapons = can(user, "weapons.view");
 
   const member = await db.user.findUnique({
     where: { id },
@@ -58,7 +60,7 @@ export default async function MemberPage({ params }: PageProps<"/mitglieder/[id]
       vehicles: { orderBy: { model: "asc" } },
       weaponsHeld: { where: { status: { in: ["ISSUED", "LOST"] } }, orderBy: { issuedAt: "desc" } },
       transactions: {
-        where: { status: "APPROVED", ...(seesDues ? {} : { category: { not: "DUES" } }) },
+        where: seesTreasury ? { status: "APPROVED", ...(seesDues ? {} : { category: { not: "DUES" } }) } : { id: "__none__" },
         orderBy: { date: "desc" }, take: 5 },
     },
   });
@@ -189,40 +191,50 @@ export default async function MemberPage({ params }: PageProps<"/mitglieder/[id]
             </ul>
           </Card>
 
-          <Card>
-            <CardHeader title="Ausrüstung" description={`${issuedWeapons.length} Posten ausgegeben`} />
-            <ul className="divide-y divide-line/60">
-              {member.weaponsHeld.length === 0 && <li className="px-5 py-3 text-sm text-ash">Nichts ausgegeben.</li>}
-              {member.weaponsHeld.map((w) => (
-                <li key={w.id} className="flex items-center justify-between gap-2 px-5 py-3">
-                  <Link href={`/waffenlager/${w.id}`} className="min-w-0 text-sm text-bone hover:text-red-300">
-                    {w.quantity}× {w.name}
-                  </Link>
-                  <Badge tone={WEAPON_STATUS_TONES[w.status]}>{WEAPON_STATUS_LABELS[w.status]}</Badge>
-                </li>
-              ))}
-            </ul>
-          </Card>
+          {(seesWeapons || isSelf) && (
+            <Card>
+              <CardHeader title="Ausrüstung" description={`${issuedWeapons.length} Posten ausgegeben`} />
+              <ul className="divide-y divide-line/60">
+                {member.weaponsHeld.length === 0 && <li className="px-5 py-3 text-sm text-ash">Nichts ausgegeben.</li>}
+                {member.weaponsHeld.map((w) => (
+                  <li key={w.id} className="flex items-center justify-between gap-2 px-5 py-3">
+                    {seesWeapons ? (
+                      <Link href={`/waffenlager/${w.id}`} className="min-w-0 text-sm text-bone hover:text-red-300">
+                        {w.quantity}× {w.name}
+                      </Link>
+                    ) : (
+                      <span className="min-w-0 text-sm text-bone">
+                        {w.quantity}× {w.name}
+                      </span>
+                    )}
+                    <Badge tone={WEAPON_STATUS_TONES[w.status]}>{WEAPON_STATUS_LABELS[w.status]}</Badge>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
 
-          <Card>
-            <CardHeader title="Letzte Kassenbuchungen" />
-            <ul className="divide-y divide-line/60">
-              {member.transactions.length === 0 && <li className="px-5 py-3 text-sm text-ash">Keine Buchungen.</li>}
-              {member.transactions.map((t) => (
-                <li key={t.id} className="flex items-center justify-between gap-2 px-5 py-3 text-sm">
-                  <span className="min-w-0">
-                    <span className="block truncate text-bone">{t.description}</span>
-                    <span className="text-xs text-ash">
-                      {TRANSACTION_TYPE_LABELS[t.type]} · {formatDate(t.date)}
+          {seesTreasury && (
+            <Card>
+              <CardHeader title="Letzte Kassenbuchungen" />
+              <ul className="divide-y divide-line/60">
+                {member.transactions.length === 0 && <li className="px-5 py-3 text-sm text-ash">Keine Buchungen.</li>}
+                {member.transactions.map((t) => (
+                  <li key={t.id} className="flex items-center justify-between gap-2 px-5 py-3 text-sm">
+                    <span className="min-w-0">
+                      <span className="block truncate text-bone">{t.description}</span>
+                      <span className="text-xs text-ash">
+                        {TRANSACTION_TYPE_LABELS[t.type]} · {formatDate(t.date)}
+                      </span>
                     </span>
-                  </span>
-                  <span className={t.type === "DEPOSIT" ? "text-emerald-300" : "text-red-300"}>
-                    {t.type === "DEPOSIT" ? "+" : "−"} {formatMoney(t.amount)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </Card>
+                    <span className={t.type === "DEPOSIT" ? "text-emerald-300" : "text-red-300"}>
+                      {t.type === "DEPOSIT" ? "+" : "−"} {formatMoney(t.amount)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
         </div>
 
         {editable && (

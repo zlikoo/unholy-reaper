@@ -25,6 +25,7 @@ export const metadata: Metadata = { title: "Schließfach" };
 
 export default async function LockerPage({ params }: PageProps<"/schliessfaecher/[id]">) {
   const user = await requireUser();
+  const seesWeapons = can(user, "weapons.view");
   if (!can(user, "club.view")) return <AccessDenied />;
   const { id } = await params;
 
@@ -133,12 +134,17 @@ export default async function LockerPage({ params }: PageProps<"/schliessfaecher
               {locker.weapons.length === 0 && <li className="px-5 py-3 text-sm text-ash">Das Fach ist leer.</li>}
               {locker.weapons.map((w) => (
                 <li key={w.id}>
-                  <Link href={`/waffenlager/${w.id}`} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-panel-2/40">
-                    <span className="min-w-0 text-sm text-bone">
-                      {w.name}
-                    </span>
-                    <span className="font-display text-lg text-bone">{w.quantity}×</span>
-                  </Link>
+                  {seesWeapons ? (
+                    <Link href={`/waffenlager/${w.id}`} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-panel-2/40">
+                      <span className="min-w-0 text-sm text-bone">{w.name}</span>
+                      <span className="font-display text-lg text-bone">{w.quantity}×</span>
+                    </Link>
+                  ) : (
+                    <div className="flex items-center justify-between gap-3 px-5 py-3">
+                      <span className="min-w-0 text-sm text-bone">{w.name}</span>
+                      <span className="font-display text-lg text-bone">{w.quantity}×</span>
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>

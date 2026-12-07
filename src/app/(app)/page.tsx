@@ -68,6 +68,8 @@ export default async function DashboardPage() {
 
   const owesDues = isDuesMember({ role: user.role, active: true });
   const canRsvp = can(user, "board.rsvp");
+  const seesTreasury = can(user, "treasury.view");
+  const seesWeapons = can(user, "weapons.view");
   const casino = casinoAccess(user, (await getCasinoSettings()).released);
   const [myCoveredUntil, weeklyAmount, duesRows, nextChurch, myOpenWarnings, radio, casinoCashouts] = await Promise.all([
     owesDues ? getCoveredUntil(user.id) : null,
@@ -154,16 +156,18 @@ export default async function DashboardPage() {
       )}
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Link href="/kasse" className="block rounded-lg focus-visible:outline-2 focus-visible:outline-blood-bright">
-          <Stat
-            label="Kontostand"
-            value={formatMoney(balance)}
-            accent
-            icon={<Wallet className="size-5" />}
-            sub={pendingCount > 0 ? `${pendingCount} offene Freigabe${pendingCount === 1 ? "" : "n"}` : "Clubkasse"}
-            className="h-full"
-          />
-        </Link>
+        {seesTreasury && (
+          <Link href="/kasse" className="block rounded-lg focus-visible:outline-2 focus-visible:outline-blood-bright">
+            <Stat
+              label="Kontostand"
+              value={formatMoney(balance)}
+              accent
+              icon={<Wallet className="size-5" />}
+              sub={pendingCount > 0 ? `${pendingCount} offene Freigabe${pendingCount === 1 ? "" : "n"}` : "Clubkasse"}
+              className="h-full"
+            />
+          </Link>
+        )}
         <Link href="/fahrzeuge" className="block rounded-lg focus-visible:outline-2 focus-visible:outline-blood-bright">
           <Stat
             label="Fahrzeuge"
@@ -173,15 +177,17 @@ export default async function DashboardPage() {
             className="h-full"
           />
         </Link>
-        <Link href="/waffenlager" className="block rounded-lg focus-visible:outline-2 focus-visible:outline-blood-bright">
-          <Stat
-            label="Waffen im Lager"
-            value={formatNumber(weaponsBy("IN_STOCK", "WEAPON"))}
-            icon={<Crosshair className="size-5" />}
-            sub={`${formatNumber(weaponsBy("IN_STOCK", "AMMO"))} Schuss Munition, ${formatNumber(weaponsBy("ISSUED"))} ausgegeben`}
-            className="h-full"
-          />
-        </Link>
+        {seesWeapons && (
+          <Link href="/waffenlager" className="block rounded-lg focus-visible:outline-2 focus-visible:outline-blood-bright">
+            <Stat
+              label="Waffen im Lager"
+              value={formatNumber(weaponsBy("IN_STOCK", "WEAPON"))}
+              icon={<Crosshair className="size-5" />}
+              sub={`${formatNumber(weaponsBy("IN_STOCK", "AMMO"))} Schuss Munition, ${formatNumber(weaponsBy("ISSUED"))} ausgegeben`}
+              className="h-full"
+            />
+          </Link>
+        )}
         <Link href="/mitglieder" className="block rounded-lg focus-visible:outline-2 focus-visible:outline-blood-bright">
           <Stat
             label="Mitglieder"
@@ -318,13 +324,19 @@ export default async function DashboardPage() {
               {myWeapons.length === 0 && myVehicles.length === 0 && (
                 <p className="px-5 py-3 text-sm text-ash">Dir ist nichts ausgegeben und kein Fahrzeug zugeordnet.</p>
               )}
-              {myWeapons.map((w) => (
-                <Link key={w.id} href={`/waffenlager/${w.id}`} className="flex items-center justify-between gap-2 px-5 py-2.5 text-sm hover:bg-panel-2/40">
-                  <span className="text-bone">
+              {myWeapons.map((w) =>
+                seesWeapons ? (
+                  <Link key={w.id} href={`/waffenlager/${w.id}`} className="flex items-center justify-between gap-2 px-5 py-2.5 text-sm hover:bg-panel-2/40">
+                    <span className="text-bone">
+                      {w.quantity}× {w.name}
+                    </span>
+                  </Link>
+                ) : (
+                  <p key={w.id} className="px-5 py-2.5 text-sm text-bone">
                     {w.quantity}× {w.name}
-                  </span>
-                </Link>
-              ))}
+                  </p>
+                ),
+              )}
               {myVehicles.map((v) => (
                 <Link key={v.id} href={`/fahrzeuge/${v.id}`} className="flex items-center justify-between gap-2 px-5 py-2.5 text-sm hover:bg-panel-2/40">
                   <span className="min-w-0 truncate text-bone">{v.model}</span>
@@ -356,7 +368,7 @@ async function HangaroundDashboard({ user, greeting }: { user: SessionUser; gree
       <PageHeader title="Dashboard" description={greeting} />
       <div className="mb-6">
         <Alert tone="info">
-          Als Hangaround siehst du das Schwarze Brett, die Preisliste und die Clubregeln. Club-Interna sind für Mitglieder ab Prospect.
+          Als Hangaround siehst du das Schwarze Brett und die Clubregeln. Club-Interna sind für Mitglieder ab Prospect.
         </Alert>
       </div>
       <div className="grid gap-6 xl:grid-cols-3">

@@ -1,16 +1,17 @@
 // Rechte nach Rang. Diese Datei ist auch im Browser nutzbar (Buttons ein-/ausblenden),
 // geprüft wird aber immer zusätzlich auf dem Server.
 //
-// Lesen: Alle ab Prospect sehen Fahrzeuge, Kasse, Waffenlager, Mitglieder und die
-// Schließfächer, für die ihr Rang freigeschaltet ist. Hangarounds sind keine Mitglieder
-// und sehen nur Dashboard, Schwarzes Brett (Aushänge "für alle"), Preisliste und Clubregeln.
+// Lesen: Alle ab Prospect sehen Fahrzeuge, Rezepte, Mitglieder, Notfallkontakte und die
+// Schließfächer, für die ihr Rang freigeschaltet ist. Kasse, Waffenlager und Preisliste erst
+// ab Fullpatch. Hangarounds sind keine Mitglieder und sehen nur Dashboard, Schwarzes Brett
+// (Aushänge "für alle") und Clubregeln.
 //
 // Road Captain: Officer für Ausfahrten und Fahrzeuge.
 // Enforcer: kein Vorstand. Fullpatch-Rechte plus Verwarnungen (Sicherheit, Disziplin,
 //   Durchsetzung der Clubregeln, handelt auf Anweisung des Vorstands).
 // Vice President: sieht alles, was der President sieht (auch Beiträge und alle Schließfächer).
 // Unity: Admin des Servers, kein Club-Mitglied, kontrolliert das Tool. Sieht alles, was der President
-//   sieht (außer dem Aktivitätslog), ändert aber nichts (keine Buchungen, Zusagen oder Vorfälle).
+//   sieht, ändert aber nichts (keine Buchungen, Zusagen oder Vorfälle).
 //   Zahlt keine Beiträge, steht nicht in Notfallkontakten, Church-Anwesenheit und Auswahllisten.
 //   Vergeben und bearbeiten dürfen den Rang nur President und Admins.
 // Admin (IT): kein Rang, sondern ein Häkchen am Mitglied. Gibt alle Rechte, unabhängig vom
@@ -27,8 +28,14 @@ const FULL_MEMBERS = [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER, RO
 export type Actor = { role: Role; isAdmin?: boolean | null };
 
 export const PERMISSIONS = {
-  /** Club-Interna lesen: Fahrzeuge, Kasse, Waffenlager, Schließfächer, Mitglieder */
+  /** Club-Interna lesen: Fahrzeuge, Rezepte, Schließfächer, Mitglieder, Notfallkontakte */
   "club.view": [...FULL_MEMBERS, PROSPECT, UNITY],
+  /** Kasse lesen (Kontostand, Buchungen): ab Fullpatch, nicht für Prospects */
+  "treasury.view": [...FULL_MEMBERS, UNITY],
+  /** Waffenlager lesen: ab Fullpatch, nicht für Prospects */
+  "weapons.view": [...FULL_MEMBERS, UNITY],
+  /** Preisliste und Bestellrechner sehen: ab Fullpatch, nicht für Prospects und Hangarounds */
+  "prices.view": [...FULL_MEMBERS, UNITY],
   /** Fahrzeuge anlegen, bearbeiten, ein- und auslagern */
   "vehicles.edit": FULL_MEMBERS,
   /** Fahrzeuge löschen */
@@ -93,8 +100,8 @@ export const PERMISSIONS = {
   "members.manage": [PRESIDENT, VICE_PRESIDENT],
   /** Konten verwalten: anlegen, Passwort zurücksetzen, (de)aktivieren */
   "members.accounts": [PRESIDENT, VICE_PRESIDENT],
-  /** Aktivitätslog einsehen */
-  "log.view": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS],
+  /** Aktivitätslog einsehen: nur Admins (kein Rang hat das Recht, Admins haben ohnehin alle) */
+  "log.view": [],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

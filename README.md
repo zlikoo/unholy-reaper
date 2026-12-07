@@ -120,7 +120,7 @@ Für den echten Einsatz mit einer leeren Datenbank starten: Dev-Server stoppen, 
 
 ## Rechte
 
-Lesen dürfen alle ab Prospect. Hangarounds sind keine Mitglieder und sehen nur Dashboard, Schwarzes Brett (Aushänge „für alle“) und die Clubregeln. **Unity** ist der Rang für den Admin des Servers, der das Tool kontrolliert: sieht alles, was der President sieht (außer dem Aktivitätslog), kann aber nichts ändern.
+Lesen dürfen alle ab Prospect, Kasse, Waffenlager und Preisliste aber erst ab Fullpatch. Hangarounds sind keine Mitglieder und sehen nur Dashboard, Schwarzes Brett (Aushänge „für alle“) und die Clubregeln. **Unity** ist der Rang für den Admin des Servers, der das Tool kontrolliert: sieht alles, was der President sieht, kann aber nichts ändern.
 
 | Bereich | Hangaround | Prospect | Fullpatch | Enforcer | Road Captain | Secretary/Treasurer | Sergeant at Arms | Vice | President | Unity | Admin |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -133,7 +133,9 @@ Lesen dürfen alle ab Prospect. Hangarounds sind keine Mitglieder und sehen nur 
 | Miete eintragen (nur für das eigene Fach)³ | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ |
 | Schließfächer bearbeiten, löschen, Zugriff ändern | – | – | – | – | – | – | ✓ | ✓ | ✓ | – | ✓ |
 | Alle Schließfächer sehen (unabhängig von der Freigabe) | – | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ |
-| Preisliste sehen und Bestellung ausrechnen | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Kasse sehen (Kontostand, Buchungen) | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Waffenlager sehen | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Preisliste sehen und Bestellung ausrechnen | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Rezepte anlegen, bearbeiten, löschen | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ |
 | Funkkanäle ändern (Dashboard) | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ |
 | Preisliste pflegen (Preise, Einträge, Kategorien) | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ | – | ✓ |
@@ -159,7 +161,7 @@ Lesen dürfen alle ab Prospect. Hangarounds sind keine Mitglieder und sehen nur 
 | Alle Aushänge bearbeiten, anpinnen | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ | – | ✓ |
 | Aushänge „nur Officers“ sehen | – | – | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Clubregeln pflegen | – | – | – | – | – | ✓ | – | ✓ | ✓ | – | ✓ |
-| Aktivitätslog einsehen | – | – | – | – | – | – | ✓ | ✓ | ✓ | – | ✓ |
+| Aktivitätslog einsehen | – | – | – | – | – | – | – | – | – | – | ✓ |
 
 **Admin (IT)** ist kein Rang, sondern ein Häkchen am Mitglied: Es gibt alle Rechte, unabhängig vom Club-Rang (z. B. „Fullpatch + Admin“). Admins dürfen auch ihren eigenen Rang ändern; das eigene Admin-Häkchen entziehen kann man sich nicht selbst. Der Vice President sieht alles, was der President sieht (auch Beitragsliste und alle Schließfächer). ¹ Der Vice vergibt weder die Ränge President und Unity noch das Admin-Häkchen und kann President-, Unity- und Admin-Konten nicht bearbeiten oder kicken (auch kein Passwort-Reset). ² Erst nach der Freigabe der Spielhalle; vorher sieht sie nur der Treasurer (und Admins). ³ Jeder nur für das Fach, das auf ihn läuft; Admins für alle (zum Korrigieren).
 
@@ -177,7 +179,7 @@ Der Kontostand ergibt sich aus allen gebuchten Ein- und Auszahlungen. Auszahlung
 
 ## Zusagen zu Terminen
 
-Jeder Aushang mit Termin bekommt Knöpfe für „Bin dabei“, „Vielleicht“ und „Kann nicht“. Antworten kann jeder, der den Aushang sieht (auch Hangarounds bei Aushängen „für alle“). Ein zweiter Klick auf die eigene Antwort zieht sie zurück. Unter dem Aushang stehen Zähler und Namen; auf dem Dashboard zeigen die „Nächsten Termine“ die Zähler und Schnellknöpfe. Nach Beginn des Termins sind keine Antworten mehr möglich. Zusagen landen bewusst nicht im Aktivitätslog.
+Jeder Aushang mit Termin bekommt Knöpfe für „Bin dabei“, „Vielleicht“ und „Kann nicht“. Antworten kann jeder, der den Aushang sieht (auch Hangarounds bei Aushängen „für alle“), außer Unity. Ein zweiter Klick auf die eigene Antwort zieht sie zurück. Unter dem Aushang stehen Zähler und Namen; auf dem Dashboard zeigen die „Nächsten Termine“ die Zähler und Schnellknöpfe. Nach Beginn des Termins sind keine Antworten mehr möglich. Zusagen landen bewusst nicht im Aktivitätslog.
 
 ## Notfallkontakte
 
@@ -206,7 +208,7 @@ Mengen wie „6x“ werden hervorgehoben, Zeilen ohne Doppelpunkt erscheinen als
 
 ## Preisliste und Bestellrechner
 
-Unter „Preisliste“ (für alle sichtbar, auch für Hangarounds) stehen alle Waffen und die Munition nach Kategorien (Pistolen, Auto Waffen, Schrot, SMG groß, Sniper, Ammo), jeweils mit Preis und optional Munition, Schuss, Joule und Reichweite. Bei Pistolen und Schrot ist jeder Eintrag als „legal“ (grün) oder „illegal“ (rot) markiert, je nachdem, ob man ihn im Spiel legal besitzen darf; die anderen Kategorien haben keine Markierung. Mengen eintragen rechnet die Bestellung je Kategorie und gesamt aus; „Bestellung kopieren“ legt eine fertige Textliste in die Zwischenablage (z. B. für Discord). Posten ohne Preis werden markiert und nicht mitgerechnet.
+Unter „Preisliste“ (ab Fullpatch; Prospects und Hangarounds sehen sie nicht) stehen alle Waffen und die Munition nach Kategorien (Pistolen, Auto Waffen, Schrot, SMG groß, Sniper, Ammo), jeweils mit Preis und optional Munition, Schuss, Joule und Reichweite. Bei Pistolen und Schrot ist jeder Eintrag als „legal“ (grün) oder „illegal“ (rot) markiert, je nachdem, ob man ihn im Spiel legal besitzen darf; die anderen Kategorien haben keine Markierung. Mengen eintragen rechnet die Bestellung je Kategorie und gesamt aus; „Bestellung kopieren“ legt eine fertige Textliste in die Zwischenablage (z. B. für Discord). Posten ohne Preis werden markiert und nicht mitgerechnet.
 
 Nur der Vorstand (President, Vice, Sergeant at Arms, Secretary/Treasurer) und Admins pflegen die Liste unter „Preise bearbeiten“: Preise und Details je Zeile ändern, mit dem Häkchen „Legal“ festlegen, ob ein Eintrag legal ist (ohne Häkchen gilt er als illegal), mit „Legal/illegal“ im Kopf einer Kategorie die Markierung für diese Kategorie ein- oder ausschalten (eingeschaltet sind Pistolen und Schrot), Einträge hinzufügen, löschen, sortieren oder in eine andere Kategorie schieben, Kategorien anlegen, umbenennen und sortieren. Jede Änderung steht im Log (z. B. „Preis von „Bretta“ geändert: 4.500 $ → 5.000 $“). Die Startliste mit den Namen aus der Excel-Tabelle legt die Datenbank-Migration an, Preise sind anfangs leer.
 
