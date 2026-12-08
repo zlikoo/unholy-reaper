@@ -39,7 +39,7 @@ export default async function WeaponPage({ params }: PageProps<"/waffenlager/[id
   });
   if (!weapon) notFound();
 
-  // Ausgeben und Verlust melden: ab Fullpatch. Einlagern (Rückgabe, Wiedergefunden, Bearbeiten): Vorstand.
+  // Ausgeben, Verlust melden und Einlagern (Rückgabe, Wiedergefunden, Bearbeiten): President, Vice, SAA, Enforcer. Löschen ohne Enforcer.
   const canEdit = can(user, "weapons.edit");
   const canStock = can(user, "weapons.stock");
   const [history, lockers, members, lastIssue] = await Promise.all([
@@ -149,7 +149,7 @@ export default async function WeaponPage({ params }: PageProps<"/waffenlager/[id
             {!canStock && weapon.status !== "IN_STOCK" && (
               <Card>
                 <CardBody className="text-sm text-ash">
-                  {weapon.status === "ISSUED" ? "Die Rückgabe" : "Wiedergefundenes"} nehmen President, Vice President oder Sergeant at Arms an und
+                  {weapon.status === "ISSUED" ? "Die Rückgabe" : "Wiedergefundenes"} nehmen President, Vice President, Sergeant at Arms oder Enforcer an und
                   tragen es hier ein.
                 </CardBody>
               </Card>

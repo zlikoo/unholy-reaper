@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Neue Buchung" };
 export default async function NewTransactionPage() {
   const user = await requireUser();
   if (!can(user, "treasury.edit")) {
-    return <AccessDenied message="Nur Secretary/Treasurer, Vice President und President dürfen buchen." />;
+    return <AccessDenied message="Buchen dürfen President, Vice President, Secretary/Treasurer und Enforcer." />;
   }
 
   const [members, threshold] = await Promise.all([getMemberOptions(), getApprovalThreshold()]);

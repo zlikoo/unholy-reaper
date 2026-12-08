@@ -127,7 +127,7 @@ Lesen dürfen alle ab Prospect, die Preisliste aber erst ab Fullpatch. Die Kasse
 | Fahrzeuge anlegen, bearbeiten, ein-/auslagern | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ |
 | Fahrzeuge löschen | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ | – | ✓ |
 | Waffen ausgeben, als verloren melden | – | – | – | ✓ | – | – | ✓ | ✓ | ✓ | – | ✓ |
-| Waffen einlagern, Rückgaben annehmen, Posten bearbeiten | – | – | – | – | – | – | ✓ | ✓ | ✓ | – | ✓ |
+| Waffen einlagern, Rückgaben annehmen, Posten bearbeiten | – | – | – | ✓ | – | – | ✓ | ✓ | ✓ | – | ✓ |
 | Waffen-Posten löschen | – | – | – | – | – | – | ✓ | ✓ | ✓ | – | ✓ |
 | Schließfächer anlegen | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ |
 | Miete eintragen (nur für das eigene Fach)³ | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ |
@@ -139,7 +139,7 @@ Lesen dürfen alle ab Prospect, die Preisliste aber erst ab Fullpatch. Die Kasse
 | Rezepte anlegen, bearbeiten, löschen | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ |
 | Funkkanäle ändern (Dashboard) | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ |
 | Preisliste pflegen (Preise, Einträge, Kategorien) | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ | – | ✓ |
-| Kasse buchen und Buchungen löschen | – | – | – | – | – | ✓ | – | ✓ | ✓ | – | ✓ |
+| Kasse buchen und Buchungen löschen | – | – | – | ✓ | – | ✓ | – | ✓ | ✓ | – | ✓ |
 | Große Auszahlungen freigeben, Freigabegrenze ändern | – | – | – | – | – | ✓ | – | – | ✓ | – | ✓ |
 | Church-Protokolle lesen | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Church anlegen, Anwesenheit und Beschlüsse eintragen | – | – | – | – | – | ✓ | – | ✓ | ✓ | – | ✓ |

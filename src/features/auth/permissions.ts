@@ -50,7 +50,7 @@ export const PERMISSIONS = {
   /** Waffen ausgeben und als verloren melden */
   "weapons.edit": ARMORY,
   /** Einlagern: neue Posten anlegen, Posten bearbeiten (Menge, Fach), Rückgaben und Wiedergefundenes annehmen */
-  "weapons.stock": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS],
+  "weapons.stock": ARMORY,
   /** Lagerposten löschen */
   "weapons.delete": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS],
   /** Preisliste pflegen: Preise, Waffen-Details, Einträge und Kategorien (nur Vorstand; sehen dürfen alle) */
@@ -71,8 +71,8 @@ export const PERMISSIONS = {
   "board.moderate": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, ROAD_CAPTAIN],
   /** Clubregeln und Hierarchie-Texte pflegen (Secretary dokumentiert Clubbeschlüsse) */
   "rules.manage": [PRESIDENT, VICE_PRESIDENT, TREASURER],
-  /** Kassenbuchungen anlegen und löschen */
-  "treasury.edit": [PRESIDENT, VICE_PRESIDENT, TREASURER],
+  /** Kassenbuchungen anlegen, übernehmen und löschen (Enforcer auch; Freigaben bleiben bei President und Treasurer) */
+  "treasury.edit": [PRESIDENT, VICE_PRESIDENT, TREASURER, ENFORCER],
   /** Große Auszahlungen freigeben oder ablehnen */
   "treasury.approve": [PRESIDENT, TREASURER],
   /** Freigabegrenze ändern */

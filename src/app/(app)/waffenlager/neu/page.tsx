@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Einlagern" };
 export default async function NewWeaponPage() {
   const user = await requireUser();
   if (!can(user, "weapons.stock")) {
-    return <AccessDenied message="Einlagern dürfen President, Vice President und Sergeant at Arms." />;
+    return <AccessDenied message="Einlagern dürfen President, Vice President, Sergeant at Arms und Enforcer." />;
   }
   const [lockers, suggestions] = await Promise.all([getLockerOptions(user), getWeaponNameSuggestions()]);
 

@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Buchungen übernehmen" };
 export default async function ImportTransactionsPage() {
   const user = await requireUser();
   if (!can(user, "treasury.edit")) {
-    return <AccessDenied message="Nur Secretary/Treasurer, Vice President und President dürfen buchen." />;
+    return <AccessDenied message="Buchen dürfen President, Vice President, Secretary/Treasurer und Enforcer." />;
   }
   const balance = await getBalance();
 
