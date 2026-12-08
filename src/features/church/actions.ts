@@ -62,7 +62,21 @@ export async function updateMeetingAction(meetingId: string, _prev: ActionState,
     Ort: [meeting.location, data.location],
   });
   const minutesChanged = (meeting.minutes ?? "") !== (data.minutes ?? "");
-  if (Object.keys(changes).length > 0 || minutesChanged) {
+  // Beim Mitschreiben wird oft gespeichert. Reine Protokolländerungen derselben Person landen
+  // deshalb höchstens alle 15 Minuten im Log.
+  const recentlyLogged =
+    Object.keys(changes).length === 0 &&
+    minutesChanged &&
+    (await db.activityLog.findFirst({
+      where: {
+        action: "church.update",
+        entityId: meeting.id,
+        userId: user.id,
+        createdAt: { gte: new Date(Date.now() - 15 * 60_000) },
+      },
+      select: { id: true },
+    })) !== null;
+  if ((Object.keys(changes).length > 0 || minutesChanged) && !recentlyLogged) {
     const parts = [describeChanges(changes), minutesChanged ? "Protokoll geändert" : ""].filter(Boolean);
     await logActivity({
       userId: user.id,
@@ -75,6 +89,8 @@ export async function updateMeetingAction(meetingId: string, _prev: ActionState,
   }
 
   revalidateChurch(meeting.id);
+  // „Speichern“ im Schreibmodus bleibt auf der Seite, „Speichern und schließen“ geht zum Protokoll.
+  if (formData.get("after") === "stay") return actionSuccess();
   redirect(`/church/${meeting.id}`);
 }
 

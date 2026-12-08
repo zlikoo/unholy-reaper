@@ -20,7 +20,8 @@ export const meetingSchema = z.object({
   title: requiredText("Titel", 80),
   date: dateTimeField("Datum"),
   location: optionalText("Ort", 120),
-  minutes: optionalText("Protokoll", 20_000),
+  // Browser schicken Zeilenumbrüche als \r\n. Einheitlich \n, damit die Länge wie im Eingabefeld zählt.
+  minutes: z.preprocess((value) => (typeof value === "string" ? value.replace(/\r\n?/g, "\n") : value), optionalText("Protokoll", 20_000)),
 });
 
 export const resolutionSchema = z.object({

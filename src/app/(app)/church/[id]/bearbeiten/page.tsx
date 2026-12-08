@@ -8,6 +8,7 @@ import { requireUser } from "@/features/auth/session";
 import { updateMeetingAction } from "@/features/church/actions";
 import { MeetingForm } from "@/features/church/components/meeting-form";
 import { db } from "@/lib/db";
+import { toDateTimeInputValue } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "Church bearbeiten" };
 
@@ -21,9 +22,19 @@ export default async function EditMeetingPage({ params }: PageProps<"/church/[id
   return (
     <>
       <PageHeader title="Church bearbeiten" back={<BackLink href={`/church/${meeting.id}`}>Zurück zum Protokoll</BackLink>} />
-      <Card className="max-w-4xl">
+      <Card>
         <CardBody>
-          <MeetingForm action={updateMeetingAction.bind(null, meeting.id)} meeting={meeting} submitLabel="Speichern" />
+          <MeetingForm
+            action={updateMeetingAction.bind(null, meeting.id)}
+            meetingId={meeting.id}
+            values={{
+              title: meeting.title,
+              date: toDateTimeInputValue(meeting.date),
+              location: meeting.location ?? "",
+              minutes: meeting.minutes ?? "",
+            }}
+            submitLabel="Speichern"
+          />
         </CardBody>
       </Card>
     </>

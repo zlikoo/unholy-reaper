@@ -24,7 +24,8 @@ const FormContext = createContext<{ state: ActionState; pending: boolean }>({
   pending: false,
 });
 
-function useFormContext() {
+/** Zustand des umgebenden ActionForm (letztes Ergebnis, läuft gerade). */
+export function useFormContext() {
   return use(FormContext);
 }
 
@@ -55,7 +56,8 @@ export function ActionForm({
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (confirmMessage && !window.confirm(confirmMessage)) return;
-    const formData = new FormData(event.currentTarget);
+    // Mit dem auslösenden Knopf, damit name/value eines Submit-Buttons mitgeschickt werden.
+    const formData = new FormData(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
     startTransition(() => dispatch(formData));
   }
 

@@ -6,6 +6,7 @@ import { can } from "@/features/auth/permissions";
 import { requireUser } from "@/features/auth/session";
 import { createMeetingAction } from "@/features/church/actions";
 import { MeetingForm } from "@/features/church/components/meeting-form";
+import { toDateTimeInputValue } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "Church anlegen" };
 
@@ -20,9 +21,13 @@ export default async function NewMeetingPage() {
         description="Danach trägst du Anwesenheit und Beschlüsse ein."
         back={<BackLink href="/church">Alle Churches</BackLink>}
       />
-      <Card className="max-w-4xl">
+      <Card>
         <CardBody>
-          <MeetingForm action={createMeetingAction} submitLabel="Anlegen" />
+          <MeetingForm
+            action={createMeetingAction}
+            values={{ title: "Church", date: toDateTimeInputValue(new Date()), location: "", minutes: "" }}
+            submitLabel="Anlegen"
+          />
         </CardBody>
       </Card>
     </>

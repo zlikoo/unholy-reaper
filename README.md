@@ -230,6 +230,7 @@ Der Clubbeitrag ist wöchentlich fällig (Standard 500 $, einstellbar unter „B
 
 Unter „Church“ (ab Fullpatch sichtbar) steht jede Clubversammlung mit Datum, Ort, Protokolltext, Anwesenheit und Beschlüssen. President, Vice President und Secretary/Treasurer legen Churches an und pflegen sie; geplante Churches erscheinen oben und auf dem Dashboard unter „Nächste Termine“.
 
+- **Protokoll mitschreiben**: „Bearbeiten“ öffnet ein großes Schreibfeld über die ganze Breite. „Speichern“ (oder Strg+S bzw. Cmd+S) sichert, ohne die Seite zu verlassen; „Speichern und schließen“ geht zurück zum Protokoll. Unten steht, ob alles gespeichert ist. Enter nach einem „- “-Punkt beginnt den nächsten Punkt, Enter auf einem leeren Punkt beendet die Liste. Der Browser hält einen Entwurf vor: Wird die Seite ohne Speichern geschlossen, bietet sie ihn beim nächsten Öffnen an. Reine Protokolländerungen landen höchstens alle 15 Minuten im Log.
 - **Anwesenheit**: je Mitglied ab Fullpatch „Anwesend“, „Entschuldigt“ oder „Gefehlt“. „Rest auf anwesend“ setzt alle noch offenen Mitglieder auf anwesend. Die Übersicht zeigt die Anwesenheitsquote der letzten 10 Churches, jedes Mitglied sieht die eigene im Profil.
 - **Beschlüsse** mit Ja, Nein und Enthaltung. Einfache Mehrheit: mehr Ja als Nein. Zweidrittelmehrheit: mindestens zwei Drittel der Ja- und Nein-Stimmen sind Ja. Enthaltungen zählen nicht mit. Die App zeigt „Angenommen“ oder „Abgelehnt“.
 
