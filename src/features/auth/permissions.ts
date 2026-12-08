@@ -52,7 +52,7 @@ export const PERMISSIONS = {
   /** Einlagern: neue Posten anlegen, Posten bearbeiten (Menge, Fach), Rückgaben und Wiedergefundenes annehmen */
   "weapons.stock": ARMORY,
   /** Lagerposten löschen */
-  "weapons.delete": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS],
+  "weapons.delete": ARMORY,
   /** Preisliste pflegen: Preise, Waffen-Details, Einträge und Kategorien (nur Vorstand; sehen dürfen alle) */
   "prices.manage": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER],
   /** Rezepte (Moonshine, Hashmuffins, ...) anlegen, bearbeiten, löschen: alle außer Hangarounds */

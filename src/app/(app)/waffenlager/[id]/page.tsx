@@ -39,7 +39,7 @@ export default async function WeaponPage({ params }: PageProps<"/waffenlager/[id
   });
   if (!weapon) notFound();
 
-  // Ausgeben, Verlust melden und Einlagern (Rückgabe, Wiedergefunden, Bearbeiten): President, Vice, SAA, Enforcer. Löschen ohne Enforcer.
+  // Ausgeben, Verlust melden, Einlagern (Rückgabe, Wiedergefunden, Bearbeiten) und Löschen: President, Vice, SAA, Enforcer.
   const canEdit = can(user, "weapons.edit");
   const canStock = can(user, "weapons.stock");
   const [history, lockers, members, lastIssue] = await Promise.all([

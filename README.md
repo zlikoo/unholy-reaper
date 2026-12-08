@@ -128,7 +128,7 @@ Lesen dürfen alle ab Prospect, die Preisliste aber erst ab Fullpatch. Die Kasse
 | Fahrzeuge löschen | – | – | – | – | ✓ | – | ✓ | ✓ | ✓ | – | ✓ |
 | Waffen ausgeben, als verloren melden | – | – | – | ✓ | – | – | ✓ | ✓ | ✓ | – | ✓ |
 | Waffen einlagern, Rückgaben annehmen, Posten bearbeiten | – | – | – | ✓ | – | – | ✓ | ✓ | ✓ | – | ✓ |
-| Waffen-Posten löschen | – | – | – | – | – | – | ✓ | ✓ | ✓ | – | ✓ |
+| Waffen-Posten löschen | – | – | – | ✓ | – | – | ✓ | ✓ | ✓ | – | ✓ |
 | Schließfächer anlegen | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ |
 | Miete eintragen (nur für das eigene Fach)³ | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ |
 | Schließfächer bearbeiten, löschen, Zugriff ändern | – | – | – | – | – | – | ✓ | ✓ | ✓ | – | ✓ |
