@@ -10,11 +10,11 @@ export type CasinoAccess = {
 };
 
 /**
- * Hauptschalter: Solange das hier `false` ist, ist die Spielhalle für alle ausgeblendet,
- * auch für Treasurer und Admins (kein Menüpunkt, Seiten liefern 404, Aktionen sind gesperrt).
- * Guthaben, Sessions und Einstellungen bleiben in der Datenbank. Zum Einschalten auf `true` setzen.
+ * Hauptschalter: Mit `false` ist die Spielhalle für alle ausgeblendet, auch für Treasurer und Admins
+ * (kein Menüpunkt, Seiten liefern 404, Aktionen sind gesperrt). Guthaben, Sessions und Einstellungen
+ * bleiben dabei in der Datenbank.
  */
-export const CASINO_ENABLED = false;
+export const CASINO_ENABLED = true;
 
 const NO_ACCESS: CasinoAccess = { visible: false, play: false, manage: false };
 

@@ -263,8 +263,6 @@ Mitglieder, Ankäufe und den Steckbrief pflegt der Vorstand; Vorfälle melden da
 
 ## Spielhalle
 
-> **Zurzeit ausgeschaltet.** In `src/features/casino/access.ts` steht `CASINO_ENABLED = false`. Damit sieht niemand die Spielhalle, auch Treasurer und Admins nicht: kein Menüpunkt, kein Hinweis im Dashboard, die Seiten liefern 404 und alle Aktionen sind gesperrt. Sessions, Guthaben und Einstellungen bleiben gespeichert. Zum Einschalten auf `true` setzen und deployen.
-
 Unter „Spielhalle“ spielen Mitglieder an einer Slot-Maschine gegen die Clubkasse. Gespielt wird nur mit Guthaben, das vorher bezahlt wurde:
 
 1. Das Mitglied gibt Treasurer, President oder Vice das Geld. Die schalten unter „Spielhalle → Verwaltung“ eine Session mit diesem Betrag frei. Das bucht eine Einzahlung in die Kasse (Kategorie „Spielhalle“). Läuft schon eine Session, wird sie aufgeladen.
@@ -277,7 +275,9 @@ Damit die Kasse nicht ins Minus rutscht, ist ein Dreh nur erlaubt, wenn sie den 
 
 Echte Sessions darf man sich nicht selbst freischalten oder auszahlen; das macht jemand anderes aus dem Vorstand. Testsessions (Häkchen beim Freischalten) darf man sich selbst geben; sie buchen nichts in der Kasse, stehen nicht im Log und zählen nicht in der Statistik.
 
-Bis zur Freigabe sieht die Spielhalle nur der Treasurer (und Admins). In dieser Testphase gibt es nur Testsessions, und im Log und in der Kasse taucht nichts auf. Mit „Für alle freigeben“ in der Verwaltung erscheint sie für alle ab Prospect; „Wieder verstecken“ dreht das zurück.
+Bis zur Freigabe sieht die Spielhalle nur der Treasurer (und Admins). In dieser Testphase gibt es nur Testsessions, und im Log und in der Kasse taucht nichts auf. Mit „Für alle freigeben“ in der Verwaltung erscheint sie für alle ab Prospect; „Wieder verstecken“ dreht das zurück. Hangarounds und Unity sehen die Spielhalle nicht.
+
+Ganz abschalten lässt sie sich mit `CASINO_ENABLED = false` in `src/features/casino/access.ts` (danach deployen). Dann sieht sie niemand, auch Treasurer und Admins nicht: kein Menüpunkt, kein Hinweis im Dashboard, die Seiten liefern 404 und alle Aktionen sind gesperrt. Sessions, Guthaben und Einstellungen bleiben gespeichert.
 
 ## Schließfächer und Waffenlager
 
