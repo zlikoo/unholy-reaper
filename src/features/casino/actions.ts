@@ -7,6 +7,7 @@ import { formatMoney, formatSignedMoney } from "@/lib/format";
 import { memberDisplayName } from "@/lib/labels";
 import { formToObject } from "@/lib/validation";
 import { logActivity } from "@/features/activity/log";
+import { isAdmin } from "@/features/auth/permissions";
 import { requireUser, type SessionUser } from "@/features/auth/session";
 import { getBalance } from "@/features/treasury/queries";
 import { casinoAccess } from "./access";
@@ -67,7 +68,9 @@ export async function openSessionAction(_prev: ActionState, formData: FormData):
       memberId: ["Hangarounds und (vor der Freigabe) alle außer dem Treasurer spielen nicht."],
     });
   }
-  if (!test && member.id === user.id) {
+  // Echte Sessions für sich selbst schalten nur Admins frei; alle anderen brauchen jemand zweiten.
+  const self = member.id === user.id;
+  if (!test && self && !isAdmin(user)) {
     return actionError("Eine echte Session für dich selbst muss jemand anderes freischalten. Zum Ausprobieren gibt es die Testsession.");
   }
   const minBet = settings.bets[0];
@@ -129,7 +132,7 @@ export async function openSessionAction(_prev: ActionState, formData: FormData):
           action: existing ? "casino.topup" : "casino.open",
           entityType: "CASINO",
           entityId: s.id,
-          summary: `Spielhalle: ${formatMoney(amount)} für „${label}“ ${existing ? "aufgeladen" : "freigeschaltet"}`,
+          summary: `Spielhalle: ${formatMoney(amount)} für „${label}“ ${existing ? "aufgeladen" : "freigeschaltet"}${self ? " (selbst, als Admin)" : ""}`,
         },
         tx,
       );

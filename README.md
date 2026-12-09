@@ -273,7 +273,7 @@ Die Maschine hat drei Walzen mit Patch, Totenkopf, 13, Bike, Bier und Pik. Gewin
 
 Damit die Kasse nicht ins Minus rutscht, ist ein Dreh nur erlaubt, wenn sie den Höchstgewinn (50× Einsatz) zahlen könnte. Genauso geht es auf der Leiter nur eine Stufe höher, wenn die Kasse die nächste Stufe abdecken kann; sonst bleibt nur „nehmen“. Als belegt zählen dabei die Guthaben aller offenen Sessions, die gehören schon den Spielern. Größere Einsätze sind dann gesperrt. Jeder Spieler sieht seine Bilanz (gewonnen oder an den Club verloren), die Verwaltung sieht Einsätze, Gewinn des Clubs und die tatsächliche Quote (inklusive Risikoleiter). Auf der Seite einer Session steht bei jedem Dreh, ob und wie oft die Leiter gedrückt wurde.
 
-Echte Sessions darf man sich nicht selbst freischalten oder auszahlen; das macht jemand anderes aus dem Vorstand. Testsessions (Häkchen beim Freischalten) darf man sich selbst geben; sie buchen nichts in der Kasse, stehen nicht im Log und zählen nicht in der Statistik.
+Echte Sessions darf man sich nicht selbst freischalten oder auszahlen; das macht jemand anderes aus dem Vorstand. Ausnahme: Admins dürfen sich selbst Guthaben freischalten und aufladen (im Log steht dann „selbst, als Admin“). Die eigene Auszahlung bucht auch bei Admins jemand anderes. Testsessions (Häkchen beim Freischalten) darf man sich selbst geben; sie buchen nichts in der Kasse, stehen nicht im Log und zählen nicht in der Statistik.
 
 Bis zur Freigabe sieht die Spielhalle nur der Treasurer (und Admins). In dieser Testphase gibt es nur Testsessions, und im Log und in der Kasse taucht nichts auf. Mit „Für alle freigeben“ in der Verwaltung erscheint sie für alle ab Prospect; „Wieder verstecken“ dreht das zurück. Hangarounds und Unity sehen die Spielhalle nicht.
 

@@ -48,10 +48,15 @@ export default async function CasinoAdminPage() {
       take: 15,
     }),
     // Vor der Freigabe spielen nur Treasurer (und man selbst als Admin)
-    settings.released ? getMemberOptions({ roles: ["PRESIDENT", "VICE_PRESIDENT", "SERGEANT_AT_ARMS", "TREASURER", "ROAD_CAPTAIN", "ENFORCER", "MEMBER", "PROSPECT"] }) : getMemberOptions({ roles: ["TREASURER"], include: [user.id] }),
+    // Man selbst steht immer in der Liste (Admins schalten sich auch echte Sessions frei)
+    settings.released
+      ? getMemberOptions({ roles: ["PRESIDENT", "VICE_PRESIDENT", "SERGEANT_AT_ARMS", "TREASURER", "ROAD_CAPTAIN", "ENFORCER", "MEMBER", "PROSPECT"], include: [user.id] })
+      : getMemberOptions({ roles: ["TREASURER"], include: [user.id] }),
   ]);
   const cashouts = openSessions.filter((s) => s.status === "CASHOUT");
   const running = openSessions.filter((s) => s.status === "ACTIVE");
+  // Die eigene echte Session zahlt jemand anderes aus (Vier-Augen-Prinzip), auch bei Admins.
+  const ownReal = (s: { memberId: string; test: boolean }) => !s.test && s.memberId === user.id;
   const coveredBet = Math.max(0, Math.floor(freeBank / (MAX_MULTIPLIER - 1)));
 
   return (
@@ -119,13 +124,17 @@ export default async function CasinoAdminPage() {
               <ul className="divide-y divide-line/60" data-testid="casino-cashouts">
                 {cashouts.map((s) => (
                   <SessionRow key={s.id} session={s} spins={s._count.spins}>
-                    <ActionButton
-                      action={payoutSessionAction.bind(null, s.id)}
-                      confirmMessage={`${formatMoney(s.balance)} an ${memberDisplayName(s.member)} ausgezahlt?${s.test ? "" : " Das bucht die Auszahlung aus der Kasse."}`}
-                      variant="primary"
-                    >
-                      {formatMoney(s.balance)} ausgezahlt
-                    </ActionButton>
+                    {ownReal(s) ? (
+                      <OwnPayoutHint />
+                    ) : (
+                      <ActionButton
+                        action={payoutSessionAction.bind(null, s.id)}
+                        confirmMessage={`${formatMoney(s.balance)} an ${memberDisplayName(s.member)} ausgezahlt?${s.test ? "" : " Das bucht die Auszahlung aus der Kasse."}`}
+                        variant="primary"
+                      >
+                        {formatMoney(s.balance)} ausgezahlt
+                      </ActionButton>
+                    )}
                   </SessionRow>
                 ))}
               </ul>
@@ -142,12 +151,16 @@ export default async function CasinoAdminPage() {
               <ul className="divide-y divide-line/60" data-testid="casino-running">
                 {running.map((s) => (
                   <SessionRow key={s.id} session={s} spins={s._count.spins}>
-                    <ActionButton
-                      action={payoutSessionAction.bind(null, s.id)}
-                      confirmMessage={`Session von ${memberDisplayName(s.member)} beenden und ${formatMoney(s.balance)} auszahlen?${s.test ? "" : " Das bucht die Auszahlung aus der Kasse."}`}
-                    >
-                      Beenden und auszahlen
-                    </ActionButton>
+                    {ownReal(s) ? (
+                      <OwnPayoutHint />
+                    ) : (
+                      <ActionButton
+                        action={payoutSessionAction.bind(null, s.id)}
+                        confirmMessage={`Session von ${memberDisplayName(s.member)} beenden und ${formatMoney(s.balance)} auszahlen?${s.test ? "" : " Das bucht die Auszahlung aus der Kasse."}`}
+                      >
+                        Beenden und auszahlen
+                      </ActionButton>
+                    )}
                   </SessionRow>
                 ))}
               </ul>
@@ -288,6 +301,10 @@ export default async function CasinoAdminPage() {
       </div>
     </>
   );
+}
+
+function OwnPayoutHint() {
+  return <span className="text-xs text-ash">Deine Auszahlung bucht jemand anderes.</span>;
 }
 
 function SessionRow({
