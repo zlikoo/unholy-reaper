@@ -159,7 +159,9 @@ export async function payoutSessionAction(sessionId: string): Promise<ActionStat
     include: { member: { select: { name: true, roadName: true } } },
   });
   if (!session || session.status === "CLOSED") return actionError("Die Session ist schon abgeschlossen.");
-  if (!session.test && session.memberId === user.id) {
+  // Die eigene echte Session zahlen nur Admins selbst aus; alle anderen brauchen jemand zweiten.
+  const self = session.memberId === user.id;
+  if (!session.test && self && !isAdmin(user)) {
     return actionError("Deine eigene Auszahlung muss jemand anderes buchen.");
   }
   const label = memberDisplayName(session.member);
@@ -209,7 +211,7 @@ export async function payoutSessionAction(sessionId: string): Promise<ActionStat
           action: "casino.payout",
           entityType: "CASINO",
           entityId: session.id,
-          summary: `Spielhalle: ${formatMoney(amount)} an „${label}“ ausgezahlt, Ergebnis ${formatSignedMoney(amount - session.stake)}`,
+          summary: `Spielhalle: ${formatMoney(amount)} an „${label}“ ausgezahlt${self ? " (selbst, als Admin)" : ""}, Ergebnis ${formatSignedMoney(amount - session.stake)}`,
         },
         tx,
       );

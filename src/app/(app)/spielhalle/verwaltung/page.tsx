@@ -8,6 +8,7 @@ import { ActionButton, ActionForm, Checkbox, Field, Input, Select, SubmitButton 
 import { Alert, BackLink, EmptyState } from "@/components/ui/misc";
 import { PageHeader } from "@/components/ui/page-header";
 import { Stat } from "@/components/ui/stat";
+import { isAdmin } from "@/features/auth/permissions";
 import { requireUser } from "@/features/auth/session";
 import { casinoAccess } from "@/features/casino/access";
 import { openSessionAction, payoutSessionAction, setCasinoReleasedAction, updateCasinoSettingsAction } from "@/features/casino/actions";
@@ -55,8 +56,8 @@ export default async function CasinoAdminPage() {
   ]);
   const cashouts = openSessions.filter((s) => s.status === "CASHOUT");
   const running = openSessions.filter((s) => s.status === "ACTIVE");
-  // Die eigene echte Session zahlt jemand anderes aus (Vier-Augen-Prinzip), auch bei Admins.
-  const ownReal = (s: { memberId: string; test: boolean }) => !s.test && s.memberId === user.id;
+  // Die eigene echte Session zahlt jemand anderes aus (Vier-Augen-Prinzip), außer bei Admins.
+  const ownReal = (s: { memberId: string; test: boolean }) => !s.test && s.memberId === user.id && !isAdmin(user);
   const coveredBet = Math.max(0, Math.floor(freeBank / (MAX_MULTIPLIER - 1)));
 
   return (

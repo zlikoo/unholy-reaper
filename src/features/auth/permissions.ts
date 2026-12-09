@@ -53,8 +53,8 @@ export const PERMISSIONS = {
   "weapons.stock": ARMORY,
   /** Lagerposten löschen */
   "weapons.delete": ARMORY,
-  /** Preisliste pflegen: Preise, Waffen-Details, Einträge und Kategorien (nur Vorstand; sehen dürfen alle) */
-  "prices.manage": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER],
+  /** Preisliste pflegen: Preise, Waffen-Details, Einträge und Kategorien (Vorstand und Enforcer; sehen dürfen alle ab Fullpatch) */
+  "prices.manage": [PRESIDENT, VICE_PRESIDENT, SERGEANT_AT_ARMS, TREASURER, ENFORCER],
   /** Rezepte (Moonshine, Hashmuffins, ...) anlegen, bearbeiten, löschen: alle außer Hangarounds */
   "recipes.manage": [...FULL_MEMBERS, PROSPECT],
   /** Funkkanäle (Primary, Secondary, Auto) sehen und ändern: alle außer Hangarounds */

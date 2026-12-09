@@ -7,6 +7,7 @@ import { ActionButton } from "@/components/ui/form";
 import { BackLink, DetailItem } from "@/components/ui/misc";
 import { PageHeader } from "@/components/ui/page-header";
 import { Table, TD, TH, TR } from "@/components/ui/table";
+import { isAdmin } from "@/features/auth/permissions";
 import { requireUser } from "@/features/auth/session";
 import { casinoAccess } from "@/features/casino/access";
 import { payoutSessionAction } from "@/features/casino/actions";
@@ -92,7 +93,7 @@ export default async function CasinoSessionPage({ params }: PageProps<"/spielhal
                   </DetailItem>
                 )}
               </dl>
-              {access.manage && session.status !== "CLOSED" && session.memberId !== user.id && (
+              {access.manage && session.status !== "CLOSED" && (session.memberId !== user.id || isAdmin(user)) && (
                 <div className="mt-5 border-t border-line pt-4">
                   <ActionButton
                     action={payoutSessionAction.bind(null, session.id)}
